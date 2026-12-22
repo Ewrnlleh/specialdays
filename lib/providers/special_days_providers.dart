@@ -19,6 +19,8 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
       'sharedPreferencesProvider must be overridden in main.');
 });
 
+final useGoogleFontsProvider = Provider<bool>((ref) => true);
+
 final storageServiceProvider = Provider<StorageService>((ref) {
   return StorageService(ref.watch(sharedPreferencesProvider));
 });

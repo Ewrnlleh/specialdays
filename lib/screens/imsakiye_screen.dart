@@ -5,6 +5,7 @@ import '../core/utils/hijri_converter.dart';
 import '../models/prayer_times.dart';
 import '../providers/special_days_providers.dart';
 import '../repositories/special_days_repository.dart';
+import '../widgets/modern_ui.dart';
 
 enum _ImsakiyeMode { daily, ramadan }
 
@@ -38,6 +39,9 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
     final cityId = ref.watch(
       appSettingsProvider.select((s) => s.selectedCityId),
     );
+    final accent = ref.watch(
+      appSettingsProvider.select((s) => s.themeAccent),
+    );
     final city = TurkishCity.byId(cityId);
     final prayerService = ref.watch(prayerTimesServiceProvider);
     final now = ref.watch(currentDateTimeProvider);
@@ -67,54 +71,56 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
       appBar: AppBar(
         title: const Text('Namaz Vakitleri & İmsakiye'),
         actions: [
-          FilledButton.tonalIcon(
-            onPressed: () => _pickCity(context, city),
-            icon: const Icon(Icons.location_on_rounded, size: 18),
-            label: Text(city.name),
+          ModernPill(
+            label: city.name,
+            icon: Icons.location_on_rounded,
+            selected: true,
+            accentColor: const Color(0xFF059669),
+            onTap: () => _pickCity(context, city),
           ),
           const SizedBox(width: 12),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 920),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-            children: [
-              _NextPrayerHeroCard(
-                city: city,
-                nextLabel: nextEntry.label,
-                nextTime: nextEntry.time,
-                now: now,
-              ),
-              const SizedBox(height: 16),
-              SegmentedButton<_ImsakiyeMode>(
-                segments: const [
-                  ButtonSegment(
-                    value: _ImsakiyeMode.daily,
-                    icon: Icon(Icons.access_time_filled_rounded),
-                    label: Text('Günlük Vakitler'),
-                  ),
-                  ButtonSegment(
-                    value: _ImsakiyeMode.ramadan,
-                    icon: Icon(Icons.nights_stay_rounded),
-                    label: Text('Ramazan İmsakiyesi'),
-                  ),
-                ],
-                selected: {_mode},
-                onSelectionChanged: (s) => setState(() => _mode = s.first),
-              ),
-              const SizedBox(height: 16),
-              if (_mode == _ImsakiyeMode.daily) ...[
-                Card(
-                  child: Padding(
+      body: AmbientBackground(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 940),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              children: [
+                _NextPrayerHeroCard(
+                  city: city,
+                  nextLabel: nextEntry.label,
+                  nextTime: nextEntry.time,
+                  now: now,
+                ),
+                const SizedBox(height: 16),
+                ModernSegmentedControl<_ImsakiyeMode>(
+                  items: const [
+                    (
+                      value: _ImsakiyeMode.daily,
+                      label: 'Günlük Vakitler',
+                      icon: Icons.access_time_filled_rounded,
+                    ),
+                    (
+                      value: _ImsakiyeMode.ramadan,
+                      label: 'Ramazan İmsakiyesi',
+                      icon: Icons.nights_stay_rounded,
+                    ),
+                  ],
+                  selected: _mode,
+                  onChanged: (m) => setState(() => _mode = m),
+                ),
+                const SizedBox(height: 16),
+                if (_mode == _ImsakiyeMode.daily) ...[
+                  BentoCard(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 6,
+                      horizontal: 10,
+                      vertical: 10,
                     ),
                     child: Row(
                       children: [
-                        IconButton(
+                        IconButton.filledTonal(
                           tooltip: 'Önceki Gün',
                           onPressed: () {
                             setState(() {
@@ -124,13 +130,14 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                             });
                           },
                           icon: const Icon(Icons.chevron_left_rounded),
+                          visualDensity: VisualDensity.compact,
                         ),
                         Expanded(
                           child: InkWell(
                             borderRadius: BorderRadius.circular(12),
                             onTap: _pickDate,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              padding: const EdgeInsets.symmetric(vertical: 4),
                               child: Column(
                                 children: [
                                   Text(
@@ -146,7 +153,8 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                   Text(
                                     'Hicrî: ${HijriConverter.fromGregorian(_selectedDate).format()}',
                                     style: theme.textTheme.labelSmall?.copyWith(
-                                      color: scheme.onSurfaceVariant,
+                                      color: const Color(0xFF059669),
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ],
@@ -154,13 +162,15 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                             ),
                           ),
                         ),
-                        if (_selectedDate != today)
-                          TextButton(
-                            onPressed: () =>
-                                setState(() => _selectedDate = today),
-                            child: const Text('Bugün'),
+                        if (_selectedDate != today) ...[
+                          ModernPill(
+                            label: 'Bugün',
+                            selected: false,
+                            onTap: () => setState(() => _selectedDate = today),
                           ),
-                        IconButton(
+                          const SizedBox(width: 6),
+                        ],
+                        IconButton.filledTonal(
                           tooltip: 'Sonraki Gün',
                           onPressed: () {
                             setState(() {
@@ -170,41 +180,54 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                             });
                           },
                           icon: const Icon(Icons.chevron_right_rounded),
+                          visualDensity: VisualDensity.compact,
                         ),
                       ],
                     ),
                   ),
-                ),
-                const SizedBox(height: 14),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final cols = constraints.maxWidth >= 620 ? 3 : 2;
-                    const spacing = 12.0;
-                    final width =
-                        (constraints.maxWidth - spacing * (cols - 1)) / cols;
-                    final activeNext = _selectedDate == today
-                        ? todayTimings.nextPrayerAfter(now)?.label
-                        : null;
+                  const SizedBox(height: 14),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final cols = constraints.maxWidth >= 620 ? 3 : 2;
+                      const spacing = 12.0;
+                      final width =
+                          (constraints.maxWidth - spacing * (cols - 1)) / cols;
+                      final activeNext = _selectedDate == today
+                          ? todayTimings.nextPrayerAfter(now)?.label
+                          : null;
 
-                    return Wrap(
-                      spacing: spacing,
-                      runSpacing: spacing,
-                      children: selectedTimings.entries.map((entry) {
-                        final isHighlighted = entry.label == activeNext;
-                        return SizedBox(
-                          width: width,
-                          child: Card(
-                            color:
-                                isHighlighted ? scheme.primaryContainer : null,
-                            child: Padding(
+                      return Wrap(
+                        spacing: spacing,
+                        runSpacing: spacing,
+                        children: selectedTimings.entries.map((entry) {
+                          final isHighlighted = entry.label == activeNext;
+                          const emerald = Color(0xFF059669);
+
+                          return SizedBox(
+                            width: width,
+                            child: BentoCard(
                               padding: const EdgeInsets.all(16),
+                              color: isHighlighted
+                                  ? emerald.withValues(
+                                      alpha: theme.brightness == Brightness.dark
+                                          ? 0.2
+                                          : 0.1,
+                                    )
+                                  : null,
+                              border: isHighlighted
+                                  ? Border.all(
+                                      color: emerald.withValues(alpha: 0.6),
+                                      width: 1.6,
+                                    )
+                                  : null,
                               child: Row(
                                 children: [
-                                  Icon(
-                                    _iconForPrayer(entry.label),
+                                  SquircleIconBadge(
+                                    icon: _iconForPrayer(entry.label),
                                     color: isHighlighted
-                                        ? scheme.primary
+                                        ? emerald
                                         : scheme.onSurfaceVariant,
+                                    size: 40,
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
@@ -212,25 +235,39 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          entry.label,
-                                          style: theme.textTheme.labelMedium
-                                              ?.copyWith(
-                                            color: isHighlighted
-                                                ? scheme.onPrimaryContainer
-                                                : scheme.onSurfaceVariant,
-                                            fontWeight: FontWeight.w700,
-                                          ),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                entry.label,
+                                                style: theme
+                                                    .textTheme.labelMedium
+                                                    ?.copyWith(
+                                                  color: isHighlighted
+                                                      ? emerald
+                                                      : scheme.onSurfaceVariant,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ),
+                                            if (isHighlighted)
+                                              Container(
+                                                width: 7,
+                                                height: 7,
+                                                decoration: const BoxDecoration(
+                                                  color: emerald,
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                          ],
                                         ),
-                                        const SizedBox(height: 2),
+                                        const SizedBox(height: 3),
                                         Text(
                                           DailyPrayerTimes.formatHm(entry.time),
                                           style: theme.textTheme.titleLarge
                                               ?.copyWith(
                                             fontWeight: FontWeight.w900,
-                                            color: isHighlighted
-                                                ? scheme.primary
-                                                : scheme.onSurface,
+                                            letterSpacing: -0.4,
                                             fontFeatures: const [
                                               FontFeature.tabularFigures(),
                                             ],
@@ -242,46 +279,52 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                 ],
                               ),
                             ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ] else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${city.name} $_ramadanYear Ramazan İmsakiyesi',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: SpecialDaysRepository.supportedYears.map((y) {
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ModernPill(
+                            label: '$y Ramazan',
+                            selected: _ramadanYear == y,
+                            accentColor: accent.vibrant,
+                            onTap: () => setState(() => _ramadanYear = y),
                           ),
                         );
                       }).toList(),
-                    );
-                  },
-                ),
-              ] else ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${city.name} $_ramadanYear Ramazan İmsakiyesi',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
                     ),
-                    SegmentedButton<int>(
-                      showSelectedIcon: false,
-                      segments: [
-                        for (final y in SpecialDaysRepository.supportedYears)
-                          ButtonSegment(value: y, label: Text('$y')),
-                      ],
-                      selected: {_ramadanYear},
-                      onSelectionChanged: (s) =>
-                          setState(() => _ramadanYear = s.first),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                _RamadanTableCard(
-                  days: prayerService.buildRamadanImsakiye(
-                    city: city,
-                    year: _ramadanYear,
                   ),
-                  today: today,
-                ),
+                  const SizedBox(height: 14),
+                  _RamadanTableCard(
+                    days: prayerService.buildRamadanImsakiye(
+                      city: city,
+                      year: _ramadanYear,
+                    ),
+                    today: today,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -389,67 +432,94 @@ class _NextPrayerHeroCard extends StatelessWidget {
     final s = safe.inSeconds.remainder(60).toString().padLeft(2, '0');
 
     return Container(
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(28),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
             Color(0xFF059669),
-            Color(0xFF064E3B),
+            Color(0xFF022C22),
           ],
         ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${city.name} • Sıradaki Vakit',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '$nextLabel (${DailyPrayerTimes.formatHm(nextTime)})',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Kalan süre: $h:$m:$s',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.mosque_rounded,
-              color: Colors.white,
-              size: 30,
-            ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF059669).withValues(alpha: 0.3),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
         ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(28),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -30,
+              top: -30,
+              child: IgnorePointer(
+                child: Icon(
+                  Icons.mosque_rounded,
+                  size: 160,
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '${city.name.toUpperCase()} • SIRADAKİ VAKİT',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          '$nextLabel • ${DailyPrayerTimes.formatHm(nextTime)}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          '$h : $m : $s kaldı',
+                          style: const TextStyle(
+                            color: Color(0xFFA7F3D0),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -467,16 +537,16 @@ class _RamadanTableCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
-    return Card(
+    return BentoCard(
+      padding: const EdgeInsets.all(8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: DataTable(
-          headingRowHeight: 44,
-          dataRowMinHeight: 40,
-          dataRowMaxHeight: 44,
-          columnSpacing: 18,
+          headingRowHeight: 46,
+          dataRowMinHeight: 42,
+          dataRowMaxHeight: 46,
+          columnSpacing: 20,
           columns: const [
             DataColumn(label: Text('Gün')),
             DataColumn(label: Text('Tarih')),
@@ -502,14 +572,15 @@ class _RamadanTableCard extends StatelessWidget {
                 DataCell(
                   Text(
                     '${item.date.day} ${TurkishDateFormatter.shortMonthName(item.date.month)}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ),
                 DataCell(
                   Text(
                     DailyPrayerTimes.formatHm(item.imsak),
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      color: scheme.primary,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF059669),
                     ),
                   ),
                 ),

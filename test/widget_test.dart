@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:specialdays/app.dart';
 import 'package:specialdays/providers/special_days_providers.dart';
+import 'package:specialdays/screens/countdown_screen.dart';
 import 'package:specialdays/services/notification_service.dart';
 
 void main() {
@@ -31,6 +32,7 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          useGoogleFontsProvider.overrideWithValue(false),
           notificationServiceProvider.overrideWithValue(
             NotificationService(platformEnabled: false),
           ),
@@ -57,7 +59,9 @@ void main() {
       await tester.tap(find.text('Haftalık'));
       await tester.pumpAndSettle();
       expect(
-          find.text('Üç Ayların Başlangıcı ve Regaib Kandili'), findsOneWidget);
+        find.text('Üç Ayların Başlangıcı ve Regaib Kandili'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Ajanda'));
       await tester.pumpAndSettle();
@@ -77,6 +81,16 @@ void main() {
       await tester.tap(find.text('Geri Sayım'));
       await tester.pumpAndSettle();
       expect(find.text('Kategori Bazlı Yaklaşanlar'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Yıllık İzin & Tatil Birleştirme Planlayıcı'),
+        200,
+        scrollable: find
+            .descendant(
+              of: find.byType(CountdownScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
       expect(
         find.text('Yıllık İzin & Tatil Birleştirme Planlayıcı'),
         findsOneWidget,
@@ -100,14 +114,15 @@ void main() {
   );
 
   testWidgets(
-    'Adds personal day, opens detail screen, and launches visual greeting card builder on wide layout',
+    'Renders modern desktop sidebar, adds personal day, and launches visual greeting card builder',
     (WidgetTester tester) async {
       await pumpSpecialDaysApp(
         tester,
-        logicalSize: const Size(1200, 900),
+        logicalSize: const Size(1280, 900),
       );
 
-      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.text('MENÜ'), findsOneWidget);
+      expect(find.text('SIRADAKİ GÜN'), findsOneWidget);
 
       await tester.tap(find.text('Özel Gün Ekle'));
       await tester.pumpAndSettle();
@@ -121,7 +136,6 @@ void main() {
 
       expect(find.text('Evlilik Yıl Dönümü'), findsOneWidget);
 
-      // Open detail screen and test Greeting Card generator modal
       await tester.tap(find.text('Evlilik Yıl Dönümü'));
       await tester.pumpAndSettle();
 

@@ -16,12 +16,19 @@ class SpecialDaysApp extends ConsumerWidget {
     final themeAccent = ref.watch(
       appSettingsProvider.select((s) => s.themeAccent),
     );
+    final useGoogleFonts = ref.watch(useGoogleFontsProvider);
 
     return MaterialApp(
       title: 'Özel Günler Takvimi',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(accent: themeAccent),
-      darkTheme: AppTheme.dark(accent: themeAccent),
+      theme: AppTheme.light(
+        accent: themeAccent,
+        useGoogleFonts: useGoogleFonts,
+      ),
+      darkTheme: AppTheme.dark(
+        accent: themeAccent,
+        useGoogleFonts: useGoogleFonts,
+      ),
       themeMode: themeMode,
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [

@@ -11,6 +11,7 @@ import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
 import '../widgets/add_personal_day_sheet.dart';
 import '../widgets/greeting_card_sheet.dart';
+import '../widgets/modern_ui.dart';
 import 'imsakiye_screen.dart';
 
 class DayDetailScreen extends ConsumerWidget {
@@ -56,7 +57,7 @@ class DayDetailScreen extends ConsumerWidget {
               isFavorite
                   ? Icons.favorite_rounded
                   : Icons.favorite_border_rounded,
-              color: isFavorite ? Colors.redAccent : null,
+              color: isFavorite ? const Color(0xFFE11D48) : null,
             ),
           ),
           IconButton(
@@ -81,169 +82,209 @@ class DayDetailScreen extends ConsumerWidget {
           ],
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              Container(
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      heroPalette.primary,
-                      Color.lerp(
+      body: AmbientBackground(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 840),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
                         heroPalette.primary,
-                        const Color(0xFF0F172A),
-                        0.45,
-                      )!,
+                        Color.lerp(
+                          heroPalette.secondary,
+                          const Color(0xFF090D16),
+                          0.55,
+                        )!,
+                      ],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: heroPalette.primary.withValues(alpha: 0.3),
+                        blurRadius: 26,
+                        offset: const Offset(0, 12),
+                      ),
                     ],
                   ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(28),
+                    child: Stack(
                       children: [
-                        _HeroBadge(
-                          icon: heroPalette.icon,
-                          text: day.category.label,
-                        ),
-                        if (day.holidayDuration.isOfficial)
-                          _HeroBadge(
-                            icon: Icons.verified_rounded,
-                            text: day.holidayDuration.label,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      day.title,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.calendar_today_rounded,
-                          size: 16,
-                          color: Colors.white70,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            TurkishDateFormatter.fullDateWithWeekday(day.date),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
+                        Positioned(
+                          right: -24,
+                          bottom: -24,
+                          child: IgnorePointer(
+                            child: Icon(
+                              heroPalette.icon,
+                              size: 160,
+                              color: Colors.white.withValues(alpha: 0.08),
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.nights_stay_rounded,
-                          size: 16,
-                          color: Colors.white70,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Hicrî Takvim: ${day.effectiveHijriLabel}',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.timer_outlined,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              _formatCountdownLine(countdown),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
+                        Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _HeroBadge(
+                                    icon: heroPalette.icon,
+                                    text: day.category.label,
+                                  ),
+                                  if (day.holidayDuration.isOfficial)
+                                    _HeroBadge(
+                                      icon: Icons.verified_rounded,
+                                      text: day.holidayDuration.label,
+                                    ),
+                                ],
                               ),
-                            ),
+                              const SizedBox(height: 18),
+                              Text(
+                                day.title,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.6,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.calendar_today_rounded,
+                                    size: 15,
+                                    color: Colors.white70,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      TurkishDateFormatter.fullDateWithWeekday(
+                                        day.date,
+                                      ),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.nights_stay_rounded,
+                                    size: 15,
+                                    color: Colors.white70,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      'Hicrî Takvim: ${day.effectiveHijriLabel}',
+                                      style: TextStyle(
+                                        color:
+                                            Colors.white.withValues(alpha: 0.9),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 20),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 13,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withValues(alpha: 0.22),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.2),
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.timer_outlined,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        _formatCountdownLine(countdown),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 14,
+                                          fontFeatures: [
+                                            FontFeature.tabularFigures(),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    ModernPill(
+                      label: isPinnedReminder
+                          ? 'Hatırlatıcı Aktif'
+                          : 'Hatırlatıcı Kur',
+                      icon: isPinnedReminder
+                          ? Icons.notifications_active_rounded
+                          : Icons.notifications_none_rounded,
+                      selected: isPinnedReminder,
+                      accentColor: palette.primary,
+                      onTap: () {
+                        ref
+                            .read(appSettingsProvider.notifier)
+                            .togglePinnedReminder(day.id);
+                      },
+                    ),
+                    ModernPill(
+                      label: 'Tebrik Kartı Oluştur',
+                      icon: Icons.style_rounded,
+                      selected: true,
+                      accentColor: palette.primary,
+                      onTap: () => GreetingCardSheet.show(context, day: day),
+                    ),
+                    ModernPill(
+                      label: 'Takvime Aktar (.ics)',
+                      icon: Icons.event_available_rounded,
+                      selected: false,
+                      accentColor: palette.primary,
+                      onTap: () => _exportIcs(context),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  FilledButton.tonalIcon(
-                    onPressed: () {
-                      ref
-                          .read(appSettingsProvider.notifier)
-                          .togglePinnedReminder(day.id);
-                    },
-                    icon: Icon(
-                      isPinnedReminder
-                          ? Icons.notifications_active_rounded
-                          : Icons.notifications_none_rounded,
-                    ),
-                    label: Text(
-                      isPinnedReminder
-                          ? 'Hatırlatıcı Aktif'
-                          : 'Hatırlatıcı Kur',
-                    ),
-                  ),
-                  FilledButton.tonalIcon(
-                    onPressed: () => GreetingCardSheet.show(context, day: day),
-                    icon: const Icon(Icons.style_rounded),
-                    label: const Text('Tebrik Kartı Oluştur'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => _exportIcs(context),
-                    icon: const Icon(Icons.event_available_rounded, size: 18),
-                    label: const Text('Takvime Aktar (.ics)'),
-                  ),
-                ],
-              ),
-              if (day.category == DayCategory.religious) ...[
-                const SizedBox(height: 14),
-                Card(
-                  color: palette.container.withValues(alpha: 0.5),
-                  child: ListTile(
+                if (day.category == DayCategory.religious) ...[
+                  const SizedBox(height: 16),
+                  BentoCard(
+                    padding: const EdgeInsets.all(16),
+                    color: palette.container.withValues(alpha: 0.45),
                     onTap: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -251,46 +292,71 @@ class DayDetailScreen extends ConsumerWidget {
                         ),
                       );
                     },
-                    leading: Icon(Icons.mosque_rounded, color: palette.primary),
-                    title: Text(
-                      'Namaz Vakitleri & Ramazan İmsakiyesi',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        color: palette.onContainer,
-                      ),
-                    ),
-                    subtitle: Text(
-                      'Şehrinize göre imsak, iftar ve günlük namaz saatlerini görüntüleyin.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: palette.onContainer.withValues(alpha: 0.85),
-                      ),
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_right_rounded,
-                      color: palette.primary,
+                    child: Row(
+                      children: [
+                        SquircleIconBadge(
+                          icon: Icons.mosque_rounded,
+                          color: palette.primary,
+                          size: 42,
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Namaz Vakitleri & Ramazan İmsakiyesi',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: palette.onContainer,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'Şehrinize göre imsak, iftar ve günlük namaz saatlerini görüntüleyin.',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: palette.onContainer
+                                      .withValues(alpha: 0.85),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          color: palette.primary,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
+                ],
+                const SizedBox(height: 16),
+                BentoCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Günün Anlamı ve Açıklama',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      Row(
+                        children: [
+                          SquircleIconBadge(
+                            icon: Icons.info_outline_rounded,
+                            color: palette.primary,
+                            size: 34,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            'Günün Anlamı ve Açıklama',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       Text(
                         day.description,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          height: 1.5,
+                          height: 1.55,
                           color: scheme.onSurface,
                         ),
                       ),
@@ -299,9 +365,8 @@ class DayDetailScreen extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: scheme.surfaceContainerHighest
-                                .withValues(alpha: 0.55),
-                            borderRadius: BorderRadius.circular(14),
+                            color: palette.container.withValues(alpha: 0.45),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,6 +383,7 @@ class DayDetailScreen extends ConsumerWidget {
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     height: 1.45,
                                     fontWeight: FontWeight.w600,
+                                    color: palette.onContainer,
                                   ),
                                 ),
                               ),
@@ -328,46 +394,56 @@ class DayDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-              ),
-              if (bridgeTip != null) ...[
-                const SizedBox(height: 14),
-                Card(
-                  color: palette.container.withValues(alpha: 0.55),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
+                if (bridgeTip != null) ...[
+                  const SizedBox(height: 14),
+                  BentoCard(
+                    color: const Color(0xFFD97706).withValues(alpha: 0.12),
+                    border: Border.all(
+                      color: const Color(0xFFD97706).withValues(alpha: 0.3),
+                    ),
                     child: Row(
                       children: [
-                        Icon(Icons.luggage_rounded, color: palette.primary),
+                        const SquircleIconBadge(
+                          icon: Icons.luggage_rounded,
+                          color: Color(0xFFD97706),
+                          size: 38,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             bridgeTip,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: palette.onContainer,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-              ],
-              if (day.traditions.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(18),
+                ],
+                if (day.traditions.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  BentoCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Önemli Bilgiler ve Gelenekler',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                        Row(
+                          children: [
+                            SquircleIconBadge(
+                              icon: Icons.stars_rounded,
+                              color: palette.primary,
+                              size: 34,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              'Önemli Bilgiler ve Gelenekler',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         ...day.traditions.map(
                           (item) => Padding(
                             padding: const EdgeInsets.only(bottom: 10),
@@ -375,10 +451,10 @@ class DayDetailScreen extends ConsumerWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.only(top: 4),
+                                  padding: const EdgeInsets.only(top: 3),
                                   child: Icon(
                                     Icons.check_circle_rounded,
-                                    size: 16,
+                                    size: 17,
                                     color: palette.primary,
                                   ),
                                 ),
@@ -387,7 +463,7 @@ class DayDetailScreen extends ConsumerWidget {
                                   child: Text(
                                     item,
                                     style: theme.textTheme.bodyMedium?.copyWith(
-                                      height: 1.4,
+                                      height: 1.45,
                                     ),
                                   ),
                                 ),
@@ -398,29 +474,40 @@ class DayDetailScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                ),
-              ],
-              const SizedBox(height: 14),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
+                ],
+                const SizedBox(height: 14),
+                BentoCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Hazır Kutlama ve Tebrik Mesajları',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      Row(
+                        children: [
+                          SquircleIconBadge(
+                            icon: Icons.mark_chat_read_rounded,
+                            color: palette.primary,
+                            size: 34,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Hazır Kutlama ve Tebrik Mesajları',
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       ...readyMessages.map(
                         (msg) => Container(
                           margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
                           decoration: BoxDecoration(
-                            color: scheme.surfaceContainerLow,
-                            borderRadius: BorderRadius.circular(14),
+                            color: theme.brightness == Brightness.dark
+                                ? Colors.white.withValues(alpha: 0.04)
+                                : const Color(0xFFF6F8FC),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Row(
                             children: [
@@ -428,7 +515,8 @@ class DayDetailScreen extends ConsumerWidget {
                                 child: Text(
                                   msg,
                                   style: theme.textTheme.bodySmall?.copyWith(
-                                    height: 1.4,
+                                    height: 1.45,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ),
@@ -460,8 +548,8 @@ class DayDetailScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -589,10 +677,13 @@ class _HeroBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5.5),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.2),
+        color: Colors.white.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.22),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

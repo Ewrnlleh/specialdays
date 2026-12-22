@@ -5,6 +5,7 @@ import '../core/utils/date_formatter.dart';
 import '../models/country_catalog.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
+import '../widgets/modern_ui.dart';
 import 'day_detail_screen.dart';
 
 class NotificationsSettingsScreen extends ConsumerStatefulWidget {
@@ -31,6 +32,7 @@ class _NotificationsSettingsScreenState
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final settings = ref.watch(appSettingsProvider);
+    final accent = settings.themeAccent;
     final plannedReminders = ref.watch(plannedRemindersProvider);
     final lastSync = ref.watch(lastRemoteSyncProvider);
     final activeCountry = SupportedCountry.byCode(settings.selectedCountryCode);
@@ -39,20 +41,20 @@ class _NotificationsSettingsScreenState
       appBar: AppBar(
         title: const Text('Bildirimler ve Ayarlar'),
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 860),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
-              const _SectionTitle(
-                icon: Icons.notifications_active_rounded,
-                title: 'Bildirim Tercihleri',
-              ),
-              const SizedBox(height: 10),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+      body: AmbientBackground(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 880),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
+              children: [
+                _SectionTitle(
+                  icon: Icons.notifications_active_rounded,
+                  title: 'Bildirim Tercihleri',
+                  color: accent.vibrant,
+                ),
+                const SizedBox(height: 10),
+                BentoCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -72,64 +74,68 @@ class _NotificationsSettingsScreenState
                               .toggleNotifications(enabled);
                         },
                       ),
-                      const Divider(height: 24),
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        enabled: settings.notificationsEnabled,
-                        leading: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: scheme.primaryContainer,
-                            borderRadius: BorderRadius.circular(12),
+                      const Divider(height: 26),
+                      Row(
+                        children: [
+                          SquircleIconBadge(
+                            icon: Icons.schedule_rounded,
+                            color: accent.vibrant,
+                            size: 40,
                           ),
-                          child: Icon(
-                            Icons.schedule_rounded,
-                            color: scheme.onPrimaryContainer,
+                          const SizedBox(width: 12),
+                          const Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Bildirim Saati',
+                                  style: TextStyle(fontWeight: FontWeight.w800),
+                                ),
+                                Text(
+                                  'Hatırlatmaların gönderileceği saat',
+                                  style: TextStyle(fontSize: 12),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        title: const Text(
-                          'Bildirim Saati',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: const Text(
-                          'Hatırlatmaların gönderileceği saat',
-                        ),
-                        trailing: FilledButton.tonal(
-                          onPressed: settings.notificationsEnabled
-                              ? () => _pickTime(
-                                    context,
-                                    settings.notificationHour,
-                                    settings.notificationMinute,
-                                  )
-                              : null,
-                          child: Text(
-                            TurkishDateFormatter.formatTime(
+                          ModernPill(
+                            label: TurkishDateFormatter.formatTime(
                               settings.notificationHour,
                               settings.notificationMinute,
                             ),
-                            style: const TextStyle(fontWeight: FontWeight.w800),
+                            icon: Icons.edit_rounded,
+                            selected: settings.notificationsEnabled,
+                            accentColor: accent.vibrant,
+                            onTap: settings.notificationsEnabled
+                                ? () => _pickTime(
+                                      context,
+                                      settings.notificationHour,
+                                      settings.notificationMinute,
+                                    )
+                                : null,
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 18),
                       Text(
                         'Ne Zaman Hatırlatılsın?',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: _leadOptions.map((opt) {
                           final selected =
                               settings.reminderLeadDays.contains(opt.days);
-                          return FilterChip(
-                            label: Text(opt.label),
+                          return ModernPill(
+                            label: opt.label,
                             selected: selected,
-                            onSelected: settings.notificationsEnabled
-                                ? (_) {
+                            accentColor: accent.vibrant,
+                            onTap: settings.notificationsEnabled
+                                ? () {
                                     ref
                                         .read(appSettingsProvider.notifier)
                                         .toggleLeadDay(opt.days);
@@ -138,14 +144,14 @@ class _NotificationsSettingsScreenState
                           );
                         }).toList(),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
                       Text(
                         'Otomatik Bildirim Gönderilecek Türler',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
@@ -156,16 +162,13 @@ class _NotificationsSettingsScreenState
                             category,
                             theme.brightness,
                           );
-                          return FilterChip(
-                            avatar: Icon(
-                              palette.icon,
-                              size: 16,
-                              color: palette.primary,
-                            ),
-                            label: Text(category.label),
+                          return ModernPill(
+                            label: category.label,
+                            icon: palette.icon,
                             selected: isSelected,
-                            onSelected: settings.notificationsEnabled
-                                ? (_) {
+                            accentColor: palette.primary,
+                            onTap: settings.notificationsEnabled
+                                ? () {
                                     ref
                                         .read(appSettingsProvider.notifier)
                                         .toggleNotifiedCategory(category);
@@ -174,7 +177,7 @@ class _NotificationsSettingsScreenState
                           );
                         }).toList(),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 18),
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
@@ -186,16 +189,15 @@ class _NotificationsSettingsScreenState
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              _SectionTitle(
-                icon: Icons.upcoming_rounded,
-                title:
-                    'Planlanan Bildirimler (${plannedReminders.length} kayıt)',
-              ),
-              const SizedBox(height: 10),
-              Card(
-                child: Padding(
+                const SizedBox(height: 24),
+                _SectionTitle(
+                  icon: Icons.upcoming_rounded,
+                  title:
+                      'Planlanan Bildirimler (${plannedReminders.length} kayıt)',
+                  color: accent.vibrant,
+                ),
+                const SizedBox(height: 10),
+                BentoCard(
                   padding: const EdgeInsets.all(14),
                   child: !settings.notificationsEnabled
                       ? Padding(
@@ -235,15 +237,15 @@ class _NotificationsSettingsScreenState
                                           ),
                                         );
                                       },
-                                      leading: Icon(
-                                        Icons.alarm_on_rounded,
-                                        color: scheme.primary,
-                                        size: 20,
+                                      leading: SquircleIconBadge(
+                                        icon: Icons.alarm_on_rounded,
+                                        color: accent.vibrant,
+                                        size: 34,
                                       ),
                                       title: Text(
                                         item.day.title,
                                         style: const TextStyle(
-                                          fontWeight: FontWeight.w700,
+                                          fontWeight: FontWeight.w800,
                                         ),
                                       ),
                                       subtitle: Text(
@@ -260,43 +262,42 @@ class _NotificationsSettingsScreenState
                                   .toList(),
                             ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              const _SectionTitle(
-                icon: Icons.public_rounded,
-                title: 'Ülke ve Bölge Takvimi',
-              ),
-              const SizedBox(height: 10),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+                const SizedBox(height: 24),
+                _SectionTitle(
+                  icon: Icons.public_rounded,
+                  title: 'Ülke ve Bölge Takvimi',
+                  color: accent.vibrant,
+                ),
+                const SizedBox(height: 10),
+                BentoCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Seçili Ülke: ${activeCountry.name} (${activeCountry.subtitle})',
+                        '${activeCountry.name} (${activeCountry.subtitle})',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Farklı bir ülke seçtiğinizde o ülkenin ulusal ve resmî tatilleri ile Diyanet dinî günler takvimi bir arada gösterilir.',
+                        'Seçtiğiniz ülkenin resmî tatilleri ile Diyanet dinî günler takvimi bir arada gösterilir.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: SupportedCountry.all.map((country) {
                           final isSelected =
                               country.code == settings.selectedCountryCode;
-                          return ChoiceChip(
-                            label: Text('${country.badge} • ${country.name}'),
+                          return ModernPill(
+                            label: '${country.badge} • ${country.name}',
                             selected: isSelected,
-                            onSelected: (_) {
+                            accentColor: accent.vibrant,
+                            onTap: () {
                               ref
                                   .read(appSettingsProvider.notifier)
                                   .setSelectedCountry(country.code);
@@ -307,100 +308,145 @@ class _NotificationsSettingsScreenState
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              const _SectionTitle(
-                icon: Icons.tune_rounded,
-                title: 'Kişiselleştirme ve Kategoriler',
-              ),
-              const SizedBox(height: 10),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+                const SizedBox(height: 24),
+                _SectionTitle(
+                  icon: Icons.palette_rounded,
+                  title: 'Kişiselleştirme ve Kategoriler',
+                  color: accent.vibrant,
+                ),
+                const SizedBox(height: 10),
+                BentoCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Tema Görünümü',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<ThemeMode>(
-                          segments: const [
-                            ButtonSegment(
-                              value: ThemeMode.system,
-                              icon: Icon(Icons.brightness_auto_rounded),
-                              label: Text('Sistem'),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.light,
-                              icon: Icon(Icons.light_mode_rounded),
-                              label: Text('Açık'),
-                            ),
-                            ButtonSegment(
-                              value: ThemeMode.dark,
-                              icon: Icon(Icons.dark_mode_rounded),
-                              label: Text('Koyu'),
-                            ),
-                          ],
-                          selected: {settings.themeMode},
-                          onSelectionChanged: (selection) {
-                            ref
-                                .read(appSettingsProvider.notifier)
-                                .setThemeMode(selection.first);
-                          },
-                        ),
+                      ModernSegmentedControl<ThemeMode>(
+                        items: const [
+                          (
+                            value: ThemeMode.system,
+                            label: 'Sistem',
+                            icon: Icons.brightness_auto_rounded,
+                          ),
+                          (
+                            value: ThemeMode.light,
+                            label: 'Açık',
+                            icon: Icons.light_mode_rounded,
+                          ),
+                          (
+                            value: ThemeMode.dark,
+                            label: 'Koyu',
+                            icon: Icons.dark_mode_rounded,
+                          ),
+                        ],
+                        selected: settings.themeMode,
+                        onChanged: (mode) {
+                          ref
+                              .read(appSettingsProvider.notifier)
+                              .setThemeMode(mode);
+                        },
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
                       Text(
-                        'Renk Paleti',
+                        'Vurgu Renk Paleti',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: ThemeAccent.values.map((accent) {
-                          final isSelected = settings.themeAccent == accent;
-                          return ChoiceChip(
-                            avatar: CircleAvatar(
-                              backgroundColor: accent.seedColor,
-                              radius: 8,
-                            ),
-                            label: Text(accent.label),
-                            selected: isSelected,
-                            onSelected: (_) {
+                        spacing: 12,
+                        runSpacing: 10,
+                        children: ThemeAccent.values.map((item) {
+                          final isSelected = settings.themeAccent == item;
+                          return GestureDetector(
+                            onTap: () {
                               ref
                                   .read(appSettingsProvider.notifier)
-                                  .setThemeAccent(accent);
+                                  .setThemeAccent(item);
                             },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? item.vibrant.withValues(alpha: 0.14)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? item.vibrant
+                                      : scheme.outlineVariant
+                                          .withValues(alpha: 0.5),
+                                  width: isSelected ? 1.8 : 1,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 22,
+                                    height: 22,
+                                    decoration: BoxDecoration(
+                                      gradient: item.gradient,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: isSelected
+                                        ? const Icon(
+                                            Icons.check_rounded,
+                                            size: 14,
+                                            color: Colors.white,
+                                          )
+                                        : null,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    item.label,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: isSelected
+                                          ? FontWeight.w800
+                                          : FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           );
                         }).toList(),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 20),
                       Text(
                         'Takvim ve Listede Gösterilecek Kategoriler',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children: DayCategory.values.map((category) {
                           final visible =
                               settings.visibleCategories.contains(category);
-                          return FilterChip(
-                            label: Text(category.label),
+                          final palette = AppTheme.paletteFor(
+                            category,
+                            theme.brightness,
+                          );
+                          return ModernPill(
+                            label: category.label,
+                            icon: palette.icon,
                             selected: visible,
-                            onSelected: (_) {
+                            accentColor: palette.primary,
+                            onTap: () {
                               ref
                                   .read(appSettingsProvider.notifier)
                                   .toggleVisibleCategory(category);
@@ -411,16 +457,14 @@ class _NotificationsSettingsScreenState
                     ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 22),
-              const _SectionTitle(
-                icon: Icons.cloud_sync_rounded,
-                title: 'Veri Kaynağı ve Uzaktan Güncelleme',
-              ),
-              const SizedBox(height: 10),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
+                const SizedBox(height: 24),
+                _SectionTitle(
+                  icon: Icons.cloud_sync_rounded,
+                  title: 'Veri Kaynağı ve Uzaktan Güncelleme',
+                  color: accent.vibrant,
+                ),
+                const SizedBox(height: 10),
+                BentoCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -435,7 +479,7 @@ class _NotificationsSettingsScreenState
                         'Yerleşik çevrimdışı veri setine ek olarak seçili ülkenin (${activeCountry.code}) güncel resmî tatillerini API üzerinden senkronize edebilirsiniz.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
-                          height: 1.4,
+                          height: 1.45,
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -444,8 +488,8 @@ class _NotificationsSettingsScreenState
                             ? 'Son çevrimiçi kontrol: Henüz yapılmadı (Çevrimdışı veri aktif)'
                             : 'Son çevrimiçi kontrol: ${TurkishDateFormatter.syncTimestamp(lastSync)}',
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.primary,
-                          fontWeight: FontWeight.w700,
+                          color: accent.vibrant,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       const SizedBox(height: 14),
@@ -474,8 +518,8 @@ class _NotificationsSettingsScreenState
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -548,10 +592,12 @@ class _NotificationsSettingsScreenState
 class _SectionTitle extends StatelessWidget {
   final IconData icon;
   final String title;
+  final Color color;
 
   const _SectionTitle({
     required this.icon,
     required this.title,
+    required this.color,
   });
 
   @override
@@ -559,13 +605,14 @@ class _SectionTitle extends StatelessWidget {
     final theme = Theme.of(context);
     return Row(
       children: [
-        Icon(icon, size: 20, color: theme.colorScheme.primary),
-        const SizedBox(width: 8),
+        SquircleIconBadge(icon: icon, color: color, size: 32),
+        const SizedBox(width: 10),
         Expanded(
           child: Text(
             title,
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.3,
             ),
           ),
         ),
