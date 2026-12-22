@@ -334,86 +334,139 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
             const SizedBox(height: 18),
             EditorialBox(
               padding: EdgeInsets.zero,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 820),
-                  child: DataTable(
-                    headingRowHeight: 48,
-                    dataRowMinHeight: 44,
-                    dataRowMaxHeight: 48,
-                    headingRowColor:
-                        WidgetStatePropertyAll<Color>(ed.surfaceMuted),
-                    columns: [
-                      _col('GÜN', ed),
-                      _col('TARİH', ed),
-                      _col('İMSAK (SAHUR)', ed),
-                      _col('GÜNEŞ', ed),
-                      _col('ÖĞLE', ed),
-                      _col('İKİNDİ', ed),
-                      _col('AKŞAM (İFTAR)', ed),
-                      _col('YATSI', ed),
-                    ],
-                    rows: List.generate(ramadanDays.length, (i) {
-                      final item = ramadanDays[i];
-                      final isToday = item.date == today;
-                      return DataRow(
-                        selected: isToday,
-                        color: i.isOdd
-                            ? WidgetStatePropertyAll<Color>(
-                                ed.surfaceMuted.withValues(alpha: 0.4),
-                              )
-                            : null,
-                        cells: [
-                          DataCell(
-                            Text(
-                              (i + 1).toString().padLeft(2, '0'),
-                              style: TextStyle(
-                                fontFamily: ed.monoFamily,
-                                fontWeight: FontWeight.w700,
-                                color: ed.inkMuted,
+              child: LayoutBuilder(
+                builder: (context, tableConstraints) {
+                  final tableWidth = tableConstraints.maxWidth < 760
+                      ? 760.0
+                      : tableConstraints.maxWidth;
+
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(
+                      width: tableWidth,
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ed.surfaceMuted,
+                              border: Border(
+                                bottom: BorderSide(color: ed.lineStrong),
                               ),
                             ),
-                          ),
-                          DataCell(
-                            Text(
-                              '${item.date.day} ${TurkishDateFormatter.monthName(item.date.month)}, '
-                              '${TurkishDateFormatter.shortWeekdayNames[item.date.weekday - 1]}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w600,
-                                color: ed.ink,
-                              ),
+                            child: Row(
+                              children: [
+                                _headerCell('GÜN', 1, ed),
+                                _headerCell('TARİH', 3, ed),
+                                _headerCell('İMSAK (SAHUR)', 2, ed),
+                                _headerCell('GÜNEŞ', 2, ed),
+                                _headerCell('ÖĞLE', 2, ed),
+                                _headerCell('İKİNDİ', 2, ed),
+                                _headerCell('AKŞAM (İFTAR)', 2, ed),
+                                _headerCell('YATSI', 2, ed),
+                              ],
                             ),
                           ),
-                          DataCell(
-                            Text(
-                              DailyPrayerTimes.formatHm(item.imsak),
-                              style: TextStyle(
-                                fontFamily: ed.monoFamily,
-                                fontWeight: FontWeight.w800,
-                                color: ed.cypress,
+                          ...List.generate(ramadanDays.length, (i) {
+                            final item = ramadanDays[i];
+                            final isToday = item.date == today;
+                            final rowBg = isToday
+                                ? ed.cypress.withValues(alpha: 0.14)
+                                : (i.isOdd
+                                    ? ed.surfaceMuted.withValues(alpha: 0.38)
+                                    : ed.surface);
+
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 13,
                               ),
-                            ),
-                          ),
-                          DataCell(_monoCell(item.gunes, ed)),
-                          DataCell(_monoCell(item.ogle, ed)),
-                          DataCell(_monoCell(item.ikindi, ed)),
-                          DataCell(
-                            Text(
-                              DailyPrayerTimes.formatHm(item.aksam),
-                              style: TextStyle(
-                                fontFamily: ed.monoFamily,
-                                fontWeight: FontWeight.w800,
-                                color: ed.vermilion,
+                              decoration: BoxDecoration(
+                                color: rowBg,
+                                border: i < ramadanDays.length - 1
+                                    ? Border(bottom: BorderSide(color: ed.line))
+                                    : null,
                               ),
-                            ),
-                          ),
-                          DataCell(_monoCell(item.yatsi, ed)),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      (i + 1).toString().padLeft(2, '0'),
+                                      style: TextStyle(
+                                        fontFamily: ed.monoFamily,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: ed.inkMuted,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 3,
+                                    child: Text(
+                                      '${item.date.day} ${TurkishDateFormatter.monthName(item.date.month)}, '
+                                      '${TurkishDateFormatter.shortWeekdayNames[item.date.weekday - 1]}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: ed.ink,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      DailyPrayerTimes.formatHm(item.imsak),
+                                      style: TextStyle(
+                                        fontFamily: ed.monoFamily,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: ed.cypress,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: _monoCell(item.gunes, ed),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: _monoCell(item.ogle, ed),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: _monoCell(item.ikindi, ed),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      DailyPrayerTimes.formatHm(item.aksam),
+                                      style: TextStyle(
+                                        fontFamily: ed.monoFamily,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: ed.vermilion,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: _monoCell(item.yatsi, ed),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
                         ],
-                      );
-                    }),
-                  ),
-                ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -422,10 +475,13 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
     );
   }
 
-  DataColumn _col(String label, EditorialStyle ed) {
-    return DataColumn(
-      label: Text(
+  Widget _headerCell(String label, int flex, EditorialStyle ed) {
+    return Expanded(
+      flex: flex,
+      child: Text(
         label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontFamily: ed.monoFamily,
           fontSize: 11,
@@ -442,6 +498,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
       DailyPrayerTimes.formatHm(dt),
       style: TextStyle(
         fontFamily: ed.monoFamily,
+        fontSize: 14,
         fontWeight: FontWeight.w500,
         color: ed.inkSecondary,
       ),
