@@ -1,0 +1,1080 @@
+{
+  "version": "2026.12",
+  "country": "TR",
+  "days": [
+    {
+      "id": "tr_yilbasi",
+      "title": "Yılbaşı",
+      "description": "Miladî takvime göre yeni yılın ilk günüdür ve Türkiye genelinde resmî tatildir.",
+      "date": "2026-01-01",
+      "category": "public_holiday",
+      "holidayDuration": "full_day",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Kamu kurumları, okullar ve bankalar tam gün tatildir.",
+        "Yeni yıl hedeflerinin ve yıllık planların gözden geçirildiği başlangıç günüdür."
+      ]
+    },
+    {
+      "id": "tr_kadinlar_gunu",
+      "title": "Dünya Kadınlar Günü",
+      "description": "Kadınların toplumsal, ekonomik ve kültürel başarılarının kutlandığı uluslararası farkındalık günüdür.",
+      "date": "2026-03-08",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Birleşmiş Milletler tarafından resmen tanımlanmış küresel farkındalık günüdür.",
+        "Eğitim, sanat ve sivil toplum etkinlikleriyle kutlanır."
+      ]
+    },
+    {
+      "id": "tr_canakkale_zaferi",
+      "title": "18 Mart Çanakkale Zaferi ve Şehitleri Anma Günü",
+      "description": "1915 Çanakkale Deniz Zaferi'nin yıl dönümü ve vatan uğruna can veren şehitlerimizi anma günüdür.",
+      "date": "2026-03-18",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Çanakkale Şehitler Abidesi başta olmak üzere tüm yurtta anma törenleri düzenlenir.",
+        "Resmî tatil değildir; okullarda ve kurumlarda anma programları gerçekleştirilir."
+      ]
+    },
+    {
+      "id": "tr_nevruz",
+      "title": "Nevruz Bayramı",
+      "description": "Baharın gelişini, doğanın uyanışını ve bolluğu simgeleyen köklü kültür bayramıdır.",
+      "date": "2026-03-21",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "isRecurringYearly": true,
+      "traditions": [
+        "UNESCO İnsanlığın Somut Olmayan Kültürel Mirası Listesi'nde yer alır.",
+        "Baharın başlangıcı ve gece-gündüz eşitliği (ekinoks) günüdür."
+      ]
+    },
+    {
+      "id": "tr_23_nisan",
+      "title": "23 Nisan Ulusal Egemenlik ve Çocuk Bayramı",
+      "description": "TBMM'nin açılış yıl dönümü ve Gazi Mustafa Kemal Atatürk'ün dünya çocuklarına armağan ettiği ulusal bayramdır.",
+      "date": "2026-04-23",
+      "category": "national",
+      "holidayDuration": "full_day",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Türkiye genelinde tam gün resmî tatildir.",
+        "Dünyada çocuklara armağan edilen ilk ve tek ulusal bayramdır.",
+        "Okullarda ve meydanlarda çocuk şenlikleri ile resmî törenler düzenlenir."
+      ]
+    },
+    {
+      "id": "tr_1_mayis",
+      "title": "1 Mayıs Emek ve Dayanışma Günü",
+      "description": "Çalışanların ve emekçilerin birlik, dayanışma ve çalışma hakları günüdür.",
+      "date": "2026-05-01",
+      "category": "public_holiday",
+      "holidayDuration": "full_day",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Türkiye genelinde tam gün resmî tatildir.",
+        "Kamu kurumları, okullar ve finans kuruluşları kapalıdır."
+      ]
+    },
+    {
+      "id": "tr_19_mayis",
+      "title": "19 Mayıs Atatürk'ü Anma, Gençlik ve Spor Bayramı",
+      "description": "Mustafa Kemal Atatürk'ün 19 Mayıs 1919'da Samsun'a çıkarak Kurtuluş Savaşı'nı başlattığı tarihî dönüm noktasıdır.",
+      "date": "2026-05-19",
+      "category": "national",
+      "holidayDuration": "full_day",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Türkiye genelinde tam gün resmî tatildir.",
+        "Türk gençliğine armağan edilmiş olup spor etkinlikleri, konserler ve törenlerle kutlanır."
+      ]
+    },
+    {
+      "id": "tr_15_temmuz",
+      "title": "15 Temmuz Demokrasi ve Millî Birlik Günü",
+      "description": "Demokrasiyi ve millî iradeyi koruma uğruna hayatını kaybeden şehitleri anma ve gazileri onurlandırma günüdür.",
+      "date": "2026-07-15",
+      "category": "national",
+      "holidayDuration": "full_day",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Türkiye genelinde tam gün resmî tatildir.",
+        "Resmî anma programları ve demokrasi etkinlikleri düzenlenir."
+      ]
+    },
+    {
+      "id": "tr_30_agustos",
+      "title": "30 Ağustos Zafer Bayramı",
+      "description": "1922'de Dumlupınar'da kazanılan Büyük Taarruz ve Başkomutanlık Meydan Muharebesi zaferinin yıl dönümüdür.",
+      "date": "2026-08-30",
+      "category": "national",
+      "holidayDuration": "full_day",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Türkiye genelinde tam gün resmî tatildir.",
+        "Anıtkabir'de ve tüm illerde resmî geçit törenleri ile kutlanır."
+      ]
+    },
+    {
+      "id": "tr_28_ekim_arefe",
+      "title": "Cumhuriyet Bayramı Arefesi",
+      "description": "29 Ekim Cumhuriyet Bayramı öncesindeki yarım günlük resmî tatil günüdür.",
+      "date": "2026-10-28",
+      "category": "national",
+      "holidayDuration": "half_day",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Saat 13.00'ten itibaren kamu kurumları ve okullarda yarım gün resmî tatil başlar.",
+        "Atatürk anıtlarına çelenk sunma törenleri gerçekleştirilir."
+      ]
+    },
+    {
+      "id": "tr_29_ekim",
+      "title": "29 Ekim Cumhuriyet Bayramı",
+      "description": "Türkiye Cumhuriyeti'nin 29 Ekim 1923'te ilan edilişinin kutlandığı en büyük ulusal bayramımızdır.",
+      "date": "2026-10-29",
+      "category": "national",
+      "holidayDuration": "full_day",
+      "isRecurringYearly": true,
+      "traditions": [
+        "28 Ekim saat 13.00'te başlayıp 29 Ekim günü boyunca devam eden ulusal bayram ve resmî tatildir.",
+        "Tüm yurtta ve dış temsilciliklerde fener alayları, konserler ve resmî törenlerle kutlanır."
+      ]
+    },
+    {
+      "id": "tr_10_kasim",
+      "title": "10 Kasım Atatürk'ü Anma Günü",
+      "description": "Cumhuriyetimizin kurucusu Gazi Mustafa Kemal Atatürk'ün ebediyete intikalinin yıl dönümüdür.",
+      "date": "2026-11-10",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "isRecurringYearly": true,
+      "traditions": [
+        "Saat 09.05'te tüm Türkiye'de sirenler eşliğinde saygı duruşunda bulunulur.",
+        "Bayraklar yarıya indirilir; okullarda ve kurumlarda Atatürk'ü anma etkinlikleri düzenlenir."
+      ]
+    },
+    {
+      "id": "tr_24_kasim",
+      "title": "24 Kasım Öğretmenler Günü",
+      "description": "Mustafa Kemal Atatürk'e Başöğretmenlik unvanının verildiği gün anısına tüm öğretmenlerin onurlandırıldığı gündür.",
+      "date": "2026-11-24",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "isRecurringYearly": true,
+      "traditions": [
+        "24 Kasım 1928'de Millet Mektepleri Başöğretmenliği'nin kabulüne dayanır.",
+        "Eğitim kurumlarında kutlama ve vefa programları düzenlenir."
+      ]
+    },
+
+    {
+      "id": "rel_2025_uc_aylar_1",
+      "title": "Üç Ayların Başlangıcı",
+      "description": "Recep, Şaban ve Ramazan aylarını kapsayan mübarek üç ayların başlangıcıdır.",
+      "date": "2025-01-01",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Recep 1446",
+      "traditions": [
+        "Manevi muhasebe, dua, nafile ibadet ve yardımlaşma mevsiminin ilk günüdür."
+      ]
+    },
+    {
+      "id": "rel_2025_regaib_1",
+      "title": "Regaib Kandili",
+      "description": "Recep ayının ilk Cuma gecesi idrak edilen, rahmet ve mağfiret gecesidir.",
+      "date": "2025-01-02",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "2 Recep 1446",
+      "traditions": [
+        "Perşembeyi Cumaya bağlayan akşam ezanıyla idrak edilir.",
+        "Dua, tövbe ve büyüklerin hal-hatırının sorulması geleneği yaşatılır."
+      ]
+    },
+    {
+      "id": "rel_2025_mirac",
+      "title": "Miraç Kandili",
+      "description": "Hz. Muhammed'in Mescid-i Haram'dan Mescid-i Aksa'ya ve oradan ilahi huzura yükseldiği mübarek gecedir.",
+      "date": "2025-01-26",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Recep 1446",
+      "traditions": [
+        "Beş vakit namazın farz kılındığı gecedir.",
+        "Camilerde kandil programları düzenlenir ve komşularla ikramlaşılır."
+      ]
+    },
+    {
+      "id": "rel_2025_berat",
+      "title": "Berat Kandili",
+      "description": "Ramazan ayının müjdecisi olan, günahlardan arınma ve bağışlanma gecesidir.",
+      "date": "2025-02-13",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "14 Şaban 1446",
+      "traditions": [
+        "Şaban ayının 15. gecesi olarak idrak edilir.",
+        "Ramazan hazırlıklarının hız kazandığı manevi gecedir."
+      ]
+    },
+    {
+      "id": "rel_2025_ramazan_baslangic",
+      "title": "Ramazan Başlangıcı",
+      "description": "On bir ayın sultanı Ramazan-ı Şerif'in ve oruç ibadetinin ilk günüdür.",
+      "date": "2025-03-01",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Ramazan 1446",
+      "traditions": [
+        "Bir önceki akşam ilk teravih namazı kılınır ve gece ilk sahura kalkılır.",
+        "İftar sofraları, mukabele geleneği ve sosyal yardımlaşma öne çıkar."
+      ]
+    },
+    {
+      "id": "rel_2025_kadir",
+      "title": "Kadir Gecesi",
+      "description": "Kur'an-ı Kerim'in indirilmeye başlandığı, 'bin aydan daha hayırlı' kabul edilen mübarek gecedir.",
+      "date": "2025-03-26",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Ramazan 1446",
+      "traditions": [
+        "Kur'an tilaveti, dua ve ibadetle ihya edilir."
+      ]
+    },
+    {
+      "id": "rel_2025_ramazan_arefe",
+      "title": "Ramazan Bayramı Arefesi",
+      "description": "Ramazan ayının son günü ve bayram öncesi yarım günlük resmî tatildir.",
+      "date": "2025-03-29",
+      "category": "religious",
+      "holidayDuration": "half_day",
+      "hijriLabel": "29 Ramazan 1446",
+      "traditions": [
+        "Saat 13.00'ten itibaren yarım gün resmî tatildir.",
+        "Kabristan ziyaretleri ve bayram hazırlıkları yapılır."
+      ]
+    },
+    {
+      "id": "rel_2025_ramazan_1",
+      "title": "Ramazan Bayramı (1. Gün)",
+      "description": "Oruç ayının ardından kavuşulan üç günlük Ramazan Bayramı'nın ilk günüdür.",
+      "date": "2025-03-30",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "1 Şevval 1446",
+      "traditions": [
+        "Tam gün resmî tatildir.",
+        "Sabah bayram namazı kılınır, aile büyükleri ziyaret edilir ve bayramlaşılır."
+      ]
+    },
+    {
+      "id": "rel_2025_ramazan_2",
+      "title": "Ramazan Bayramı (2. Gün)",
+      "description": "Ramazan Bayramı'nın ikinci günüdür.",
+      "date": "2025-03-31",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "2 Şevval 1446",
+      "traditions": ["Tam gün resmî tatildir.", "Akraba, dost ve komşu ziyaretleri sürdürülür."]
+    },
+    {
+      "id": "rel_2025_ramazan_3",
+      "title": "Ramazan Bayramı (3. Gün)",
+      "description": "Ramazan Bayramı'nın üçüncü ve son günüdür.",
+      "date": "2025-04-01",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "3 Şevval 1446",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "cul_2025_anneler",
+      "title": "Anneler Günü",
+      "description": "Her yıl Mayıs ayının ikinci Pazar günü kutlanan özel gündür.",
+      "date": "2025-05-11",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "traditions": ["Annelerin sevgi ve minnetle anıldığı ve kutlandığı özel gündür."]
+    },
+    {
+      "id": "rel_2025_kurban_arefe",
+      "title": "Kurban Bayramı Arefesi",
+      "description": "Kurban Bayramı öncesi yarım günlük resmî tatil ve Zilhicce ayının 9. günüdür.",
+      "date": "2025-06-05",
+      "category": "religious",
+      "holidayDuration": "half_day",
+      "hijriLabel": "9 Zilhicce 1446",
+      "traditions": [
+        "Saat 13.00'ten itibaren yarım gün resmî tatildir.",
+        "Sabah namazından itibaren teşrik tekbirleri başlar."
+      ]
+    },
+    {
+      "id": "rel_2025_kurban_1",
+      "title": "Kurban Bayramı (1. Gün)",
+      "description": "Paylaşma ve yardımlaşma ruhunun yaşandığı dört günlük Kurban Bayramı'nın ilk günüdür.",
+      "date": "2025-06-06",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "10 Zilhicce 1446",
+      "traditions": [
+        "Tam gün resmî tatildir.",
+        "Bayram namazı kılınır, kurban ibadeti yerine getirilir ve ihtiyaç sahipleriyle paylaşılır."
+      ]
+    },
+    {
+      "id": "rel_2025_kurban_2",
+      "title": "Kurban Bayramı (2. Gün)",
+      "description": "Kurban Bayramı'nın ikinci günüdür.",
+      "date": "2025-06-07",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "11 Zilhicce 1446",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2025_kurban_3",
+      "title": "Kurban Bayramı (3. Gün)",
+      "description": "Kurban Bayramı'nın üçüncü günüdür.",
+      "date": "2025-06-08",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "12 Zilhicce 1446",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2025_kurban_4",
+      "title": "Kurban Bayramı (4. Gün)",
+      "description": "Kurban Bayramı'nın dördüncü ve son günüdür.",
+      "date": "2025-06-09",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "13 Zilhicce 1446",
+      "traditions": ["Tam gün resmî tatildir.", "İkindi namazıyla teşrik tekbirleri sona erer."]
+    },
+    {
+      "id": "cul_2025_babalar",
+      "title": "Babalar Günü",
+      "description": "Her yıl Haziran ayının üçüncü Pazar günü kutlanan özel gündür.",
+      "date": "2025-06-15",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "traditions": ["Babaların emek ve sevgisinin kutlandığı özel aile günüdür."]
+    },
+    {
+      "id": "rel_2025_hicri_yilbasi",
+      "title": "Hicrî Yılbaşı",
+      "description": "Muharrem ayının 1. günü ve 1447 Hicrî yılının başlangıcıdır.",
+      "date": "2025-06-26",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Muharrem 1447",
+      "traditions": ["Hz. Muhammed'in Mekke'den Medine'ye hicretini esas alan Hicrî takvimin ilk günüdür."]
+    },
+    {
+      "id": "rel_2025_asure",
+      "title": "Aşure Günü",
+      "description": "Muharrem ayının onuncu günü; paylaşma ve bereket geleneğinin simgesidir.",
+      "date": "2025-07-05",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "10 Muharrem 1447",
+      "traditions": ["Evlerde pişirilen aşure tatlısı komşularla ve yakınlarla paylaşılır."]
+    },
+    {
+      "id": "rel_2025_mevlid",
+      "title": "Mevlid Kandili",
+      "description": "Hz. Muhammed'in dünyaya teşrifinin yıl dönümü olan mübarek gecedir.",
+      "date": "2025-09-03",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "11 Rebiülevvel 1447",
+      "traditions": ["Mevlid-i Nebi Haftası etkinlikleri ve salavatlarla idrak edilir."]
+    },
+    {
+      "id": "rel_2025_uc_aylar_2",
+      "title": "Üç Ayların Başlangıcı (1447)",
+      "description": "1447 Hicrî yılı Recep ayının ilk günü ile mübarek üç ayların başlangıcıdır.",
+      "date": "2025-12-21",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Recep 1447",
+      "traditions": ["Recep, Şaban ve Ramazan manevi ikliminin başlangıcıdır."]
+    },
+    {
+      "id": "rel_2025_regaib_2",
+      "title": "Regaib Kandili",
+      "description": "1447 Hicrî yılı Recep ayının ilk Cuma gecesi idrak edilen mübarek gecedir.",
+      "date": "2025-12-25",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "5 Recep 1447",
+      "traditions": ["Hicrî takvim farkı nedeniyle 2025 miladî yılı içinde ikinci kez idrak edilen Regaib Kandili'dir."]
+    },
+
+    {
+      "id": "rel_2026_mirac",
+      "title": "Miraç Kandili",
+      "description": "Hz. Muhammed'in ilahi huzura yükseldiği İsra ve Miraç mucizesinin idrak edildiği mübarek gecedir.",
+      "date": "2026-01-15",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Recep 1447",
+      "traditions": [
+        "Beş vakit namazın müminlere hediye edildiği gecedir.",
+        "Camilerde özel programlar düzenlenir, aile büyükleri aranarak kandilleri kutlanır."
+      ]
+    },
+    {
+      "id": "rel_2026_berat",
+      "title": "Berat Kandili",
+      "description": "Şaban ayının ortasında Ramazan'ı müjdeleyen, af ve arınma gecesidir.",
+      "date": "2026-02-02",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "14 Şaban 1447",
+      "traditions": [
+        "Dua, istiğfar ve kırgınlıkların giderilmesiyle ihya edilir."
+      ]
+    },
+    {
+      "id": "rel_2026_ramazan_baslangic",
+      "title": "Ramazan Başlangıcı",
+      "description": "1447 Hicrî yılı Ramazan ayının ve oruç ibadetinin ilk günüdür.",
+      "date": "2026-02-19",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Ramazan 1447",
+      "traditions": [
+        "18 Şubat Çarşamba akşamı ilk teravih namazı kılınır, gece ilk sahura kalkılır.",
+        "İftar sofraları, mukabeleler, fitre ve zekât yardımlaşmalarıyla geçirilir."
+      ]
+    },
+    {
+      "id": "rel_2026_kadir",
+      "title": "Kadir Gecesi",
+      "description": "Kur'an-ı Kerim'in indirilmeye başlandığı, bin aydan daha hayırlı mübarek gecedir.",
+      "date": "2026-03-16",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Ramazan 1447",
+      "traditions": [
+        "Kur'an-ı Kerim okunur, tefekkür ve dua ile geçirilir."
+      ]
+    },
+    {
+      "id": "rel_2026_ramazan_arefe",
+      "title": "Ramazan Bayramı Arefesi",
+      "description": "Ramazan'ın son günü ve bayram öncesi yarım günlük resmî tatildir.",
+      "date": "2026-03-19",
+      "category": "religious",
+      "holidayDuration": "half_day",
+      "hijriLabel": "29 Ramazan 1447",
+      "traditions": [
+        "Saat 13.00'ten itibaren yarım gün resmî tatildir.",
+        "Kabir ziyaretleri ve bayram ikramı hazırlıkları yapılır."
+      ]
+    },
+    {
+      "id": "rel_2026_ramazan_1",
+      "title": "Ramazan Bayramı (1. Gün)",
+      "description": "Üç gün süren Ramazan Bayramı'nın ilk günü ve resmî tatildir.",
+      "date": "2026-03-20",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "1 Şevval 1447",
+      "traditions": [
+        "Tam gün resmî tatildir.",
+        "Bayram namazı sonrasında aile büyükleri ziyaret edilir, çocuklara harçlık ve ikram verilir."
+      ]
+    },
+    {
+      "id": "rel_2026_ramazan_2",
+      "title": "Ramazan Bayramı (2. Gün)",
+      "description": "Ramazan Bayramı'nın ikinci günü ve resmî tatildir.",
+      "date": "2026-03-21",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "2 Şevval 1447",
+      "traditions": ["Tam gün resmî tatildir.", "Akraba ve dost ziyaretleri gerçekleştirilir."]
+    },
+    {
+      "id": "rel_2026_ramazan_3",
+      "title": "Ramazan Bayramı (3. Gün)",
+      "description": "Ramazan Bayramı'nın üçüncü ve son günüdür.",
+      "date": "2026-03-22",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "3 Şevval 1447",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "cul_2026_anneler",
+      "title": "Anneler Günü",
+      "description": "Her yıl Mayıs ayının ikinci Pazar günü kutlanan özel gündür.",
+      "date": "2026-05-10",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "traditions": ["Annelerin sevgi, vefa ve minnetle kutlandığı gündür."]
+    },
+    {
+      "id": "rel_2026_kurban_arefe",
+      "title": "Kurban Bayramı Arefesi",
+      "description": "Kurban Bayramı öncesi yarım günlük resmî tatil günüdür.",
+      "date": "2026-05-26",
+      "category": "religious",
+      "holidayDuration": "half_day",
+      "hijriLabel": "9 Zilhicce 1447",
+      "traditions": [
+        "Saat 13.00'ten itibaren yarım gün resmî tatildir.",
+        "Sabah namazından itibaren farz namazların ardından teşrik tekbirleri getirilir."
+      ]
+    },
+    {
+      "id": "rel_2026_kurban_1",
+      "title": "Kurban Bayramı (1. Gün)",
+      "description": "Dört gün süren Kurban Bayramı'nın ilk günü ve resmî tatildir.",
+      "date": "2026-05-27",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "10 Zilhicce 1447",
+      "traditions": [
+        "Tam gün resmî tatildir.",
+        "Bayram namazı kılınır, kurban ibadeti yerine getirilir ve komşularla paylaşılır."
+      ]
+    },
+    {
+      "id": "rel_2026_kurban_2",
+      "title": "Kurban Bayramı (2. Gün)",
+      "description": "Kurban Bayramı'nın ikinci günü ve resmî tatildir.",
+      "date": "2026-05-28",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "11 Zilhicce 1447",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2026_kurban_3",
+      "title": "Kurban Bayramı (3. Gün)",
+      "description": "Kurban Bayramı'nın üçüncü günü ve resmî tatildir.",
+      "date": "2026-05-29",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "12 Zilhicce 1447",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2026_kurban_4",
+      "title": "Kurban Bayramı (4. Gün)",
+      "description": "Kurban Bayramı'nın dördüncü ve son günüdür.",
+      "date": "2026-05-30",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "13 Zilhicce 1447",
+      "traditions": ["Tam gün resmî tatildir.", "İkindi namazıyla birlikte teşrik tekbirleri tamamlanır."]
+    },
+    {
+      "id": "rel_2026_hicri_yilbasi",
+      "title": "Hicrî Yılbaşı",
+      "description": "1448 Hicrî yılının ve Muharrem ayının ilk günüdür.",
+      "date": "2026-06-16",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Muharrem 1448",
+      "traditions": ["Hicrî takvime göre yeni yılın başlangıcıdır."]
+    },
+    {
+      "id": "cul_2026_babalar",
+      "title": "Babalar Günü",
+      "description": "Her yıl Haziran ayının üçüncü Pazar günü kutlanan özel gündür.",
+      "date": "2026-06-21",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "traditions": ["Babaların sevgi ve şükranla anıldığı özel gündür."]
+    },
+    {
+      "id": "rel_2026_asure",
+      "title": "Aşure Günü",
+      "description": "Muharrem ayının 10. günü; bereket, paylaşma ve kardeşlik günüdür.",
+      "date": "2026-06-25",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "10 Muharrem 1448",
+      "traditions": ["Aşure ikramı yapılarak komşuluk ve paylaşma kültürü yaşatılır."]
+    },
+    {
+      "id": "rel_2026_mevlid",
+      "title": "Mevlid Kandili",
+      "description": "Hz. Muhammed'in doğum yıl dönümünün idrak edildiği mübarek gecedir.",
+      "date": "2026-08-24",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "11 Rebiülevvel 1448",
+      "traditions": ["Siyer okumaları, salavatlar ve hayır etkinlikleriyle değerlendirilir."]
+    },
+    {
+      "id": "rel_2026_uc_aylar",
+      "title": "Üç Ayların Başlangıcı ve Regaib Kandili",
+      "description": "1448 Hicrî yılı Recep ayının başlangıcı ve ilk Cuma gecesi olan Regaib Kandili'dir.",
+      "date": "2026-12-10",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Recep 1448",
+      "traditions": [
+        "10 Aralık Perşembe günü hem Üç Ayların ilk günü hem de akşamında Regaib Kandili olarak idrak edilir."
+      ]
+    },
+
+    {
+      "id": "rel_2027_mirac_1",
+      "title": "Miraç Kandili",
+      "description": "Hz. Muhammed'in Mescid-i Haram'dan Mescid-i Aksa'ya ve ilahi huzura yükseldiği mübarek gecedir.",
+      "date": "2027-01-04",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Recep 1448",
+      "traditions": [
+        "Namaz ibadetinin müminlere farz kılındığı gecedir.",
+        "Dua, ibadet ve aile büyükleriyle kandilleşme ile ihya edilir."
+      ]
+    },
+    {
+      "id": "rel_2027_berat",
+      "title": "Berat Kandili",
+      "description": "Ramazan ayının habercisi olan, mağfiret ve arınma gecesidir.",
+      "date": "2027-01-22",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "14 Şaban 1448",
+      "traditions": [
+        "Ramazan ayına manevi hazırlık gecesi olarak değerlendirilir."
+      ]
+    },
+    {
+      "id": "rel_2027_ramazan_baslangic",
+      "title": "Ramazan Başlangıcı",
+      "description": "1448 Hicrî yılı Ramazan ayının ve ilk orucun başladığı gündür.",
+      "date": "2027-02-08",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Ramazan 1448",
+      "traditions": [
+        "7 Şubat Pazar akşamı ilk teravih namazı kılınır ve gece ilk sahura kalkılır.",
+        "Paylaşma, sabır, iftar buluşmaları ve mukabele geleneği yaşatılır."
+      ]
+    },
+    {
+      "id": "rel_2027_kadir",
+      "title": "Kadir Gecesi",
+      "description": "Kur'an-ı Kerim'in indirildiği, bin aydan daha hayırlı kabul edilen mübarek gecedir.",
+      "date": "2027-03-05",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Ramazan 1448",
+      "traditions": ["Kur'an tilaveti, tövbe ve dualarla geçirilir."]
+    },
+    {
+      "id": "rel_2027_ramazan_arefe",
+      "title": "Ramazan Bayramı Arefesi",
+      "description": "Ramazan Bayramı öncesi yarım günlük resmî tatil günüdür.",
+      "date": "2027-03-08",
+      "category": "religious",
+      "holidayDuration": "half_day",
+      "hijriLabel": "29 Ramazan 1448",
+      "traditions": [
+        "Saat 13.00'ten itibaren yarım gün resmî tatildir.",
+        "Pazartesi yarım gün izin alınarak hafta sonuyla uzun bayram tatiline bağlanabilir."
+      ]
+    },
+    {
+      "id": "rel_2027_ramazan_1",
+      "title": "Ramazan Bayramı (1. Gün)",
+      "description": "Ramazan Bayramı'nın birinci günü ve tam gün resmî tatildir.",
+      "date": "2027-03-09",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "1 Şevval 1448",
+      "traditions": [
+        "Tam gün resmî tatildir.",
+        "Bayram namazı kılınır, büyüklerin elleri öpülür ve ailece bayramlaşılır."
+      ]
+    },
+    {
+      "id": "rel_2027_ramazan_2",
+      "title": "Ramazan Bayramı (2. Gün)",
+      "description": "Ramazan Bayramı'nın ikinci günü ve resmî tatildir.",
+      "date": "2027-03-10",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "2 Şevval 1448",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2027_ramazan_3",
+      "title": "Ramazan Bayramı (3. Gün)",
+      "description": "Ramazan Bayramı'nın üçüncü ve son günüdür.",
+      "date": "2027-03-11",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "3 Şevval 1448",
+      "traditions": [
+        "Tam gün resmî tatildir.",
+        "Perşembe gününe denk geldiği için Cuma günü izinle 9 güne uzayabilen tatil fırsatı sunar."
+      ]
+    },
+    {
+      "id": "cul_2027_anneler",
+      "title": "Anneler Günü",
+      "description": "Her yıl Mayıs ayının ikinci Pazar günü kutlanan özel gündür.",
+      "date": "2027-05-09",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "traditions": ["Annelerin sevgi ve şükranla kutlandığı gündür."]
+    },
+    {
+      "id": "rel_2027_kurban_arefe",
+      "title": "Kurban Bayramı Arefesi",
+      "description": "Kurban Bayramı öncesi yarım günlük resmî tatil günüdür.",
+      "date": "2027-05-15",
+      "category": "religious",
+      "holidayDuration": "half_day",
+      "hijriLabel": "9 Zilhicce 1448",
+      "traditions": [
+        "Saat 13.00'ten itibaren yarım gün resmî tatildir.",
+        "Sabah namazıyla teşrik tekbirleri başlar."
+      ]
+    },
+    {
+      "id": "rel_2027_kurban_1",
+      "title": "Kurban Bayramı (1. Gün)",
+      "description": "Dört günlük Kurban Bayramı'nın ilk günü ve resmî tatildir.",
+      "date": "2027-05-16",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "10 Zilhicce 1448",
+      "traditions": [
+        "Tam gün resmî tatildir.",
+        "Bayram namazı ve kurban ibadeti yerine getirilir; ihtiyaç sahipleriyle paylaşılır."
+      ]
+    },
+    {
+      "id": "rel_2027_kurban_2",
+      "title": "Kurban Bayramı (2. Gün)",
+      "description": "Kurban Bayramı'nın ikinci günü ve resmî tatildir.",
+      "date": "2027-05-17",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "11 Zilhicce 1448",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2027_kurban_3",
+      "title": "Kurban Bayramı (3. Gün)",
+      "description": "Kurban Bayramı'nın üçüncü günü ve resmî tatildir.",
+      "date": "2027-05-18",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "12 Zilhicce 1448",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2027_kurban_4",
+      "title": "Kurban Bayramı (4. Gün)",
+      "description": "Kurban Bayramı'nın dördüncü günü olup 19 Mayıs Gençlik ve Spor Bayramı ile aynı güne denk gelmektedir.",
+      "date": "2027-05-19",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "13 Zilhicce 1448",
+      "traditions": [
+        "Tam gün resmî tatildir.",
+        "2027 yılında 19 Mayıs Atatürk'ü Anma, Gençlik ve Spor Bayramı ile aynı tarihte kutlanır."
+      ]
+    },
+    {
+      "id": "rel_2027_hicri_yilbasi",
+      "title": "Hicrî Yılbaşı",
+      "description": "1449 Hicrî yılının ve Muharrem ayının başlangıcıdır.",
+      "date": "2027-06-06",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Muharrem 1449",
+      "traditions": ["Hicrî takvimde yeni yılın ilk günüdür."]
+    },
+    {
+      "id": "rel_2027_asure",
+      "title": "Aşure Günü",
+      "description": "Muharrem ayının 10. günü idrak edilen paylaşma ve bereket günüdür.",
+      "date": "2027-06-15",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "10 Muharrem 1449",
+      "traditions": ["Komşulara ve dostlara aşure ikram edilir."]
+    },
+    {
+      "id": "cul_2027_babalar",
+      "title": "Babalar Günü",
+      "description": "Her yıl Haziran ayının üçüncü Pazar günü kutlanan özel gündür.",
+      "date": "2027-06-20",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "traditions": ["Babaların sevgi ve minnetle anıldığı özel aile günüdür."]
+    },
+    {
+      "id": "rel_2027_mevlid",
+      "title": "Mevlid Kandili",
+      "description": "Hz. Muhammed'in dünyaya teşrifinin yıl dönümü olan mübarek gecedir.",
+      "date": "2027-08-13",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "11 Rebiülevvel 1449",
+      "traditions": ["Salavatlar, siyer sohbetleri ve yardımlaşma ile ihya edilir."]
+    },
+    {
+      "id": "rel_2027_uc_aylar",
+      "title": "Üç Ayların Başlangıcı (1449)",
+      "description": "1449 Hicrî yılı Recep ayının ilk günü ile üç ayların başlangıcıdır.",
+      "date": "2027-11-29",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Recep 1449",
+      "traditions": ["Recep, Şaban ve Ramazan aylarını kapsayan manevi mevsimin başlangıcıdır."]
+    },
+    {
+      "id": "rel_2027_regaib",
+      "title": "Regaib Kandili",
+      "description": "1449 Hicrî yılı Recep ayının ilk Cuma gecesi idrak edilen mübarek gecedir.",
+      "date": "2027-12-02",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "4 Recep 1449",
+      "traditions": ["Dua, tövbe ve aile büyüklerini ziyaret ile değerlendirilir."]
+    },
+    {
+      "id": "rel_2027_mirac_2",
+      "title": "Miraç Kandili (1449)",
+      "description": "Hicrî takvimin miladî yıldan kısa olması sebebiyle 2027 yılı içinde ikinci kez idrak edilen Miraç Kandili'dir.",
+      "date": "2027-12-24",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Recep 1449",
+      "traditions": ["2027 yılının son mübarek gecesi olarak idrak edilir."]
+    },
+
+    {
+      "id": "rel_2028_berat_1",
+      "title": "Berat Kandili",
+      "description": "1449 Hicrî yılı Şaban ayının ortasında idrak edilen berat ve mağfiret gecesidir.",
+      "date": "2028-01-11",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "14 Şaban 1449",
+      "traditions": ["Ramazan öncesi bağışlanma ve dua gecesidir."]
+    },
+    {
+      "id": "rel_2028_ramazan_baslangic",
+      "title": "Ramazan Başlangıcı",
+      "description": "1449 Hicrî yılı Ramazan ayının ve ilk orucun başladığı gündür.",
+      "date": "2028-01-28",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Ramazan 1449",
+      "traditions": ["27 Ocak Perşembe akşamı ilk teravih namazı kılınır ve gece ilk sahura kalkılır."]
+    },
+    {
+      "id": "rel_2028_kadir",
+      "title": "Kadir Gecesi",
+      "description": "Kur'an-ı Kerim'in indirildiği, bin aydan hayırlı mübarek gecedir.",
+      "date": "2028-02-22",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Ramazan 1449",
+      "traditions": ["Kur'an tilaveti ve dualarla ihya edilir."]
+    },
+    {
+      "id": "rel_2028_ramazan_arefe",
+      "title": "Ramazan Bayramı Arefesi",
+      "description": "Ramazan Bayramı öncesi yarım günlük resmî tatil günüdür.",
+      "date": "2028-02-25",
+      "category": "religious",
+      "holidayDuration": "half_day",
+      "hijriLabel": "29 Ramazan 1449",
+      "traditions": ["Saat 13.00'ten itibaren yarım gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2028_ramazan_1",
+      "title": "Ramazan Bayramı (1. Gün)",
+      "description": "Ramazan Bayramı'nın birinci günü ve resmî tatildir.",
+      "date": "2028-02-26",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "1 Şevval 1449",
+      "traditions": ["Tam gün resmî tatildir.", "Bayram namazı ve aile ziyaretleriyle kutlanır."]
+    },
+    {
+      "id": "rel_2028_ramazan_2",
+      "title": "Ramazan Bayramı (2. Gün)",
+      "description": "Ramazan Bayramı'nın ikinci günüdür.",
+      "date": "2028-02-27",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "2 Şevval 1449",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2028_ramazan_3",
+      "title": "Ramazan Bayramı (3. Gün)",
+      "description": "Ramazan Bayramı'nın üçüncü ve son günüdür.",
+      "date": "2028-02-28",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "3 Şevval 1449",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2028_kurban_arefe",
+      "title": "Kurban Bayramı Arefesi",
+      "description": "Kurban Bayramı öncesi yarım günlük resmî tatil günüdür.",
+      "date": "2028-05-04",
+      "category": "religious",
+      "holidayDuration": "half_day",
+      "hijriLabel": "9 Zilhicce 1449",
+      "traditions": ["Saat 13.00'ten itibaren yarım gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2028_kurban_1",
+      "title": "Kurban Bayramı (1. Gün)",
+      "description": "Kurban Bayramı'nın birinci günü ve resmî tatildir.",
+      "date": "2028-05-05",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "10 Zilhicce 1449",
+      "traditions": ["Tam gün resmî tatildir.", "Bayram namazı ve kurban paylaşımıyla idrak edilir."]
+    },
+    {
+      "id": "rel_2028_kurban_2",
+      "title": "Kurban Bayramı (2. Gün)",
+      "description": "Kurban Bayramı'nın ikinci günüdür.",
+      "date": "2028-05-06",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "11 Zilhicce 1449",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2028_kurban_3",
+      "title": "Kurban Bayramı (3. Gün)",
+      "description": "Kurban Bayramı'nın üçüncü günüdür.",
+      "date": "2028-05-07",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "12 Zilhicce 1449",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "rel_2028_kurban_4",
+      "title": "Kurban Bayramı (4. Gün)",
+      "description": "Kurban Bayramı'nın dördüncü ve son günüdür.",
+      "date": "2028-05-08",
+      "category": "religious",
+      "holidayDuration": "full_day",
+      "hijriLabel": "13 Zilhicce 1449",
+      "traditions": ["Tam gün resmî tatildir."]
+    },
+    {
+      "id": "cul_2028_anneler",
+      "title": "Anneler Günü",
+      "description": "Her yıl Mayıs ayının ikinci Pazar günü kutlanan özel gündür.",
+      "date": "2028-05-14",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "traditions": ["Annelerin sevgi ve minnetle kutlandığı gündür."]
+    },
+    {
+      "id": "rel_2028_hicri_yilbasi",
+      "title": "Hicrî Yılbaşı",
+      "description": "1450 Hicrî yılının ve Muharrem ayının ilk günüdür.",
+      "date": "2028-05-25",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Muharrem 1450",
+      "traditions": ["Hicrî takvimin 1450 yılı başlangıcıdır."]
+    },
+    {
+      "id": "rel_2028_asure",
+      "title": "Aşure Günü",
+      "description": "Muharrem ayının 10. günü idrak edilen paylaşma ve bereket günüdür.",
+      "date": "2028-06-03",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "10 Muharrem 1450",
+      "traditions": ["Aşure ikramı ve paylaşma geleneği yaşatılır."]
+    },
+    {
+      "id": "cul_2028_babalar",
+      "title": "Babalar Günü",
+      "description": "Her yıl Haziran ayının üçüncü Pazar günü kutlanan özel gündür.",
+      "date": "2028-06-18",
+      "category": "cultural",
+      "holidayDuration": "none",
+      "traditions": ["Babaların sevgi ve şükranla kutlandığı özel gündür."]
+    },
+    {
+      "id": "rel_2028_mevlid",
+      "title": "Mevlid Kandili",
+      "description": "Hz. Muhammed'in doğum yıl dönümünün idrak edildiği mübarek gecedir.",
+      "date": "2028-08-02",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "11 Rebiülevvel 1450",
+      "traditions": ["Salavatlar ve Mevlid-i Nebi programlarıyla ihya edilir."]
+    },
+    {
+      "id": "rel_2028_uc_aylar",
+      "title": "Üç Ayların Başlangıcı (1450)",
+      "description": "1450 Hicrî yılı Recep ayının ilk günü ile üç ayların başlangıcıdır.",
+      "date": "2028-11-18",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "1 Recep 1450",
+      "traditions": ["Mübarek üç ayların başlangıcıdır."]
+    },
+    {
+      "id": "rel_2028_regaib",
+      "title": "Regaib Kandili",
+      "description": "1450 Hicrî yılı Recep ayının ilk Cuma gecesi idrak edilen mübarek gecedir.",
+      "date": "2028-11-23",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "6 Recep 1450",
+      "traditions": ["Dua ve ibadetle ihya edilir."]
+    },
+    {
+      "id": "rel_2028_mirac",
+      "title": "Miraç Kandili",
+      "description": "1450 Hicrî yılı Recep ayının 27. gecesi idrak edilen mübarek gecedir.",
+      "date": "2028-12-13",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "26 Recep 1450",
+      "traditions": ["Dua ve ibadetle ihya edilir."]
+    },
+    {
+      "id": "rel_2028_berat_2",
+      "title": "Berat Kandili (1450)",
+      "description": "Hicrî takvim farkıyla 2028 yılı içinde ikinci kez idrak edilen Berat Kandili'dir.",
+      "date": "2028-12-30",
+      "category": "religious",
+      "holidayDuration": "none",
+      "hijriLabel": "14 Şaban 1450",
+      "traditions": ["Yılın son günlerinde idrak edilen mağfiret gecesidir."]
+    }
+  ]
+}
