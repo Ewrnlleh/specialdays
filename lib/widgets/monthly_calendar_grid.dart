@@ -6,7 +6,6 @@ import '../core/utils/hijri_converter.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
 import '../repositories/special_days_repository.dart';
-import 'modern_ui.dart';
 
 class MonthlyCalendarGrid extends ConsumerWidget {
   final DateTime focusedMonth;
@@ -29,12 +28,9 @@ class MonthlyCalendarGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final brightness = theme.brightness;
-    final isDark = brightness == Brightness.dark;
-    final accent = ref.watch(
-      appSettingsProvider.select((s) => s.themeAccent),
-    );
+    final useFonts = ref.watch(useGoogleFontsProvider);
+    final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
 
     final minYear = SpecialDaysRepository.supportedYears.first;
     final maxYear = SpecialDaysRepository.supportedYears.last;
@@ -47,7 +43,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
     final lastDayOfMonth =
         DateTime(focusedMonth.year, focusedMonth.month, daysInMonth);
     final leadingEmptyCount = firstDayOfMonth.weekday - 1;
-    final totalCells = ((leadingEmptyCount + daysInMonth + 6) ~/ 7) * 7;
+    final rowCount = (leadingEmptyCount + daysInMonth + 6) ~/ 7;
 
     final hijriStart = HijriConverter.fromGregorian(firstDayOfMonth);
     final hijriEnd = HijriConverter.fromGregorian(lastDayOfMonth);
@@ -58,369 +54,546 @@ class MonthlyCalendarGrid extends ConsumerWidget {
     final isCurrentMonth =
         focusedMonth.year == today.year && focusedMonth.month == today.month;
 
-    return BentoCard(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 18),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              _NavCircleButton(
-                tooltip: 'Önceki Ay',
-                icon: Icons.chevron_left_rounded,
-                onTap: canGoPrev
-                    ? () => onChangeMonth(
-                          DateTime(focusedMonth.year, focusedMonth.month - 1),
-                        )
-                    : null,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => _pickMonthYear(context, minYear, maxYear),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final showInCellTitles = constraints.maxWidth >= 560;
+        final cellHeight = showInCellTitles ? 104.0 : 62.0;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => _pickMonthYear(context, ed, minYear, maxYear),
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Flexible(
-                            child: Text(
-                              TurkishDateFormatter.monthAndYear(focusedMonth),
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                              ),
-                              overflow: TextOverflow.ellipsis,
+                          Text(
+                            hijriSpan.toUpperCase(),
+                            style: TextStyle(
+                              fontFamily: ed.monoFamily,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.2,
+                              color: ed.vermilion,
                             ),
                           ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.unfold_more_rounded,
-                            size: 18,
-                            color: scheme.onSurfaceVariant,
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  TurkishDateFormatter.monthAndYear(
+                                    focusedMonth,
+                                  ),
+                                  style: TextStyle(
+                                    fontFamily: ed.serifFamily,
+                                    fontSize: showInCellTitles ? 34 : 26,
+                                    fontWeight: FontWeight.w700,
+                                    color: ed.ink,
+                                    height: 1.1,
+                                    letterSpacing: -0.6,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: ed.inkMuted,
+                                size: 22,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        hijriSpan,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: accent.vibrant,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              if (!isCurrentMonth || selectedDate != today) ...[
-                ModernPill(
-                  label: 'Bugün',
-                  selected: false,
-                  onTap: () {
-                    onChangeMonth(DateTime(today.year, today.month));
-                    onSelectDate(today);
-                  },
+                if (!isCurrentMonth || selectedDate != today) ...[
+                  _HeaderActionBtn(
+                    ed: ed,
+                    label: 'Bugün',
+                    onTap: () {
+                      onChangeMonth(DateTime(today.year, today.month));
+                      onSelectDate(today);
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                _ArrowSquareBtn(
+                  ed: ed,
+                  tooltip: 'Önceki Ay',
+                  icon: Icons.west_rounded,
+                  onTap: canGoPrev
+                      ? () => onChangeMonth(
+                            DateTime(
+                              focusedMonth.year,
+                              focusedMonth.month - 1,
+                            ),
+                          )
+                      : null,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
+                _ArrowSquareBtn(
+                  ed: ed,
+                  tooltip: 'Sonraki Ay',
+                  icon: Icons.east_rounded,
+                  onTap: canGoNext
+                      ? () => onChangeMonth(
+                            DateTime(
+                              focusedMonth.year,
+                              focusedMonth.month + 1,
+                            ),
+                          )
+                      : null,
+                ),
               ],
-              _NavCircleButton(
-                tooltip: 'Sonraki Ay',
-                icon: Icons.chevron_right_rounded,
-                onTap: canGoNext
-                    ? () => onChangeMonth(
-                          DateTime(focusedMonth.year, focusedMonth.month + 1),
-                        )
-                    : null,
+            ),
+            const SizedBox(height: 18),
+            Container(
+              decoration: BoxDecoration(
+                color: ed.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: ed.lineStrong),
               ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.03)
-                  : const Color(0xFFF6F8FC),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: List.generate(7, (index) {
-                final isWeekend = index >= 5;
-                return Expanded(
-                  child: Center(
-                    child: Text(
-                      TurkishDateFormatter.shortWeekdayNames[index],
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.3,
-                        color: isWeekend
-                            ? const Color(0xFFE11D48)
-                            : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-          const SizedBox(height: 10),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: totalCells,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
-              childAspectRatio: 0.94,
-            ),
-            itemBuilder: (context, index) {
-              final dayOffset = index - leadingEmptyCount + 1;
-              if (dayOffset < 1 || dayOffset > daysInMonth) {
-                return const SizedBox.shrink();
-              }
-
-              final cellDate = DateTime(
-                focusedMonth.year,
-                focusedMonth.month,
-                dayOffset,
-              );
-              final events = eventsByDate[cellDate] ?? const [];
-              final isSelected = cellDate == selectedDate;
-              final isToday = cellDate == today;
-              final hasOfficialHoliday = events.any((e) => e.isOfficialHoliday);
-              final isWeekend = cellDate.weekday >= DateTime.saturday;
-
-              Color? bgColor;
-              if (!isSelected) {
-                if (hasOfficialHoliday) {
-                  bgColor = AppTheme.paletteFor(
-                    events.first.category,
-                    brightness,
-                  ).container.withValues(alpha: isDark ? 0.55 : 0.72);
-                } else if (events.isNotEmpty) {
-                  bgColor = isDark
-                      ? Colors.white.withValues(alpha: 0.04)
-                      : const Color(0xFFF8FAFC);
-                }
-              }
-
-              Color textColor;
-              if (isSelected) {
-                textColor = Colors.white;
-              } else if (isToday) {
-                textColor = accent.vibrant;
-              } else if (hasOfficialHoliday) {
-                textColor = AppTheme.paletteFor(
-                  events.first.category,
-                  brightness,
-                ).onContainer;
-              } else if (isWeekend) {
-                textColor =
-                    isDark ? const Color(0xFFFB7185) : const Color(0xFFE11D48);
-              } else {
-                textColor = scheme.onSurface;
-              }
-
-              final distinctCategories = <DayCategory>[];
-              for (final e in events) {
-                if (!distinctCategories.contains(e.category)) {
-                  distinctCategories.add(e.category);
-                }
-                if (distinctCategories.length == 3) break;
-              }
-
-              return Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => onSelectDate(cellDate),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    curve: Curves.easeOutCubic,
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  Container(
                     decoration: BoxDecoration(
-                      color: isSelected ? null : bgColor,
-                      gradient: isSelected ? accent.gradient : null,
-                      borderRadius: BorderRadius.circular(14),
-                      border: isToday && !isSelected
-                          ? Border.all(color: accent.vibrant, width: 2)
-                          : (events.isNotEmpty && !isSelected
-                              ? Border.all(
-                                  color: AppTheme.paletteFor(
-                                    events.first.category,
-                                    brightness,
-                                  ).primary.withValues(alpha: 0.22),
-                                )
-                              : null),
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: accent.vibrant.withValues(alpha: 0.35),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : null,
+                      color: ed.surfaceMuted,
+                      border: Border(bottom: BorderSide(color: ed.lineStrong)),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '$dayOffset',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            fontWeight:
-                                isSelected || isToday || events.isNotEmpty
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
-                            color: textColor,
+                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    child: Row(
+                      children: List.generate(7, (index) {
+                        final isWeekend = index >= 5;
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: showInCellTitles ? 12 : 0,
+                            ),
+                            child: Text(
+                              showInCellTitles
+                                  ? TurkishDateFormatter.weekdayNames[index]
+                                      .toUpperCase()
+                                  : TurkishDateFormatter
+                                      .shortWeekdayNames[index]
+                                      .toUpperCase(),
+                              textAlign: showInCellTitles
+                                  ? TextAlign.left
+                                  : TextAlign.center,
+                              style: TextStyle(
+                                fontFamily: ed.monoFamily,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.8,
+                                color:
+                                    isWeekend ? ed.vermilion : ed.inkSecondary,
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 5),
-                        SizedBox(
-                          height: 6,
-                          child: events.isEmpty
-                              ? null
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: distinctCategories.map((cat) {
-                                    final dotColor = isSelected
-                                        ? Colors.white
-                                        : AppTheme.paletteFor(cat, brightness)
-                                            .primary;
-                                    return Container(
-                                      width: 6,
-                                      height: 6,
-                                      margin: const EdgeInsets.symmetric(
-                                        horizontal: 1.3,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: dotColor,
-                                        shape: BoxShape.circle,
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
-                        ),
-                      ],
+                        );
+                      }),
                     ),
                   ),
-                ),
-              );
-            },
-          ),
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.03)
-                  : const Color(0xFFF6F8FC),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 6,
-              alignment: WrapAlignment.center,
-              children: DayCategory.values.map((category) {
-                final palette = AppTheme.paletteFor(category, brightness);
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+                  for (int row = 0; row < rowCount; row++)
                     Container(
-                      width: 8,
-                      height: 8,
                       decoration: BoxDecoration(
-                        color: palette.primary,
-                        shape: BoxShape.circle,
+                        border: row < rowCount - 1
+                            ? Border(bottom: BorderSide(color: ed.line))
+                            : null,
+                      ),
+                      child: Row(
+                        children: List.generate(7, (col) {
+                          final index = row * 7 + col;
+                          final dayNum = index - leadingEmptyCount + 1;
+                          final isValid = dayNum >= 1 && dayNum <= daysInMonth;
+
+                          if (!isValid) {
+                            return Expanded(
+                              child: Container(
+                                height: cellHeight,
+                                decoration: BoxDecoration(
+                                  color:
+                                      ed.surfaceMuted.withValues(alpha: 0.45),
+                                  border: col < 6
+                                      ? Border(
+                                          right: BorderSide(color: ed.line),
+                                        )
+                                      : null,
+                                ),
+                              ),
+                            );
+                          }
+
+                          final cellDate = DateTime(
+                            focusedMonth.year,
+                            focusedMonth.month,
+                            dayNum,
+                          );
+                          final events = eventsByDate[cellDate] ?? const [];
+                          final isSelected = cellDate == selectedDate;
+                          final isToday = cellDate == today;
+                          final isOfficial =
+                              events.any((e) => e.isOfficialHoliday);
+                          final isWeekend =
+                              cellDate.weekday >= DateTime.saturday;
+
+                          Color cellBg = ed.surface;
+                          if (isSelected) {
+                            cellBg = ed.surfaceMuted;
+                          } else if (isOfficial) {
+                            cellBg = AppTheme.paletteFor(
+                              events.first.category,
+                              brightness,
+                            ).container.withValues(alpha: 0.38);
+                          }
+
+                          return Expanded(
+                            child: Material(
+                              color: cellBg,
+                              child: InkWell(
+                                onTap: () => onSelectDate(cellDate),
+                                child: Container(
+                                  height: cellHeight,
+                                  padding: EdgeInsets.all(
+                                    showInCellTitles ? 9 : 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    border: Border(
+                                      right: col < 6
+                                          ? BorderSide(color: ed.line)
+                                          : BorderSide.none,
+                                      top: isSelected
+                                          ? BorderSide(
+                                              color: ed.ink,
+                                              width: 2.5,
+                                            )
+                                          : BorderSide.none,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: showInCellTitles
+                                        ? CrossAxisAlignment.start
+                                        : CrossAxisAlignment.center,
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: showInCellTitles
+                                            ? MainAxisAlignment.spaceBetween
+                                            : MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            decoration: isToday
+                                                ? BoxDecoration(
+                                                    color: ed.vermilion,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      5,
+                                                    ),
+                                                  )
+                                                : null,
+                                            child: Text(
+                                              dayNum.toString().padLeft(2, '0'),
+                                              style: TextStyle(
+                                                fontFamily: ed.monoFamily,
+                                                fontSize: 13.5,
+                                                fontWeight: isSelected ||
+                                                        isToday ||
+                                                        events.isNotEmpty
+                                                    ? FontWeight.w800
+                                                    : FontWeight.w500,
+                                                color: isToday
+                                                    ? Colors.white
+                                                    : (isWeekend
+                                                        ? ed.vermilion
+                                                        : ed.ink),
+                                              ),
+                                            ),
+                                          ),
+                                          if (showInCellTitles && isOfficial)
+                                            Text(
+                                              'TATİL',
+                                              style: TextStyle(
+                                                fontFamily: ed.monoFamily,
+                                                fontSize: 9.5,
+                                                fontWeight: FontWeight.w800,
+                                                color: ed.vermilion,
+                                                letterSpacing: 0.5,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                      if (showInCellTitles &&
+                                          events.isNotEmpty) ...[
+                                        const SizedBox(height: 6),
+                                        ...events.take(2).map((ev) {
+                                          final pal = AppTheme.paletteFor(
+                                            ev.category,
+                                            brightness,
+                                          );
+                                          return Container(
+                                            width: double.infinity,
+                                            margin: const EdgeInsets.only(
+                                              bottom: 4,
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 3,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: pal.container,
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                              border: Border(
+                                                left: BorderSide(
+                                                  color: pal.primary,
+                                                  width: 2.5,
+                                                ),
+                                              ),
+                                            ),
+                                            child: Text(
+                                              ev.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w700,
+                                                color: pal.onContainer,
+                                                height: 1.15,
+                                              ),
+                                            ),
+                                          );
+                                        }),
+                                        if (events.length > 2)
+                                          Text(
+                                            '+${events.length - 2} daha',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w700,
+                                              color: ed.inkMuted,
+                                            ),
+                                          ),
+                                      ] else if (!showInCellTitles &&
+                                          events.isNotEmpty) ...[
+                                        const Spacer(),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: events.take(3).map((ev) {
+                                            final pal = AppTheme.paletteFor(
+                                              ev.category,
+                                              brightness,
+                                            );
+                                            return Container(
+                                              width: 6,
+                                              height: 6,
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 1.2,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: pal.primary,
+                                                shape: BoxShape.circle,
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
                       ),
                     ),
-                    const SizedBox(width: 5),
-                    Text(
-                      category.label,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                );
-              }).toList(),
+                ],
+              ),
             ),
-          ),
-        ],
-      ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 20,
+              runSpacing: 8,
+              children: [
+                _LegendDot(
+                  color: AppTheme.paletteFor(
+                    DayCategory.national,
+                    brightness,
+                  ).primary,
+                  label: 'Ulusal Bayram',
+                  ed: ed,
+                ),
+                _LegendDot(
+                  color: AppTheme.paletteFor(
+                    DayCategory.publicHoliday,
+                    brightness,
+                  ).primary,
+                  label: 'Resmî Tatil',
+                  ed: ed,
+                ),
+                _LegendDot(
+                  color: AppTheme.paletteFor(
+                    DayCategory.religious,
+                    brightness,
+                  ).primary,
+                  label: 'Dinî Gün & Kandil',
+                  ed: ed,
+                ),
+                _LegendDot(
+                  color: AppTheme.paletteFor(
+                    DayCategory.cultural,
+                    brightness,
+                  ).primary,
+                  label: 'Özel & Anma Günü',
+                  ed: ed,
+                ),
+                _LegendDot(
+                  color: AppTheme.paletteFor(
+                    DayCategory.personal,
+                    brightness,
+                  ).primary,
+                  label: 'Kişisel Gün',
+                  ed: ed,
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
   }
 
   Future<void> _pickMonthYear(
     BuildContext context,
+    EditorialStyle ed,
     int minYear,
     int maxYear,
   ) async {
     int tempYear = focusedMonth.year;
-    final picked = await showModalBottomSheet<DateTime>(
+    final picked = await showDialog<DateTime>(
       context: context,
-      showDragHandle: true,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Ay ve Yıl Seçin',
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800),
-                    ),
-                    const SizedBox(height: 12),
-                    ModernSegmentedControl<int>(
-                      items: [
-                        for (int y = minYear; y <= maxYear; y++)
-                          (value: y, label: '$y', icon: null),
-                      ],
-                      selected: tempYear,
-                      onChanged: (y) => setModalState(() => tempYear = y),
-                    ),
-                    const SizedBox(height: 16),
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 12,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 3,
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: 2.5,
+            return Dialog(
+              backgroundColor: ed.surface,
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+                side: BorderSide(color: ed.lineStrong),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Ay ve Yıl Seçin',
+                        style: TextStyle(
+                          fontFamily: ed.serifFamily,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: ed.ink,
+                        ),
                       ),
-                      itemBuilder: (context, index) {
-                        final m = index + 1;
-                        final isActive = tempYear == focusedMonth.year &&
-                            m == focusedMonth.month;
-                        return FilledButton.tonal(
-                          style: isActive
-                              ? FilledButton.styleFrom(
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.primary,
-                                  foregroundColor:
-                                      Theme.of(context).colorScheme.onPrimary,
-                                )
-                              : null,
-                          onPressed: () =>
-                              Navigator.pop(context, DateTime(tempYear, m)),
-                          child: Text(TurkishDateFormatter.monthName(m)),
-                        );
-                      },
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          for (int y = minYear; y <= maxYear; y++)
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  right: y < maxYear ? 6 : 0,
+                                ),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(8),
+                                  onTap: () =>
+                                      setModalState(() => tempYear = y),
+                                  child: Container(
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 9),
+                                    decoration: BoxDecoration(
+                                      color: tempYear == y
+                                          ? ed.ink
+                                          : ed.surfaceMuted,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '$y',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontFamily: ed.monoFamily,
+                                        fontWeight: FontWeight.w700,
+                                        color: tempYear == y
+                                            ? ed.paper
+                                            : ed.inkSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: 12,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: 2.4,
+                        ),
+                        itemBuilder: (context, index) {
+                          final m = index + 1;
+                          final isActive = tempYear == focusedMonth.year &&
+                              m == focusedMonth.month;
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () =>
+                                Navigator.pop(context, DateTime(tempYear, m)),
+                            child: Container(
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: isActive ? ed.vermilion : ed.surface,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isActive ? ed.vermilion : ed.line,
+                                ),
+                              ),
+                              child: Text(
+                                TurkishDateFormatter.monthName(m),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                  color: isActive ? Colors.white : ed.ink,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -435,12 +608,90 @@ class MonthlyCalendarGrid extends ConsumerWidget {
   }
 }
 
-class _NavCircleButton extends StatelessWidget {
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  final String label;
+  final EditorialStyle ed;
+
+  const _LegendDot({
+    required this.color,
+    required this.label,
+    required this.ed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 7),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: ed.inkSecondary,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HeaderActionBtn extends StatelessWidget {
+  final EditorialStyle ed;
+  final String label;
+  final VoidCallback onTap;
+
+  const _HeaderActionBtn({
+    required this.ed,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: onTap,
+      child: Container(
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: ed.surface,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: ed.lineStrong),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: ed.ink,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ArrowSquareBtn extends StatelessWidget {
+  final EditorialStyle ed;
   final String tooltip;
   final IconData icon;
   final VoidCallback? onTap;
 
-  const _NavCircleButton({
+  const _ArrowSquareBtn({
+    required this.ed,
     required this.tooltip,
     required this.icon,
     required this.onTap,
@@ -448,29 +699,23 @@ class _NavCircleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
     return Tooltip(
       message: tooltip,
       child: InkWell(
+        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
         child: Container(
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : const Color(0xFFF2F5FA),
-            borderRadius: BorderRadius.circular(12),
+            color: ed.surface,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: ed.lineStrong),
           ),
           child: Icon(
             icon,
-            size: 22,
-            color: onTap == null
-                ? theme.disabledColor
-                : theme.colorScheme.onSurface,
+            size: 18,
+            color: onTap == null ? ed.line : ed.ink,
           ),
         ),
       ),

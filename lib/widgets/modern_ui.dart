@@ -1,304 +1,121 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 
-/// Soft atmospheric aurora glow behind screen content so surfaces feel
-/// layered and modern rather than flat.
-class AmbientBackground extends StatelessWidget {
-  final Widget child;
-
-  const AmbientBackground({
-    super.key,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final primary = theme.colorScheme.primary;
-    final tertiary = theme.colorScheme.tertiary;
-
-    return Stack(
-      children: [
-        Positioned(
-          top: -110,
-          right: -80,
-          child: IgnorePointer(
-            child: Container(
-              width: 320,
-              height: 320,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    primary.withValues(alpha: isDark ? 0.16 : 0.11),
-                    primary.withValues(alpha: 0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 90,
-          left: -120,
-          child: IgnorePointer(
-            child: Container(
-              width: 280,
-              height: 280,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    tertiary.withValues(alpha: isDark ? 0.12 : 0.08),
-                    tertiary.withValues(alpha: 0.0),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        child,
-      ],
-    );
-  }
-}
-
-/// Elevated bento card with soft shadow in light mode and subtle luminous
-/// border in dark mode.
-class BentoCard extends StatelessWidget {
+/// Crisp architectural container with 1px hairline border and high contrast.
+class EditorialBox extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final Color? color;
-  final Gradient? gradient;
+  final Color? borderColor;
   final VoidCallback? onTap;
-  final double borderRadius;
-  final Border? border;
+  final double radius;
 
-  const BentoCard({
+  const EditorialBox({
     super.key,
     required this.child,
     this.padding,
     this.color,
-    this.gradient,
+    this.borderColor,
     this.onTap,
-    this.borderRadius = 22,
-    this.border,
+    this.radius = 12,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final bgColor = color ?? (isDark ? const Color(0xFF101726) : Colors.white);
+    final ed = EditorialStyle.of(context, useGoogleFonts: false);
+    final bg = color ?? ed.surface;
+    final border = borderColor ?? ed.line;
 
-    final effectiveBorder = border ??
-        Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.08)
-              : const Color(0xFFE4E9F2),
-        );
-
-    Widget content = Padding(
-      padding: padding ?? const EdgeInsets.all(18),
+    Widget inner = Padding(
+      padding: padding ?? const EdgeInsets.all(20),
       child: child,
     );
 
     if (onTap != null) {
-      content = InkWell(
-        borderRadius: BorderRadius.circular(borderRadius),
+      inner = InkWell(
+        borderRadius: BorderRadius.circular(radius),
         onTap: onTap,
-        child: content,
+        child: inner,
       );
     }
 
     return Container(
       decoration: BoxDecoration(
-        color: gradient == null ? bgColor : null,
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(borderRadius),
-        border: effectiveBorder,
-        boxShadow: AppTheme.softShadow(theme.brightness),
+        color: bg,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(color: border),
       ),
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: BorderRadius.circular(radius),
         clipBehavior: Clip.antiAlias,
-        child: content,
+        child: inner,
       ),
     );
   }
 }
 
-/// Smooth custom pill segmented switcher (replaces stiff M3 SegmentedButton).
-class ModernSegmentedControl<T> extends StatelessWidget {
-  final List<({T value, String label, IconData? icon})> items;
-  final T selected;
-  final ValueChanged<T> onChanged;
-
-  const ModernSegmentedControl({
-    super.key,
-    required this.items,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final trackColor =
-        isDark ? const Color(0xFF131D30) : const Color(0xFFE7ECF5);
-    final pillColor = isDark ? const Color(0xFF21304D) : Colors.white;
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: trackColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : const Color(0xFFDCE3EF),
-        ),
-      ),
-      child: Row(
-        children: items.map((item) {
-          final isActive = item.value == selected;
-          return Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(item.value),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
-                decoration: BoxDecoration(
-                  color: isActive ? pillColor : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: isActive
-                      ? [
-                          BoxShadow(
-                            color: Colors.black
-                                .withValues(alpha: isDark ? 0.28 : 0.07),
-                            blurRadius: 10,
-                            offset: const Offset(0, 2),
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (item.icon != null) ...[
-                      Icon(
-                        item.icon,
-                        size: 16,
-                        color: isActive
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Flexible(
-                      child: Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight:
-                              isActive ? FontWeight.w800 : FontWeight.w600,
-                          color: isActive
-                              ? theme.colorScheme.onSurface
-                              : theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }).toList(),
-      ),
-    );
-  }
-}
-
-/// Sleek modern filter pill without clunky checkmark layout shifts.
-class ModernPill extends StatelessWidget {
+/// High-contrast filter/action button without visual clutter.
+class EditorialPill extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback? onTap;
+  final Color? dotColor;
   final IconData? icon;
-  final Color? accentColor;
 
-  const ModernPill({
+  const EditorialPill({
     super.key,
     required this.label,
     required this.selected,
     this.onTap,
+    this.dotColor,
     this.icon,
-    this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final activeColor = accentColor ?? theme.colorScheme.primary;
-
-    final bg = selected
-        ? activeColor
-        : (isDark ? const Color(0xFF131D30) : Colors.white);
-    final fg = selected ? Colors.white : theme.colorScheme.onSurfaceVariant;
-    final borderColor = selected
-        ? activeColor
-        : (isDark
-            ? Colors.white.withValues(alpha: 0.09)
-            : const Color(0xFFE2E8F0));
+    final ed = EditorialStyle.of(context, useGoogleFonts: false);
+    final bg = selected ? ed.ink : ed.surface;
+    final fg = selected ? ed.paper : ed.inkSecondary;
+    final border = selected ? ed.ink : ed.line;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(8),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          duration: const Duration(milliseconds: 140),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: borderColor),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: activeColor.withValues(alpha: 0.28),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 15,
-                  color: selected ? Colors.white : activeColor,
+              if (dotColor != null) ...[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: selected ? ed.paper : dotColor,
+                    shape: BoxShape.circle,
+                  ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
+              ] else if (icon != null) ...[
+                Icon(icon, size: 15, color: fg),
+                const SizedBox(width: 7),
               ],
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13.5,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   color: fg,
+                  letterSpacing: -0.1,
                 ),
               ),
             ],
@@ -309,31 +126,34 @@ class ModernPill extends StatelessWidget {
   }
 }
 
-class SquircleIconBadge extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final double size;
+class EditorialBadge extends StatelessWidget {
+  final String text;
+  final Color background;
+  final Color foreground;
 
-  const SquircleIconBadge({
+  const EditorialBadge({
     super.key,
-    required this.icon,
-    required this.color,
-    this.size = 38,
+    required this.text,
+    required this.background,
+    required this.foreground,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: size,
-      height: size,
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(size * 0.32),
+        color: background,
+        borderRadius: BorderRadius.circular(6),
       ),
-      child: Icon(
-        icon,
-        color: color,
-        size: size * 0.52,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: foreground,
+          letterSpacing: -0.1,
+        ),
       ),
     );
   }

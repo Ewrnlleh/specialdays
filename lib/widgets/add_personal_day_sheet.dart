@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/theme/app_theme.dart';
 import '../core/utils/date_formatter.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
@@ -20,10 +21,8 @@ class AddPersonalDaySheet extends ConsumerStatefulWidget {
     DateTime? initialDate,
     SpecialDay? existingDay,
   }) {
-    return showModalBottomSheet<void>(
+    return showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
       builder: (_) => AddPersonalDaySheet(
         initialDate: initialDate,
         existingDay: existingDay,
@@ -42,7 +41,6 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
   late final TextEditingController _descController;
   late DateTime _selectedDate;
   late bool _isRecurringYearly;
-  bool _pinReminder = true;
 
   bool get _isEditing => widget.existingDay != null;
 
@@ -72,121 +70,159 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final useFonts = ref.watch(useGoogleFontsProvider);
+    final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
 
-    if (_isEditing) {
-      _pinReminder = ref
-          .watch(appSettingsProvider)
-          .pinnedReminderIds
-          .contains(widget.existingDay!.id);
-    }
-
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + bottomInset),
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _isEditing
-                      ? 'Kişisel Özel Günü Düzenle'
-                      : 'Kişisel Özel Gün Ekle',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+    return Dialog(
+      backgroundColor: ed.surface,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: ed.lineStrong),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _isEditing
+                              ? 'Özel Günü Düzenle'
+                              : 'Kişisel Özel Gün Ekle',
+                          style: TextStyle(
+                            fontFamily: ed.serifFamily,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: ed.ink,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close_rounded, color: ed.inkMuted),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Doğum günü, yıl dönümü veya özel hatırlatmalarınızı takvime kaydedin.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _titleController,
+                    autofocus: true,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      labelText: 'Başlık',
+                      hintText: 'Örn: Evlilik Yıl Dönümü',
+                    ),
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Lütfen bir başlık girin.';
+                      }
+                      return null;
+                    },
                   ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _titleController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Başlık',
-                    hintText: 'Örn: Annemin Doğum Günü',
-                    prefixIcon: Icon(Icons.title_rounded),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _descController,
+                    maxLines: 2,
+                    decoration: const InputDecoration(
+                      labelText: 'Not (İsteğe bağlı)',
+                    ),
                   ),
-                  validator: (val) {
-                    if (val == null || val.trim().isEmpty) {
-                      return 'Lütfen bir başlık girin.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: _descController,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Not / Açıklama (İsteğe bağlı)',
-                    hintText: 'Kısa bir hatırlatma notu...',
-                    prefixIcon: Icon(Icons.notes_rounded),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  child: ListTile(
+                  const SizedBox(height: 12),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(10),
                     onTap: _pickDate,
-                    leading: const Icon(Icons.calendar_today_rounded),
-                    title: const Text(
-                      'Tarih',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      TurkishDateFormatter.fullDateWithWeekday(_selectedDate),
-                    ),
-                    trailing: const Icon(Icons.edit_calendar_rounded),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                  title: const Text(
-                    'Her yıl tekrarla',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: const Text(
-                    'Doğum günü ve yıl dönümleri tüm yıllarda gösterilir.',
-                  ),
-                  value: _isRecurringYearly,
-                  onChanged: (val) => setState(() => _isRecurringYearly = val),
-                ),
-                if (!_isEditing)
-                  SwitchListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    title: const Text(
-                      'Bildirim hatırlatıcısı kur',
-                      style: TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    value: _pinReminder,
-                    onChanged: (val) => setState(() => _pinReminder = val),
-                  ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _submit,
-                    icon: const Icon(Icons.check_rounded),
-                    label: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        _isEditing ? 'Güncelle' : 'Kaydet',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: ed.line),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: 18,
+                            color: ed.inkSecondary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              TurkishDateFormatter.fullDateWithWeekday(
+                                _selectedDate,
+                              ),
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w600,
+                                color: ed.ink,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'Değiştir',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: ed.vermilion,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'Her yıl tekrarla',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                        color: ed.ink,
+                      ),
+                    ),
+                    value: _isRecurringYearly,
+                    onChanged: (val) =>
+                        setState(() => _isRecurringYearly = val),
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(8),
+                      onTap: _submit,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: ed.ink,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          _isEditing ? 'Güncelle' : 'Kaydet',
+                          style: TextStyle(
+                            color: ed.paper,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -220,32 +256,16 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
             isRecurringYearly: _isRecurringYearly,
           );
     } else {
-      final newId = await ref.read(customDaysProvider.notifier).addCustomDay(
+      await ref.read(customDaysProvider.notifier).addCustomDay(
             title: _titleController.text,
             description: _descController.text,
             date: _selectedDate,
             isRecurringYearly: _isRecurringYearly,
           );
-
-      if (_pinReminder) {
-        await ref
-            .read(appSettingsProvider.notifier)
-            .togglePinnedReminder(newId);
-      }
     }
 
     if (mounted) {
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            _isEditing
-                ? 'Kişisel özel gün güncellendi.'
-                : 'Kişisel özel gün takvime eklendi.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
     }
   }
 }

@@ -4,6 +4,7 @@ import 'package:specialdays/core/utils/date_formatter.dart';
 import 'package:specialdays/core/utils/hijri_converter.dart';
 import 'package:specialdays/core/utils/ics_exporter.dart';
 import 'package:specialdays/core/utils/leave_planner.dart';
+import 'package:specialdays/core/utils/web_download.dart';
 import 'package:specialdays/models/countdown_snapshot.dart';
 import 'package:specialdays/models/prayer_times.dart';
 import 'package:specialdays/models/reminder_settings.dart';
@@ -170,6 +171,10 @@ void main() {
       expect(ics, contains('RRULE:FREQ=YEARLY'));
       expect(ics, contains('BEGIN:VALARM'));
       expect(ics, contains('END:VCALENDAR'));
+
+      final gcalUri = WebActions.buildGoogleCalendarUri(day);
+      expect(gcalUri.host, equals('calendar.google.com'));
+      expect(gcalUri.queryParameters['dates'], equals('20270423/20270424'));
     });
 
     test('identifies multi-day leave opportunities from official holidays',

@@ -1,47 +1,63 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/theme/app_theme.dart';
 import '../core/utils/date_formatter.dart';
 import '../core/utils/greeting_messages.dart';
+import '../core/utils/web_download.dart';
 import '../models/special_day.dart';
+import '../providers/special_days_providers.dart';
+import 'modern_ui.dart';
 
-class _CardVisualStyle {
+class _PosterPreset {
   final String name;
-  final List<Color> gradient;
+  final Color bg;
+  final Color fg;
   final Color accent;
+  final Color border;
 
-  const _CardVisualStyle({
+  const _PosterPreset({
     required this.name,
-    required this.gradient,
+    required this.bg,
+    required this.fg,
     required this.accent,
+    required this.border,
   });
 
-  static const List<_CardVisualStyle> presets = [
-    _CardVisualStyle(
-      name: 'Zümrüt',
-      gradient: [Color(0xFF065F46), Color(0xFF022C22)],
-      accent: Color(0xFF6EE7B7),
+  static const List<_PosterPreset> all = [
+    _PosterPreset(
+      name: 'Fildişi Kağıt',
+      bg: Color(0xFFFAF8F4),
+      fg: Color(0xFF141413),
+      accent: Color(0xFFC83A2B),
+      border: Color(0xFFD6D0C4),
     ),
-    _CardVisualStyle(
-      name: 'Cumhuriyet',
-      gradient: [Color(0xFFB91C1C), Color(0xFF450A0A)],
-      accent: Color(0xFFFCA5A5),
+    _PosterPreset(
+      name: 'Gece Mürekkebi',
+      bg: Color(0xFF141413),
+      fg: Color(0xFFFAF8F4),
+      accent: Color(0xFFF06453),
+      border: Color(0xFF2C2C2A),
     ),
-    _CardVisualStyle(
-      name: 'Lacivert',
-      gradient: [Color(0xFF1E3A8A), Color(0xFF0F172A)],
-      accent: Color(0xFF93C5FD),
+    _PosterPreset(
+      name: 'Selvi Yeşili',
+      bg: Color(0xFF10382B),
+      fg: Color(0xFFF4F8F6),
+      accent: Color(0xFF7CE0BE),
+      border: Color(0xFF1F5946),
     ),
-    _CardVisualStyle(
-      name: 'Kehribar',
-      gradient: [Color(0xFFB45309), Color(0xFF451A03)],
-      accent: Color(0xFFFCD34D),
+    _PosterPreset(
+      name: 'Anadolu Al',
+      bg: Color(0xFF7A1D13),
+      fg: Color(0xFFFAF8F4),
+      accent: Color(0xFFF9B8AF),
+      border: Color(0xFFA12A1D),
     ),
   ];
 }
 
-class GreetingCardSheet extends StatefulWidget {
+class GreetingCardSheet extends ConsumerStatefulWidget {
   final SpecialDay day;
 
   const GreetingCardSheet({
@@ -50,23 +66,21 @@ class GreetingCardSheet extends StatefulWidget {
   });
 
   static Future<void> show(BuildContext context, {required SpecialDay day}) {
-    return showModalBottomSheet<void>(
+    return showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
       builder: (_) => GreetingCardSheet(day: day),
     );
   }
 
   @override
-  State<GreetingCardSheet> createState() => _GreetingCardSheetState();
+  ConsumerState<GreetingCardSheet> createState() => _GreetingCardSheetState();
 }
 
-class _GreetingCardSheetState extends State<GreetingCardSheet> {
+class _GreetingCardSheetState extends ConsumerState<GreetingCardSheet> {
   final GlobalKey _boundaryKey = GlobalKey();
   late final TextEditingController _messageController;
-  late int _styleIndex;
-  bool _isSharing = false;
+  int _styleIndex = 0;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -74,10 +88,9 @@ class _GreetingCardSheetState extends State<GreetingCardSheet> {
     final messages = GreetingHelper.messagesFor(widget.day);
     _messageController = TextEditingController(text: messages.first);
     _styleIndex = switch (widget.day.category) {
-      DayCategory.national => 1,
-      DayCategory.religious => 0,
-      DayCategory.publicHoliday => 3,
-      _ => 2,
+      DayCategory.religious => 2,
+      DayCategory.national => 3,
+      _ => 0,
     };
   }
 
@@ -89,144 +102,143 @@ class _GreetingCardSheetState extends State<GreetingCardSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final style = _CardVisualStyle.presets[_styleIndex];
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final useFonts = ref.watch(useGoogleFontsProvider);
+    final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
+    final preset = _PosterPreset.all[_styleIndex];
 
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(20, 4, 20, 20 + bottomInset),
+    return Dialog(
+      backgroundColor: ed.surface,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: ed.lineStrong),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
         child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Görsel Tebrik Kartı Oluştur',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Görsel Tebrik Kartı Oluştur',
+                      style: TextStyle(
+                        fontFamily: ed.serifFamily,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: ed.ink,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(Icons.close_rounded, color: ed.inkMuted),
+                  ),
+                ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               RepaintBoundary(
                 key: _boundaryKey,
                 child: Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(30),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: style.gradient,
-                    ),
+                    color: preset.bg,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: preset.border, width: 1.5),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
+                      Text(
+                        '${TurkishDateFormatter.fullDate(widget.day.date).toUpperCase()}  •  ${widget.day.effectiveHijriLabel.toUpperCase()}',
+                        style: TextStyle(
+                          fontFamily: ed.monoFamily,
+                          color: preset.accent,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.1,
                         ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          '${TurkishDateFormatter.fullDate(widget.day.date)} • ${widget.day.effectiveHijriLabel}',
-                          style: TextStyle(
-                            color: style.accent,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        widget.day.title,
+                        style: TextStyle(
+                          fontFamily: ed.serifFamily,
+                          color: preset.fg,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          height: 1.15,
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        widget.day.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          height: 1.2,
-                        ),
+                      Container(
+                        width: 42,
+                        height: 2,
+                        color: preset.accent,
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       Text(
                         _messageController.text,
                         style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          fontSize: 14,
-                          height: 1.45,
+                          color: preset.fg.withValues(alpha: 0.88),
+                          fontSize: 15,
+                          height: 1.55,
                           fontWeight: FontWeight.w500,
                         ),
-                      ),
-                      const SizedBox(height: 18),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 14,
-                            color: style.accent,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Özel Günler Takvimi',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
-                children: List.generate(_CardVisualStyle.presets.length, (i) {
-                  final preset = _CardVisualStyle.presets[i];
-                  return ChoiceChip(
-                    avatar: CircleAvatar(
-                      backgroundColor: preset.gradient.first,
-                      radius: 8,
-                    ),
-                    label: Text(preset.name),
+                runSpacing: 8,
+                children: List.generate(_PosterPreset.all.length, (i) {
+                  final p = _PosterPreset.all[i];
+                  return EditorialPill(
+                    label: p.name,
+                    dotColor: p.bg == const Color(0xFFFAF8F4) ? p.accent : p.bg,
                     selected: _styleIndex == i,
-                    onSelected: (_) => setState(() => _styleIndex = i),
+                    onTap: () => setState(() => _styleIndex = i),
                   );
                 }),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               TextField(
                 controller: _messageController,
                 maxLines: 3,
                 onChanged: (_) => setState(() {}),
                 decoration: const InputDecoration(
-                  labelText: 'Kart Mesajı',
+                  labelText: 'Kart Üzerindeki Mesaj',
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _isSharing ? null : _shareAsImage,
-                  icon: _isSharing
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.ios_share_rounded),
-                  label: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: _isSaving ? null : _downloadCard,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: ed.ink,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: Text(
-                      _isSharing ? 'Hazırlanıyor...' : 'Görsel Olarak Paylaş',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      _isSaving ? 'Hazırlanıyor...' : 'PNG Görsel Olarak İndir',
+                      style: TextStyle(
+                        color: ed.paper,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -238,8 +250,8 @@ class _GreetingCardSheetState extends State<GreetingCardSheet> {
     );
   }
 
-  Future<void> _shareAsImage() async {
-    setState(() => _isSharing = true);
+  Future<void> _downloadCard() async {
+    setState(() => _isSaving = true);
     try {
       final boundary = _boundaryKey.currentContext?.findRenderObject()
           as RenderRepaintBoundary?;
@@ -250,28 +262,22 @@ class _GreetingCardSheetState extends State<GreetingCardSheet> {
       if (byteData == null) return;
 
       final pngBytes = byteData.buffer.asUint8List();
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [
-            XFile.fromData(
-              pngBytes,
-              mimeType: 'image/png',
-            ),
-          ],
-          fileNameOverrides: ['${widget.day.id}_tebrik.png'],
-          subject: widget.day.title,
-        ),
+      final ok = await WebActions.downloadPng(
+        pngBytes: pngBytes,
+        fileName: '${widget.day.id}_tebrik.png',
+        fallbackTitle: widget.day.title,
       );
-    } catch (_) {
-      await SharePlus.instance.share(
-        ShareParams(
-          text: '${widget.day.title}\n\n${_messageController.text}',
-          subject: widget.day.title,
-        ),
-      );
+      if (ok && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tebrik kartı PNG olarak indirildi.'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } finally {
       if (mounted) {
-        setState(() => _isSharing = false);
+        setState(() => _isSaving = false);
       }
     }
   }

@@ -13,9 +13,9 @@ void main() {
     await initializeDateFormatting('tr_TR');
   });
 
-  Future<void> pumpSpecialDaysApp(
+  Future<void> pumpWebApp(
     WidgetTester tester, {
-    Size logicalSize = const Size(430, 932),
+    Size logicalSize = const Size(1400, 920),
   }) async {
     tester.view.physicalSize = logicalSize;
     tester.view.devicePixelRatio = 1.0;
@@ -50,40 +50,31 @@ void main() {
   }
 
   testWidgets(
-    'Navigates across all 5 tabs, calendar modes, Imsakiye, and leave planner on mobile',
+    'Desktop web layout renders full-canvas calendar, countdown/timeline, and Imsakiye cleanly',
     (WidgetTester tester) async {
-      await pumpSpecialDaysApp(tester);
+      await pumpWebApp(tester);
 
-      // 1. Takvim tab: Monthly -> Weekly -> Agenda view modes
+      // 1. Takvim shows December 2026, in-cell title + right inspector actions
+      expect(find.text('ÖZEL GÜNLER'), findsOneWidget);
       expect(find.text('Aralık 2026'), findsOneWidget);
-      await tester.tap(find.text('Haftalık'));
-      await tester.pumpAndSettle();
       expect(
         find.text('Üç Ayların Başlangıcı ve Regaib Kandili'),
+        findsWidgets,
+      );
+      expect(find.text('Google Takvim\'e Ekle'), findsOneWidget);
+      expect(find.text('.ics İndir'), findsOneWidget);
+
+      // 2. Yaklaşanlar & Tatiller tab
+      await tester.tap(find.text('Yaklaşanlar & Tatiller'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Yıllık İzin & Köprü Tatil Fırsatları'),
         findsOneWidget,
       );
-
-      await tester.tap(find.text('Ajanda'));
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Aralık 2026 Ajandası'), findsOneWidget);
-
-      // 2. Liste tab: search & sort
-      await tester.tap(find.text('Liste'));
-      await tester.pumpAndSettle();
-      expect(find.text('Tarih Listesi'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Cumhuriyet');
-      await tester.pumpAndSettle();
-      expect(find.text('29 Ekim Cumhuriyet Bayramı'), findsWidgets);
-      await tester.tap(find.byTooltip('Temizle'));
-      await tester.pumpAndSettle();
-
-      // 3. Geri Sayım tab: live timer & annual leave planner
-      await tester.tap(find.text('Geri Sayım'));
-      await tester.pumpAndSettle();
-      expect(find.text('Kategori Bazlı Yaklaşanlar'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Yıllık İzin & Tatil Birleştirme Planlayıcı'),
-        200,
+        find.text('Tarih Listesi'),
+        220,
         scrollable: find
             .descendant(
               of: find.byType(CountdownScreen),
@@ -91,60 +82,69 @@ void main() {
             )
             .first,
       );
-      expect(
-        find.text('Yıllık İzin & Tatil Birleştirme Planlayıcı'),
-        findsOneWidget,
-      );
+      expect(find.text('Tarih Listesi'), findsOneWidget);
 
-      // 4. İmsakiye tab: daily timings & Ramadan Imsakiye switch
+      // 3. İmsakiye tab
       await tester.tap(find.text('İmsakiye'));
       await tester.pumpAndSettle();
-      expect(find.text('Namaz Vakitleri & İmsakiye'), findsOneWidget);
-      expect(find.text('İmsak'), findsOneWidget);
-      await tester.tap(find.text('Ramazan İmsakiyesi'));
-      await tester.pumpAndSettle();
-      expect(find.text('İmsak (Sahur)'), findsOneWidget);
 
-      // 5. Bildirimler & Ayarlar tab: country & color theme customization
-      await tester.tap(find.text('Bildirimler'));
-      await tester.pumpAndSettle();
-      expect(find.text('Bildirimler ve Ayarlar'), findsOneWidget);
-      expect(find.text('Hatırlatıcı Bildirimleri'), findsOneWidget);
+      expect(find.text('İstanbul Namaz Vakitleri'), findsOneWidget);
+      expect(find.text('İMSAK'), findsOneWidget);
+      expect(find.text('AKŞAM'), findsOneWidget);
     },
   );
 
   testWidgets(
-    'Renders modern desktop sidebar, adds personal day, and launches visual greeting card builder',
+    'Spotlight search, personal day dialog, and greeting card modal work cleanly',
     (WidgetTester tester) async {
-      await pumpSpecialDaysApp(
-        tester,
-        logicalSize: const Size(1280, 900),
-      );
+      await pumpWebApp(tester, logicalSize: const Size(1360, 900));
 
-      expect(find.text('MENÜ'), findsOneWidget);
-      expect(find.text('SIRADAKİ GÜN'), findsOneWidget);
-
-      await tester.tap(find.text('Özel Gün Ekle'));
+      // Open Spotlight search from top masthead
+      await tester.tap(find.byTooltip('Ara (Ctrl+K)'));
       await tester.pumpAndSettle();
 
+      await tester.enterText(find.byType(TextField).first, 'Cumhuriyet');
+      await tester.pumpAndSettle();
+      expect(find.text('29 Ekim Cumhuriyet Bayramı'), findsWidgets);
+
+      // First result is upcoming October 2027
+      await tester.tap(find.text('29 Ekim Cumhuriyet Bayramı').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Ekim 2027'), findsOneWidget);
+
+      // Open Greeting Card modal from right inspector
+      await tester.tap(find.text('Tebrik Kartı Oluştur'));
+      await tester.pumpAndSettle();
+      expect(find.text('PNG Görsel Olarak İndir'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+
+      // Add personal event via top bar
+      await tester.tap(find.text('Özel Gün Ekle'));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Başlık'),
-        'Evlilik Yıl Dönümü',
+        'Proje Lansmanı',
       );
       await tester.tap(find.text('Kaydet'));
       await tester.pumpAndSettle();
+      expect(find.text('Proje Lansmanı'), findsWidgets);
+    },
+  );
 
-      expect(find.text('Evlilik Yıl Dönümü'), findsOneWidget);
+  testWidgets(
+    'Responsive narrow browser layout renders cleanly without overflow',
+    (WidgetTester tester) async {
+      await pumpWebApp(tester, logicalSize: const Size(412, 915));
 
-      await tester.tap(find.text('Evlilik Yıl Dönümü'));
+      expect(find.text('Aralık 2026'), findsOneWidget);
+      await tester.tap(find.text('Yaklaşanlar & Tatiller'));
       await tester.pumpAndSettle();
+      expect(find.text('GÜN'), findsOneWidget);
 
-      expect(find.text('Gün Detayı'), findsOneWidget);
-      expect(find.text('Hazır Kutlama ve Tebrik Mesajları'), findsOneWidget);
-
-      await tester.tap(find.text('Tebrik Kartı Oluştur'));
+      await tester.tap(find.text('İmsakiye'));
       await tester.pumpAndSettle();
-      expect(find.text('Görsel Tebrik Kartı Oluştur'), findsOneWidget);
+      expect(find.text('İstanbul Namaz Vakitleri'), findsOneWidget);
     },
   );
 }
