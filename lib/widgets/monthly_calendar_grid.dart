@@ -5,7 +5,6 @@ import '../core/utils/date_formatter.dart';
 import '../core/utils/hijri_converter.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
-import '../repositories/special_days_repository.dart';
 
 class MonthlyCalendarGrid extends ConsumerWidget {
   final DateTime focusedMonth;
@@ -33,8 +32,9 @@ class MonthlyCalendarGrid extends ConsumerWidget {
     final useFonts = ref.watch(useGoogleFontsProvider);
     final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
 
-    final minYear = SpecialDaysRepository.supportedYears.first;
-    final maxYear = SpecialDaysRepository.supportedYears.last;
+    final availableYears = ref.watch(availableYearsProvider);
+    final minYear = availableYears.first;
+    final maxYear = availableYears.last;
     final canGoPrev = focusedMonth.year > minYear || focusedMonth.month > 1;
     final canGoNext = focusedMonth.year < maxYear || focusedMonth.month < 12;
 
@@ -559,38 +559,33 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
                           for (int y = minYear; y <= maxYear; y++)
-                            Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  right: y < maxYear ? 6 : 0,
+                            InkWell(
+                              borderRadius: BorderRadius.circular(9),
+                              onTap: () => setModalState(() => tempYear = y),
+                              child: Container(
+                                width: 84,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9,
                                 ),
-                                child: InkWell(
+                                decoration: BoxDecoration(
+                                  color: tempYear == y ? ed.ink : ed.track,
                                   borderRadius: BorderRadius.circular(9),
-                                  onTap: () =>
-                                      setModalState(() => tempYear = y),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 9,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: tempYear == y ? ed.ink : ed.track,
-                                      borderRadius: BorderRadius.circular(9),
-                                    ),
-                                    child: Text(
-                                      '$y',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontFamily: ed.monoFamily,
-                                        fontSize: 14.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: tempYear == y
-                                            ? ed.paper
-                                            : ed.inkSecondary,
-                                      ),
-                                    ),
+                                ),
+                                child: Text(
+                                  '$y',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontFamily: ed.monoFamily,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: tempYear == y
+                                        ? ed.paper
+                                        : ed.inkSecondary,
                                   ),
                                 ),
                               ),

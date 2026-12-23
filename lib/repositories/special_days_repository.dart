@@ -11,7 +11,7 @@ class SpecialDaysRepository {
   final RemoteHolidayService _remoteHolidayService;
   final StorageService _storageService;
 
-  List<SpecialDay>? _cachedBundledDays;
+  SpecialDaysDataset? _cachedBundledDataset;
 
   SpecialDaysRepository({
     required LocalAssetService localAssetService,
@@ -21,22 +21,31 @@ class SpecialDaysRepository {
         _remoteHolidayService = remoteHolidayService,
         _storageService = storageService;
 
-  Future<List<SpecialDay>> loadAllDays({
+  Future<({List<SpecialDay> days, List<int> supportedYears, String version})>
+      loadCatalog({
     String countryCode = 'TR',
     List<SpecialDay>? customDaysOverride,
   }) async {
-    _cachedBundledDays ??= await _localAssetService.loadBundledDays();
+    _cachedBundledDataset ??= await _localAssetService.loadBundledDataset();
+    final bundled = _cachedBundledDataset!;
+    final remoteDataset = _storageService.loadCachedRemoteDataset();
+
+    final effectiveTrSource = _mergeDatasets(
+      bundled: bundled,
+      remote: remoteDataset,
+    );
+    final activeYears = effectiveTrSource.supportedYears;
     final upperCode = countryCode.toUpperCase();
 
     final List<SpecialDay> baseDays;
     if (upperCode == 'TR') {
-      baseDays = _expandAcrossSupportedYears(_cachedBundledDays!);
+      baseDays = _expandAcrossYears(effectiveTrSource.days, activeYears);
     } else {
-      final countryHolidays = _expandAcrossSupportedYears(
+      final countryHolidays = _expandAcrossYears(
         SupportedCountry.offlineBaseHolidays(upperCode),
+        activeYears,
       );
-      // Keep Diyanet religious days available alongside the selected country's civic holidays
-      final religiousDays = _cachedBundledDays!
+      final religiousDays = effectiveTrSource.days
           .where((d) => d.category == DayCategory.religious)
           .map(
             (d) => upperCode == 'AZ'
@@ -50,7 +59,7 @@ class SpecialDaysRepository {
     final remoteCached =
         _storageService.loadRemoteSyncedDays(countryCode: upperCode);
     final customRaw = customDaysOverride ?? _storageService.loadCustomDays();
-    final customExpanded = _expandAcrossSupportedYears(customRaw);
+    final customExpanded = _expandAcrossYears(customRaw, activeYears);
 
     final merged = <SpecialDay>[...baseDays];
 
@@ -67,7 +76,53 @@ class SpecialDaysRepository {
 
     merged.addAll(customExpanded);
     merged.sort(_compareDays);
-    return merged;
+
+    return (
+      days: merged,
+      supportedYears: activeYears,
+      version: effectiveTrSource.version,
+    );
+  }
+
+  Future<List<SpecialDay>> loadAllDays({
+    String countryCode = 'TR',
+    List<SpecialDay>? customDaysOverride,
+  }) async {
+    final catalog = await loadCatalog(
+      countryCode: countryCode,
+      customDaysOverride: customDaysOverride,
+    );
+    return catalog.days;
+  }
+
+  /// Automatically fetches the remote JSON dataset (including 2029+ additions)
+  /// without requiring an app rebuild. Returns true if stored data changed.
+  Future<bool> refreshRemoteDatasetIfNeeded({
+    bool force = false,
+    DateTime? now,
+  }) async {
+    if (!force && !_storageService.isRemoteRefreshDue(now: now)) {
+      return false;
+    }
+
+    final previous = _storageService.loadCachedRemoteDataset();
+    final fetched = await _remoteHolidayService.fetchRemoteDataset();
+    if (fetched.days.isEmpty) return false;
+
+    await _storageService.saveCachedRemoteDataset(fetched);
+    await _storageService.saveLastSyncTime(now ?? DateTime.now());
+
+    if (previous == null) {
+      _cachedBundledDataset ??= await _localAssetService.loadBundledDataset();
+      return fetched.version != _cachedBundledDataset!.version ||
+          fetched.days.length != _cachedBundledDataset!.days.length ||
+          fetched.supportedYears.length !=
+              _cachedBundledDataset!.supportedYears.length;
+    }
+
+    return fetched.version != previous.version ||
+        fetched.days.length != previous.days.length ||
+        fetched.supportedYears.length != previous.supportedYears.length;
   }
 
   Future<DateTime> syncRemoteHolidays({
@@ -99,11 +154,54 @@ class SpecialDaysRepository {
     return now;
   }
 
-  List<SpecialDay> _expandAcrossSupportedYears(List<SpecialDay> source) {
+  SpecialDaysDataset _mergeDatasets({
+    required SpecialDaysDataset bundled,
+    required SpecialDaysDataset? remote,
+  }) {
+    final yearSet = <int>{
+      ...supportedYears,
+      ...bundled.supportedYears,
+    };
+
+    if (remote == null || remote.days.isEmpty) {
+      final years = yearSet.toList()..sort();
+      return SpecialDaysDataset(
+        version: bundled.version,
+        country: bundled.country,
+        supportedYears: years,
+        days: bundled.days,
+      );
+    }
+
+    yearSet.addAll(remote.supportedYears);
+    final remoteIsNewerOrEqual = remote.version.compareTo(bundled.version) >= 0;
+
+    final byId = <String, SpecialDay>{
+      for (final d in bundled.days) d.id: d,
+    };
+    for (final d in remote.days) {
+      if (remoteIsNewerOrEqual || !byId.containsKey(d.id)) {
+        byId[d.id] = d;
+      }
+    }
+
+    final sortedYears = yearSet.toList()..sort();
+    return SpecialDaysDataset(
+      version: remoteIsNewerOrEqual ? remote.version : bundled.version,
+      country: bundled.country,
+      supportedYears: sortedYears,
+      days: byId.values.toList(growable: false),
+    );
+  }
+
+  List<SpecialDay> _expandAcrossYears(
+    List<SpecialDay> source,
+    List<int> targetYears,
+  ) {
     final expanded = <SpecialDay>[];
     for (final day in source) {
       if (day.isRecurringYearly) {
-        for (final year in supportedYears) {
+        for (final year in targetYears) {
           expanded.add(day.projectToYear(year));
         }
       } else {

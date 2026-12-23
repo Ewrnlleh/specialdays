@@ -5,7 +5,7 @@ import '../core/utils/date_formatter.dart';
 import '../core/utils/hijri_converter.dart';
 import '../models/prayer_times.dart';
 import '../providers/special_days_providers.dart';
-import '../repositories/special_days_repository.dart';
+import '../services/prayer_times_service.dart';
 import '../widgets/modern_ui.dart';
 
 class ImsakiyeScreen extends ConsumerStatefulWidget {
@@ -17,22 +17,14 @@ class ImsakiyeScreen extends ConsumerStatefulWidget {
 
 class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
   DateTime? _overrideDate;
-  late int _ramadanYear;
-
-  @override
-  void initState() {
-    super.initState();
-    final now = DateTime.now();
-    _ramadanYear = now.month >= 4 && now.year < 2028 ? now.year + 1 : now.year;
-    if (!SpecialDaysRepository.supportedYears.contains(_ramadanYear)) {
-      _ramadanYear = 2027;
-    }
-  }
+  int? _selectedRamadanYear;
 
   @override
   Widget build(BuildContext context) {
     final useFonts = ref.watch(useGoogleFontsProvider);
     final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
+    final availableYears = ref.watch(availableYearsProvider);
+    final allDays = ref.watch(allSpecialDaysProvider).valueOrNull ?? const [];
     final cityId = ref.watch(
       appSettingsProvider.select((s) => s.selectedCityId),
     );
@@ -41,6 +33,17 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
     final now = ref.watch(currentDateTimeProvider);
     final today = ref.watch(todayDateProvider);
     final selectedDate = _overrideDate ?? today;
+
+    final defaultRamadanYear =
+        today.month >= 4 && availableYears.contains(today.year + 1)
+            ? today.year + 1
+            : (availableYears.contains(today.year)
+                ? today.year
+                : availableYears.last);
+    final ramadanYear = (_selectedRamadanYear != null &&
+            availableYears.contains(_selectedRamadanYear))
+        ? _selectedRamadanYear!
+        : defaultRamadanYear;
 
     final todayTimings = prayerService.calculateForDate(
       city: city,
@@ -71,9 +74,22 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
         '${safe.inMinutes.remainder(60).toString().padLeft(2, '0')}:'
         '${safe.inSeconds.remainder(60).toString().padLeft(2, '0')}';
 
+    DateTime? ramadanStartFromJson;
+    for (final d in allDays) {
+      if (d.date.year == ramadanYear &&
+          d.title.toLowerCase().contains('ramazan başlangıcı')) {
+        ramadanStartFromJson = d.normalizedDate;
+        break;
+      }
+    }
+
     final ramadanDays = prayerService.buildRamadanImsakiye(
       city: city,
-      year: _ramadanYear,
+      year: ramadanYear,
+      ramadanStartOverride:
+          PrayerTimesService.ramadanRanges.containsKey(ramadanYear)
+              ? null
+              : ramadanStartFromJson,
     );
 
     return Center(
@@ -144,7 +160,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                           children: [
                             _HeroActionPill(
                               icon: Icons.location_on_outlined,
-                              label: city.name,
+                              label: '${city.plateLabel} ${city.name}',
                               onTap: () => _pickCityDialog(context, ed, city),
                             ),
                             _HeroActionPill(
@@ -152,7 +168,8 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                               label: TurkishDateFormatter.fullDate(
                                 selectedDate,
                               ),
-                              onTap: () => _pickDate(selectedDate),
+                              onTap: () =>
+                                  _pickDate(selectedDate, availableYears),
                             ),
                             if (selectedDate != today)
                               _HeroActionPill(
@@ -262,7 +279,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
               runSpacing: 12,
               children: [
                 Text(
-                  '$_ramadanYear Ramazan İmsakiyesi',
+                  '$ramadanYear Ramazan İmsakiyesi',
                   style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
@@ -274,9 +291,10 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                   scrollDirection: Axis.horizontal,
                   child: SegmentedPillBar<int>(
                     dense: true,
-                    selected: _ramadanYear,
-                    onSelected: (yr) => setState(() => _ramadanYear = yr),
-                    items: SpecialDaysRepository.supportedYears
+                    selected: ramadanYear,
+                    onSelected: (yr) =>
+                        setState(() => _selectedRamadanYear = yr),
+                    items: availableYears
                         .map((y) => (value: y, label: '$y'))
                         .toList(),
                   ),
@@ -452,12 +470,12 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
     );
   }
 
-  Future<void> _pickDate(DateTime current) async {
+  Future<void> _pickDate(DateTime current, List<int> availableYears) async {
     final picked = await showDatePicker(
       context: context,
       initialDate: current,
-      firstDate: DateTime(2025, 1, 1),
-      lastDate: DateTime(2028, 12, 31),
+      firstDate: DateTime(availableYears.first, 1, 1),
+      lastDate: DateTime(availableYears.last, 12, 31),
     );
     if (picked != null) {
       setState(() => _overrideDate = TurkishDateFormatter.dateOnly(picked));
@@ -475,11 +493,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            final filtered = TurkishCity.majorCities
-                .where(
-                  (c) => c.name.toLowerCase().contains(filter.toLowerCase()),
-                )
-                .toList(growable: false);
+            final filtered = TurkishCity.search(filter);
 
             return Dialog(
               backgroundColor: ed.surface,
@@ -490,26 +504,51 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
               ),
               child: ConstrainedBox(
                 constraints:
-                    const BoxConstraints(maxWidth: 420, maxHeight: 520),
+                    const BoxConstraints(maxWidth: 440, maxHeight: 560),
                 child: Padding(
                   padding: const EdgeInsets.all(22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Şehir Seçin',
-                        style: TextStyle(
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          color: ed.ink,
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'İl Seçin',
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              color: ed.ink,
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: ed.track,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '81 İl',
+                              style: TextStyle(
+                                fontFamily: ed.monoFamily,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
+                                color: ed.inkSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
                       TextField(
                         autofocus: true,
                         onChanged: (v) => setModalState(() => filter = v),
                         decoration: const InputDecoration(
-                          hintText: 'Şehir ara...',
+                          hintText:
+                              'İl adı veya plaka ara (örn. 34, Trabzon)...',
                           prefixIcon: Icon(Icons.search_rounded),
                         ),
                       ),
@@ -523,6 +562,28 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                             final item = filtered[index];
                             final isCurrent = item.id == current.id;
                             return ListTile(
+                              contentPadding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                              leading: Container(
+                                width: 34,
+                                height: 28,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: isCurrent
+                                      ? ed.cypress.withValues(alpha: 0.16)
+                                      : ed.track,
+                                  borderRadius: BorderRadius.circular(7),
+                                ),
+                                child: Text(
+                                  item.plateLabel,
+                                  style: TextStyle(
+                                    fontFamily: ed.monoFamily,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: isCurrent ? ed.cypress : ed.inkMuted,
+                                  ),
+                                ),
+                              ),
                               title: Text(
                                 item.name,
                                 style: TextStyle(

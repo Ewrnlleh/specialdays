@@ -2,11 +2,13 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/reminder_settings.dart';
 import '../models/special_day.dart';
+import 'local_asset_service.dart';
 
 class StorageService {
   static const String _favoritesKey = 'sp_favorite_ids_v1';
   static const String _customDaysKey = 'sp_custom_days_v1';
   static const String _remoteDaysPrefix = 'sp_remote_days_v2_';
+  static const String _remoteDatasetKey = 'sp_remote_dataset_v1';
   static const String _lastSyncKey = 'sp_last_remote_sync_v1';
   static const String _settingsKey = 'sp_app_settings_v1';
 
@@ -37,6 +39,24 @@ class StorageService {
   }) =>
       _saveDayList('$_remoteDaysPrefix${countryCode.toUpperCase()}', days);
 
+  SpecialDaysDataset? loadCachedRemoteDataset() {
+    final raw = _prefs.getString(_remoteDatasetKey);
+    if (raw == null) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return SpecialDaysDataset.fromJson(decoded);
+      }
+    } catch (_) {
+      return null;
+    }
+    return null;
+  }
+
+  Future<void> saveCachedRemoteDataset(SpecialDaysDataset dataset) async {
+    await _prefs.setString(_remoteDatasetKey, jsonEncode(dataset.toJson()));
+  }
+
   DateTime? loadLastSyncTime() {
     final raw = _prefs.getString(_lastSyncKey);
     if (raw == null) return null;
@@ -45,6 +65,16 @@ class StorageService {
 
   Future<void> saveLastSyncTime(DateTime time) async {
     await _prefs.setString(_lastSyncKey, time.toIso8601String());
+  }
+
+  bool isRemoteRefreshDue({
+    Duration ttl = const Duration(hours: 12),
+    DateTime? now,
+  }) {
+    final last = loadLastSyncTime();
+    if (last == null) return true;
+    final current = now ?? DateTime.now();
+    return current.difference(last) >= ttl;
   }
 
   AppSettings loadSettings() {

@@ -262,18 +262,25 @@ final customDaysProvider =
 
 final remoteSyncRevisionProvider = StateProvider<int>((ref) => 0);
 
+final autoRemoteRefreshEnabledProvider = Provider<bool>((ref) => true);
+
+final _didAttemptAutoRefreshProvider = StateProvider<bool>((ref) => false);
+
 final lastRemoteSyncProvider = StateProvider<DateTime?>((ref) {
   return ref.watch(storageServiceProvider).loadLastSyncTime();
 });
 
-final allSpecialDaysProvider = FutureProvider<List<SpecialDay>>((ref) async {
+final specialDaysCatalogProvider = FutureProvider<
+    ({List<SpecialDay> days, List<int> supportedYears, String version})>((
+  ref,
+) async {
   ref.watch(remoteSyncRevisionProvider);
   final countryCode = ref.watch(
     appSettingsProvider.select((s) => s.selectedCountryCode),
   );
   final customDays = ref.watch(customDaysProvider);
   final repo = ref.watch(specialDaysRepositoryProvider);
-  final days = await repo.loadAllDays(
+  final catalog = await repo.loadCatalog(
     countryCode: countryCode,
     customDaysOverride: customDays,
   );
@@ -281,11 +288,40 @@ final allSpecialDaysProvider = FutureProvider<List<SpecialDay>>((ref) async {
   final settings = ref.read(appSettingsProvider);
   unawaited(
     ref.read(notificationServiceProvider).syncScheduledNotifications(
-          allDays: days,
+          allDays: catalog.days,
           settings: settings,
         ),
   );
-  return days;
+
+  final autoRefresh = ref.read(autoRemoteRefreshEnabledProvider);
+  final attempted = ref.read(_didAttemptAutoRefreshProvider);
+  if (autoRefresh && !attempted) {
+    Future<void>.microtask(() async {
+      ref.read(_didAttemptAutoRefreshProvider.notifier).state = true;
+      try {
+        final changed = await repo.refreshRemoteDatasetIfNeeded();
+        if (changed) {
+          ref.read(lastRemoteSyncProvider.notifier).state =
+              ref.read(storageServiceProvider).loadLastSyncTime();
+          ref.read(remoteSyncRevisionProvider.notifier).state++;
+        }
+      } catch (_) {
+        // Silent background check: offline clients continue with cached/bundled JSON.
+      }
+    });
+  }
+
+  return catalog;
+});
+
+final availableYearsProvider = Provider<List<int>>((ref) {
+  return ref.watch(specialDaysCatalogProvider).valueOrNull?.supportedYears ??
+      SpecialDaysRepository.supportedYears;
+});
+
+final allSpecialDaysProvider = FutureProvider<List<SpecialDay>>((ref) async {
+  final catalog = await ref.watch(specialDaysCatalogProvider.future);
+  return catalog.days;
 });
 
 final visibleSpecialDaysProvider =

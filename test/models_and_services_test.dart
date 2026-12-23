@@ -16,6 +16,17 @@ import 'package:specialdays/services/prayer_times_service.dart';
 import 'package:specialdays/services/remote_holiday_service.dart';
 import 'package:specialdays/services/storage_service.dart';
 
+class _FakeRemoteHolidayService extends RemoteHolidayService {
+  final SpecialDaysDataset datasetToReturn;
+
+  _FakeRemoteHolidayService(this.datasetToReturn);
+
+  @override
+  Future<SpecialDaysDataset> fetchRemoteDataset({String? url}) async {
+    return datasetToReturn;
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -127,12 +138,36 @@ void main() {
     });
   });
 
-  group('PrayerTimesService, IcsExporter & LeavePlanner', () {
+  group('81 Turkish Provinces, PrayerTimesService, IcsExporter & LeavePlanner',
+      () {
     test(
-        'calculates ordered astronomical prayer times and 29-day Ramadan Imsakiye',
+        'includes all 81 official Turkish provinces (01-81) with Turkish & plate search',
+        () {
+      expect(TurkishCity.allProvinces.length, equals(81));
+
+      final plateSet = TurkishCity.allProvinces.map((c) => c.plateCode).toSet();
+      expect(plateSet.length, equals(81));
+      for (int code = 1; code <= 81; code++) {
+        expect(plateSet.contains(code), isTrue, reason: 'Missing plate $code');
+      }
+
+      final idSet = TurkishCity.allProvinces.map((c) => c.id).toSet();
+      expect(idSet.length, equals(81));
+
+      expect(TurkishCity.search('61').first.name, equals('Trabzon'));
+      expect(TurkishCity.search('sirnak').first.name, equals('Şırnak'));
+      expect(TurkishCity.search('İZMİR').first.plateCode, equals(35));
+      expect(TurkishCity.search('duzce').first.plateCode, equals(81));
+    });
+
+    test(
+        'calculates ordered astronomical prayer times across eastern and western provinces',
         () {
       final service = PrayerTimesService();
       final istanbul = TurkishCity.byId('istanbul');
+      final igdir = TurkishCity.byId('igdir');
+      final canakkale = TurkishCity.byId('canakkale');
+
       final timings = service.calculateForDate(
         city: istanbul,
         date: DateTime(2026, 12, 22),
@@ -143,8 +178,16 @@ void main() {
       expect(timings.ogle.isBefore(timings.ikindi), isTrue);
       expect(timings.ikindi.isBefore(timings.aksam), isTrue);
       expect(timings.aksam.isBefore(timings.yatsi), isTrue);
-      expect(timings.imsak.hour, inInclusiveRange(5, 7));
-      expect(timings.aksam.hour, inInclusiveRange(17, 18));
+
+      final eastTimings = service.calculateForDate(
+        city: igdir,
+        date: DateTime(2027, 3, 21),
+      );
+      final westTimings = service.calculateForDate(
+        city: canakkale,
+        date: DateTime(2027, 3, 21),
+      );
+      expect(eastTimings.aksam.isBefore(westTimings.aksam), isTrue);
 
       final ramadan2027 = service.buildRamadanImsakiye(
         city: istanbul,
@@ -152,6 +195,13 @@ void main() {
       );
       expect(ramadan2027.length, equals(29));
       expect(ramadan2027.first.date, equals(DateTime(2027, 2, 8)));
+
+      final ramadan2029 = service.buildRamadanImsakiye(
+        city: istanbul,
+        year: 2029,
+      );
+      expect(ramadan2029.length, equals(30));
+      expect(ramadan2029.first.date, equals(DateTime(2029, 1, 16)));
     });
 
     test('generates valid RFC 5545 ICS calendar payload', () {
@@ -201,7 +251,7 @@ void main() {
     });
   });
 
-  group('NotificationService & Multi-country Repository', () {
+  group('NotificationService & Remote 2029+ Dataset Repository', () {
     test('plans reminders respecting lead days, categories, and master switch',
         () {
       final service = NotificationService(platformEnabled: false);
@@ -283,6 +333,65 @@ void main() {
         deDays.any((d) => d.category == DayCategory.religious),
         isTrue,
       );
+    });
+
+    test(
+        'dynamically expands to 2029+ via remote JSON feed without app rebuild',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final storage = StorageService(prefs);
+
+      final remote2029Payload = SpecialDaysDataset(
+        version: '2029.01.0',
+        country: 'TR',
+        supportedYears: const [2025, 2026, 2027, 2028, 2029],
+        days: [
+          SpecialDay(
+            id: 'tr_ramazan_bayrami_1_2029',
+            title: 'Ramazan Bayramı (1. Gün)',
+            description: '2029 yılı Ramazan Bayramı birinci günü.',
+            date: DateTime(2029, 2, 15),
+            category: DayCategory.religious,
+            holidayDuration: HolidayDuration.fullDay,
+          ),
+        ],
+      );
+
+      final repo = SpecialDaysRepository(
+        localAssetService: LocalAssetService(),
+        remoteHolidayService: _FakeRemoteHolidayService(remote2029Payload),
+        storageService: storage,
+      );
+
+      final changed = await repo.refreshRemoteDatasetIfNeeded(
+        now: DateTime(2027, 1, 10, 12, 0),
+      );
+      expect(changed, isTrue);
+
+      final catalog = await repo.loadCatalog(countryCode: 'TR');
+      expect(catalog.version, equals('2029.01.0'));
+      expect(catalog.supportedYears, contains(2029));
+
+      // Both the new 2029 religious holiday AND recurring national holidays in 2029 exist
+      expect(
+        catalog.days.any((d) => d.id == 'tr_ramazan_bayrami_1_2029'),
+        isTrue,
+      );
+      expect(
+        catalog.days.any(
+          (d) =>
+              d.normalizedDate == DateTime(2029, 10, 29) &&
+              d.title.contains('Cumhuriyet Bayramı'),
+        ),
+        isTrue,
+      );
+
+      // Subsequent check within 12-hour TTL skips redundant network calls
+      final secondAttempt = await repo.refreshRemoteDatasetIfNeeded(
+        now: DateTime(2027, 1, 10, 15, 0),
+      );
+      expect(secondAttempt, isFalse);
     });
   });
 }

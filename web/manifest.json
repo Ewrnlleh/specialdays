@@ -1,35 +1,42 @@
 {
-    "name": "Özel Günler — Türkiye Takvimi",
-    "short_name": "Özel Günler",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#FAF8F4",
-    "theme_color": "#FAF8F4",
-    "description": "Türkiye Resmî Tatiller, Ulusal Bayramlar, Dinî Günler, Yıllık İzin Planlayıcı ve İmsakiye Takvimi.",
-    "orientation": "any",
-    "prefer_related_applications": false,
-    "icons": [
-        {
-            "src": "icons/Icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        },
-        {
-            "src": "icons/Icon-maskable-192.png",
-            "sizes": "192x192",
-            "type": "image/png",
-            "purpose": "maskable"
-        },
-        {
-            "src": "icons/Icon-maskable-512.png",
-            "sizes": "512x512",
-            "type": "image/png",
-            "purpose": "maskable"
-        }
-    ]
+  "name": "Özel Günler — Türkiye Takvimi & İmsakiye",
+  "short_name": "Özel Günler",
+  "lang": "tr",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#0F172A",
+  "description": "Türkiye resmî tatiller, ulusal bayramlar, dinî günler, yıllık izin planlayıcı ve 81 il imsakiye takvimi.",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "categories": ["productivity", "utilities", "lifestyle"],
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }

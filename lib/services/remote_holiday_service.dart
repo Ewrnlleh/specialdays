@@ -1,14 +1,21 @@
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import '../models/special_day.dart';
+import 'local_asset_service.dart';
 
-/// Fetches official public holidays from Nager.Date public holiday API
-/// so new or extraordinary official holidays can be synced remotely without
-/// requiring private API keys in client code.
+/// Fetches remote special-days JSON datasets (for zero-rebuild 2029+ updates)
+/// as well as Nager.Date public holidays as an auxiliary source.
 class RemoteHolidayService {
-  final Dio _dio;
+  static const String defaultDatasetUrl =
+      'https://raw.githubusercontent.com/Ewrnlleh/specialdays/main/assets/data/tr_special_days.json';
 
-  RemoteHolidayService({Dio? dio})
-      : _dio = dio ??
+  final Dio _dio;
+  final String datasetUrl;
+
+  RemoteHolidayService({
+    Dio? dio,
+    this.datasetUrl = defaultDatasetUrl,
+  }) : _dio = dio ??
             Dio(
               BaseOptions(
                 baseUrl: 'https://date.nager.at/api/v3',
@@ -16,6 +23,27 @@ class RemoteHolidayService {
                 receiveTimeout: const Duration(seconds: 8),
               ),
             );
+
+  Future<SpecialDaysDataset> fetchRemoteDataset({String? url}) async {
+    final response = await _dio.get<dynamic>(
+      url ?? datasetUrl,
+      options: Options(responseType: ResponseType.plain),
+    );
+
+    if (response.statusCode != 200 || response.data == null) {
+      throw Exception(
+        'Uzak veri paketi alınamadı (HTTP ${response.statusCode}).',
+      );
+    }
+
+    final dynamic raw = response.data;
+    final dynamic decoded = raw is String ? jsonDecode(raw) : raw;
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Uzak JSON veri formatı geçersiz.');
+    }
+
+    return SpecialDaysDataset.fromJson(decoded);
+  }
 
   Future<List<SpecialDay>> fetchPublicHolidays({
     required int year,
@@ -27,7 +55,8 @@ class RemoteHolidayService {
 
     if (response.statusCode != 200 || response.data == null) {
       throw Exception(
-          'Uzak tatil verisi alınamadı (HTTP ${response.statusCode}).');
+        'Uzak tatil verisi alınamadı (HTTP ${response.statusCode}).',
+      );
     }
 
     final items = <SpecialDay>[];

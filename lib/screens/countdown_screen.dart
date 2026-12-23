@@ -5,7 +5,6 @@ import '../core/utils/date_formatter.dart';
 import '../core/utils/leave_planner.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
-import '../repositories/special_days_repository.dart';
 import '../widgets/live_countdown_card.dart';
 import '../widgets/modern_ui.dart';
 import 'day_detail_screen.dart';
@@ -62,6 +61,7 @@ class CountdownScreen extends ConsumerWidget {
     final selectedFilter = ref.watch(selectedDayFilterProvider);
     final filteredDays = ref.watch(filteredListDaysProvider);
     final today = ref.watch(todayDateProvider);
+    final availableYears = ref.watch(availableYearsProvider);
     final asyncAll = ref.watch(visibleSpecialDaysProvider);
 
     return asyncAll.when(
@@ -77,11 +77,11 @@ class CountdownScreen extends ConsumerWidget {
         }
 
         final defaultPlannerYear = selectedYear ??
-            (today.month >= 11 &&
-                    SpecialDaysRepository.supportedYears
-                        .contains(today.year + 1)
+            (today.month >= 11 && availableYears.contains(today.year + 1)
                 ? today.year + 1
-                : today.year);
+                : (availableYears.contains(today.year)
+                    ? today.year
+                    : availableYears.last));
 
         final yearOfficialTotal = allDays
             .where(
@@ -156,7 +156,7 @@ class CountdownScreen extends ConsumerWidget {
                             .state = yr,
                         items: [
                           (value: null, label: 'Yaklaşan'),
-                          for (final y in SpecialDaysRepository.supportedYears)
+                          for (final y in availableYears)
                             (value: y, label: '$y'),
                         ],
                       ),

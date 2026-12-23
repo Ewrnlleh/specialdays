@@ -1,6 +1,7 @@
 {
-  "version": "2026.12",
+  "version": "2026.12.1",
   "country": "TR",
+  "supportedYears": [2025, 2026, 2027, 2028],
   "days": [
     {
       "id": "tr_yilbasi",

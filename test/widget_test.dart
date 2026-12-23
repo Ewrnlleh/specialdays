@@ -51,6 +51,7 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          autoRemoteRefreshEnabledProvider.overrideWithValue(false),
           notificationServiceProvider.overrideWithValue(
             NotificationService(platformEnabled: false),
           ),
@@ -68,7 +69,7 @@ void main() {
   }
 
   testWidgets(
-    'Desktop web layout renders full-canvas calendar, countdown/timeline, and Imsakiye cleanly',
+    'Desktop web layout renders full-canvas calendar, countdown/timeline, and 81-province Imsakiye cleanly',
     (WidgetTester tester) async {
       await pumpWebApp(tester);
 
@@ -106,6 +107,17 @@ void main() {
       expect(find.text('İstanbul Namaz Vakitleri'), findsOneWidget);
       expect(find.text('İMSAK'), findsOneWidget);
       expect(find.text('AKŞAM'), findsOneWidget);
+
+      // Verify 81-province selector searches by plate code and switches province
+      await tester.tap(find.text('34 İstanbul'));
+      await tester.pumpAndSettle();
+      expect(find.text('81 İl'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField).last, '61');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Trabzon'));
+      await tester.pumpAndSettle();
+      expect(find.text('Trabzon Namaz Vakitleri'), findsOneWidget);
     },
   );
 

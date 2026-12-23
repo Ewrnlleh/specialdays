@@ -9,6 +9,8 @@ class PrayerTimesService {
     2026: (start: DateTime(2026, 2, 19), days: 29),
     2027: (start: DateTime(2027, 2, 8), days: 29),
     2028: (start: DateTime(2028, 1, 28), days: 29),
+    2029: (start: DateTime(2029, 1, 16), days: 30),
+    2030: (start: DateTime(2030, 1, 5), days: 30),
   };
 
   DailyPrayerTimes calculateForDate({
@@ -52,7 +54,6 @@ class PrayerTimesService {
       math.atan(1.0 / (1.0 + math.tan((latRad - decl).abs()))),
     );
 
-    // Diyanet solar angles with standard temkin margins (in hours)
     final imsakHours = transit - hourAngle(-18.0) - (2.0 / 60.0);
     final gunesHours = transit - hourAngle(-0.833) - (7.0 / 60.0);
     final ogleHours = transit + (5.0 / 60.0);
@@ -75,8 +76,12 @@ class PrayerTimesService {
   List<DailyPrayerTimes> buildRamadanImsakiye({
     required TurkishCity city,
     required int year,
+    DateTime? ramadanStartOverride,
+    int? daysOverride,
   }) {
-    final info = ramadanRanges[year] ?? ramadanRanges[2026]!;
+    final info = ramadanStartOverride != null
+        ? (start: ramadanStartOverride, days: daysOverride ?? 29)
+        : (ramadanRanges[year] ?? _approximateRamadanForYear(year));
     return List.generate(info.days, (index) {
       final d = DateTime(
         info.start.year,
@@ -85,6 +90,15 @@ class PrayerTimesService {
       );
       return calculateForDate(city: city, date: d);
     });
+  }
+
+  ({DateTime start, int days}) _approximateRamadanForYear(int year) {
+    final anchor = ramadanRanges[2030]!;
+    final yearDiff = year - 2030;
+    final approxStart = anchor.start.subtract(
+      Duration(days: (yearDiff * 10.875).round()),
+    );
+    return (start: approxStart, days: 29);
   }
 
   DateTime _hoursToDateTime(DateTime baseDate, double fractionalHours) {

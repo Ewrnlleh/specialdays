@@ -4,7 +4,6 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/date_formatter.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
-import '../repositories/special_days_repository.dart';
 
 class AddPersonalDaySheet extends ConsumerStatefulWidget {
   final DateTime? initialDate;
@@ -236,8 +235,9 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
   }
 
   Future<void> _pickDate() async {
-    final minYear = SpecialDaysRepository.supportedYears.first;
-    final maxYear = SpecialDaysRepository.supportedYears.last;
+    final years = ref.read(availableYearsProvider);
+    final minYear = years.first;
+    final maxYear = years.last;
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
