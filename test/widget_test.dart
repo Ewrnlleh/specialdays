@@ -72,8 +72,7 @@ void main() {
     (WidgetTester tester) async {
       await pumpWebApp(tester);
 
-      // 1. Takvim shows December 2026, in-cell title + right inspector actions
-      expect(find.text('ÖZEL GÜNLER'), findsOneWidget);
+      expect(find.text('Özel Günler'), findsOneWidget);
       expect(find.text('Aralık 2026'), findsOneWidget);
       expect(
         find.text('Üç Ayların Başlangıcı ve Regaib Kandili'),
@@ -82,8 +81,7 @@ void main() {
       expect(find.text('Google Takvim\'e Ekle'), findsOneWidget);
       expect(find.text('.ics İndir'), findsOneWidget);
 
-      // 2. Yaklaşanlar & Tatiller tab
-      await tester.tap(find.text('Yaklaşanlar & Tatiller'));
+      await tester.tap(find.text('Tatil & Sayaç'));
       await tester.pumpAndSettle();
 
       expect(
@@ -102,7 +100,6 @@ void main() {
       );
       expect(find.text('Tarih Listesi'), findsOneWidget);
 
-      // 3. İmsakiye tab
       await tester.tap(find.text('İmsakiye'));
       await tester.pumpAndSettle();
 
@@ -117,7 +114,6 @@ void main() {
     (WidgetTester tester) async {
       await pumpWebApp(tester, logicalSize: const Size(1360, 900));
 
-      // Open Spotlight search from top masthead
       await tester.tap(find.byTooltip('Ara (Ctrl+K)'));
       await tester.pumpAndSettle();
 
@@ -125,19 +121,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('29 Ekim Cumhuriyet Bayramı'), findsWidgets);
 
-      // First result is upcoming October 2027
       await tester.tap(find.text('29 Ekim Cumhuriyet Bayramı').first);
       await tester.pumpAndSettle();
       expect(find.text('Ekim 2027'), findsOneWidget);
 
-      // Open Greeting Card modal from right inspector
       await tester.tap(find.text('Tebrik Kartı Oluştur'));
       await tester.pumpAndSettle();
       expect(find.text('PNG Görsel Olarak İndir'), findsOneWidget);
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
 
-      // Add personal event via top bar
       await tester.tap(find.text('Özel Gün Ekle'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -156,7 +149,7 @@ void main() {
       await pumpWebApp(tester, logicalSize: const Size(412, 915));
 
       expect(find.text('Aralık 2026'), findsOneWidget);
-      await tester.tap(find.text('Yaklaşanlar & Tatiller'));
+      await tester.tap(find.text('Tatil & Sayaç'));
       await tester.pumpAndSettle();
       expect(find.text('GÜN'), findsOneWidget);
 

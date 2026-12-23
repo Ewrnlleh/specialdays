@@ -10,22 +10,16 @@ import '../widgets/live_countdown_card.dart';
 import '../widgets/modern_ui.dart';
 import 'day_detail_screen.dart';
 
-class CountdownScreen extends ConsumerStatefulWidget {
+class CountdownScreen extends ConsumerWidget {
   const CountdownScreen({super.key});
 
-  @override
-  ConsumerState<CountdownScreen> createState() => _CountdownScreenState();
-}
-
-class _CountdownScreenState extends ConsumerState<CountdownScreen> {
-  final TextEditingController _filterSearchCtrl = TextEditingController();
-  int? _plannerYear;
-
-  @override
-  void dispose() {
-    _filterSearchCtrl.dispose();
-    super.dispose();
-  }
+  static const List<DayFilter> _cleanFilters = [
+    DayFilter.all,
+    DayFilter.officialHolidays,
+    DayFilter.national,
+    DayFilter.religious,
+    DayFilter.personal,
+  ];
 
   void _openDayModal(BuildContext context, SpecialDay day) {
     if (MediaQuery.sizeOf(context).width >= 820) {
@@ -36,7 +30,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
           insetPadding:
               const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 660),
+            constraints: const BoxConstraints(maxWidth: 640),
             child: SingleChildScrollView(
               child: DayEditorialInspectorCard(
                 day: day,
@@ -56,7 +50,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final useFonts = ref.watch(useGoogleFontsProvider);
     final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
@@ -66,9 +60,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
     final selectedTargetId = ref.watch(selectedCountdownTargetIdProvider);
     final selectedYear = ref.watch(selectedListYearProvider);
     final selectedFilter = ref.watch(selectedDayFilterProvider);
-    final searchQuery = ref.watch(searchQueryProvider);
     final filteredDays = ref.watch(filteredListDaysProvider);
-    final favorites = ref.watch(favoritesProvider);
     final today = ref.watch(todayDateProvider);
     final asyncAll = ref.watch(visibleSpecialDaysProvider);
 
@@ -76,13 +68,24 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (err, _) => Center(child: Text('Hata: $err')),
       data: (allDays) {
-        final defaultYear =
-            upcoming.isNotEmpty ? upcoming.first.date.year : today.year;
-        final activePlannerYear = _plannerYear ?? defaultYear;
+        final quickTargets = upcoming.take(8).toList(growable: false);
+        int activeTargetIdx = 0;
+        if (selectedTargetId != null) {
+          final found =
+              quickTargets.indexWhere((d) => d.id == selectedTargetId);
+          if (found >= 0) activeTargetIdx = found;
+        }
+
+        final defaultPlannerYear = selectedYear ??
+            (today.month >= 11 &&
+                    SpecialDaysRepository.supportedYears
+                        .contains(today.year + 1)
+                ? today.year + 1
+                : today.year);
 
         final yearOfficialTotal = allDays
             .where(
-              (d) => d.date.year == activePlannerYear && d.isOfficialHoliday,
+              (d) => d.date.year == defaultPlannerYear && d.isOfficialHoliday,
             )
             .fold<double>(0, (sum, d) => sum + d.holidayDuration.dayCount);
         final formattedOfficialTotal =
@@ -92,107 +95,128 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
 
         final officialDateSet = allDays
             .where(
-              (d) => d.date.year == activePlannerYear && d.isOfficialHoliday,
+              (d) => d.date.year == defaultPlannerYear && d.isOfficialHoliday,
             )
             .map((d) => d.normalizedDate)
             .toSet();
 
         final leaveOpportunities = LeavePlanner.buildOpportunitiesForYear(
           allDays: allDays,
-          year: activePlannerYear,
+          year: defaultPlannerYear,
         );
-
-        final quickTargets = upcoming.take(6).toList(growable: false);
 
         return Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1340),
+            constraints: const BoxConstraints(maxWidth: 1360),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
+              padding: const EdgeInsets.fromLTRB(24, 22, 24, 48),
               children: [
                 if (heroSnapshot != null) ...[
                   LiveCountdownCard(
                     snapshot: heroSnapshot,
                     onTap: () => _openDayModal(context, heroSnapshot.targetDay),
+                    targetPositionLabel: quickTargets.length > 1
+                        ? '${activeTargetIdx + 1}/${quickTargets.length}'
+                        : null,
+                    onPrevTarget: activeTargetIdx > 0
+                        ? () {
+                            final prevIdx = activeTargetIdx - 1;
+                            ref
+                                    .read(selectedCountdownTargetIdProvider
+                                        .notifier)
+                                    .state =
+                                prevIdx == 0 ? null : quickTargets[prevIdx].id;
+                          }
+                        : null,
+                    onNextTarget: activeTargetIdx < quickTargets.length - 1
+                        ? () {
+                            final nextIdx = activeTargetIdx + 1;
+                            ref
+                                .read(
+                                    selectedCountdownTargetIdProvider.notifier)
+                                .state = quickTargets[nextIdx].id;
+                          }
+                        : null,
                   ),
-                  const SizedBox(height: 14),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        Text(
-                          'Sayaç Hedefi:',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: ed.inkSecondary,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        for (int i = 0; i < quickTargets.length; i++) ...[
-                          EditorialPill(
-                            label: quickTargets[i].title,
-                            selected: selectedTargetId == null
-                                ? i == 0
-                                : selectedTargetId == quickTargets[i].id,
-                            onTap: () {
-                              ref
-                                  .read(
-                                    selectedCountdownTargetIdProvider.notifier,
-                                  )
-                                  .state = i == 0 ? null : quickTargets[i].id;
-                            },
-                          ),
-                          const SizedBox(width: 8),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 24),
                 ],
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.end,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 16,
                   runSpacing: 12,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$activePlannerYear Tatil Planı • Toplam $formattedOfficialTotal Resmî Tatil',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: ed.vermilion,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Yıllık İzin & Köprü Tatil Fırsatları',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
-                            color: ed.ink,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                      ],
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SegmentedPillBar<int?>(
+                        dense: true,
+                        selected: selectedYear,
+                        onSelected: (yr) => ref
+                            .read(selectedListYearProvider.notifier)
+                            .state = yr,
+                        items: [
+                          (value: null, label: 'Yaklaşan'),
+                          for (final y in SpecialDaysRepository.supportedYears)
+                            (value: y, label: '$y'),
+                        ],
+                      ),
                     ),
-                    Wrap(
-                      spacing: 6,
-                      children: SpecialDaysRepository.supportedYears.map((y) {
-                        return EditorialPill(
-                          label: '$y',
-                          selected: activePlannerYear == y,
-                          onTap: () => setState(() => _plannerYear = y),
-                        );
-                      }).toList(),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: _cleanFilters.map((filter) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: EditorialPill(
+                              label: filter.label,
+                              compact: true,
+                              selected: selectedFilter == filter,
+                              dotColor: _dotForFilter(filter, theme.brightness),
+                              onTap: () {
+                                ref
+                                    .read(selectedDayFilterProvider.notifier)
+                                    .state = filter;
+                              },
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 18),
-                if (leaveOpportunities.isNotEmpty)
+                if (leaveOpportunities.isNotEmpty) ...[
+                  const SizedBox(height: 32),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$defaultPlannerYear • Toplam $formattedOfficialTotal Resmî Tatil',
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: ed.vermilion,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Yıllık İzin & Köprü Tatil Fırsatları',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w800,
+                                color: ed.ink,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
                   LayoutBuilder(
                     builder: (context, constraints) {
                       final cols = constraints.maxWidth >= 860 ? 2 : 1;
@@ -216,143 +240,37 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                       );
                     },
                   ),
-                const SizedBox(height: 46),
-                Text(
-                  'Tüm Tarihler ve Filtreleme',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: ed.vermilion,
-                  ),
-                ),
-                const SizedBox(height: 4),
+                ],
+                const SizedBox(height: 36),
                 Text(
                   'Tarih Listesi',
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: 24,
                     fontWeight: FontWeight.w800,
                     color: ed.ink,
                     letterSpacing: -0.4,
                   ),
                 ),
-                const SizedBox(height: 18),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isWideBar = constraints.maxWidth >= 840;
-                    final searchBox = SizedBox(
-                      width: isWideBar ? 340 : double.infinity,
-                      child: TextField(
-                        controller: _filterSearchCtrl,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w600,
-                          color: ed.ink,
-                        ),
-                        onChanged: (val) =>
-                            ref.read(searchQueryProvider.notifier).state = val,
-                        decoration: InputDecoration(
-                          hintText: 'Listede ara (örn. Cumhuriyet, Kandil)...',
-                          prefixIcon: Icon(
-                            Icons.search_rounded,
-                            color: ed.inkSecondary,
-                          ),
-                          suffixIcon: searchQuery.isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: 'Temizle',
-                                  onPressed: () {
-                                    _filterSearchCtrl.clear();
-                                    ref
-                                        .read(searchQueryProvider.notifier)
-                                        .state = '';
-                                  },
-                                  icon: const Icon(Icons.close_rounded),
-                                ),
-                        ),
-                      ),
-                    );
-
-                    final yearRow = Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        EditorialPill(
-                          label: 'Yaklaşanlar',
-                          selected: selectedYear == null,
-                          onTap: () => ref
-                              .read(selectedListYearProvider.notifier)
-                              .state = null,
-                        ),
-                        for (final y in SpecialDaysRepository.supportedYears)
-                          EditorialPill(
-                            label: '$y',
-                            selected: selectedYear == y,
-                            onTap: () => ref
-                                .read(selectedListYearProvider.notifier)
-                                .state = y,
-                          ),
-                      ],
-                    );
-
-                    if (isWideBar) {
-                      return Row(
-                        children: [
-                          Expanded(child: yearRow),
-                          const SizedBox(width: 16),
-                          searchBox,
-                        ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        searchBox,
-                        const SizedBox(height: 12),
-                        yearRow,
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(height: 12),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: DayFilter.values.map((filter) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: EditorialPill(
-                          label: filter.label,
-                          selected: selectedFilter == filter,
-                          dotColor: _dotForFilter(filter, theme.brightness),
-                          onTap: () {
-                            ref.read(selectedDayFilterProvider.notifier).state =
-                                filter;
-                          },
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 if (filteredDays.isEmpty)
                   EditorialBox(
-                    padding: const EdgeInsets.all(36),
+                    padding: const EdgeInsets.all(32),
                     child: Column(
                       children: [
                         Text(
-                          'Seçili filtrelere uygun özel gün bulunamadı.',
+                          'Seçili filtreye uygun kayıt bulunamadı.',
                           style: TextStyle(
-                            fontSize: 16.5,
+                            fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: ed.inkSecondary,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
                         EditorialPill(
-                          label: 'Filtreleri Sıfırla',
+                          label: 'Tümünü Göster',
                           selected: true,
+                          compact: true,
                           onTap: () {
-                            _filterSearchCtrl.clear();
                             ref.read(searchQueryProvider.notifier).state = '';
                             ref.read(selectedDayFilterProvider.notifier).state =
                                 DayFilter.all;
@@ -364,13 +282,9 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                 else
                   _EditorialTimelineTable(
                     days: filteredDays,
-                    favorites: favorites,
                     today: today,
                     ed: ed,
                     onTapDay: (day) => _openDayModal(context, day),
-                    onToggleFavorite: (id) {
-                      ref.read(favoritesProvider.notifier).toggleFavorite(id);
-                    },
                   ),
               ],
             ),
@@ -393,7 +307,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
         AppTheme.paletteFor(DayCategory.cultural, brightness).primary,
       DayFilter.personal =>
         AppTheme.paletteFor(DayCategory.personal, brightness).primary,
-      DayFilter.favorites => const Color(0xFFB91C1C),
+      DayFilter.favorites => const Color(0xFFDC2626),
     };
   }
 }
@@ -432,24 +346,23 @@ class _LeaveBlockCard extends StatelessWidget {
     );
 
     return EditorialBox(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              Text(
-                opportunity.title,
-                style: TextStyle(
-                  fontSize: 18.5,
-                  fontWeight: FontWeight.w800,
-                  color: ed.ink,
+              Expanded(
+                child: Text(
+                  opportunity.title,
+                  style: TextStyle(
+                    fontSize: 17.5,
+                    fontWeight: FontWeight.w800,
+                    color: ed.ink,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               EditorialBadge(
                 text: opportunity.requiredLeaveDays == 0
                     ? 'İzinsiz ${opportunity.vacationBadge}'
@@ -463,12 +376,12 @@ class _LeaveBlockCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             opportunity.dateRangeLabel,
             style: TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w700,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
               color: ed.inkMuted,
             ),
           ),
@@ -488,7 +401,7 @@ class _LeaveBlockCard extends StatelessWidget {
                   fg = holidayPal.onContainer;
                   tag = 'Tatil';
                 } else if (isWeekend) {
-                  bg = ed.surfaceMuted;
+                  bg = ed.track;
                   fg = ed.inkSecondary;
                   tag = 'H.Sonu';
                 } else {
@@ -498,10 +411,10 @@ class _LeaveBlockCard extends StatelessWidget {
                 }
 
                 return Container(
-                  margin: const EdgeInsets.only(right: 8),
+                  margin: const EdgeInsets.only(right: 6),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                    horizontal: 11,
+                    vertical: 7,
                   ),
                   decoration: BoxDecoration(
                     color: bg,
@@ -513,16 +426,16 @@ class _LeaveBlockCard extends StatelessWidget {
                         '${d.day.toString().padLeft(2, '0')} ${TurkishDateFormatter.shortWeekdayNames[d.weekday - 1]}',
                         style: TextStyle(
                           fontFamily: ed.monoFamily,
-                          fontSize: 13,
+                          fontSize: 12.5,
                           fontWeight: FontWeight.w800,
                           color: fg,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
                         tag,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: fg,
                         ),
@@ -533,14 +446,14 @@ class _LeaveBlockCard extends StatelessWidget {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Text(
             opportunity.explanation,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 14.5,
               color: ed.inkSecondary,
               fontWeight: FontWeight.w500,
-              height: 1.5,
+              height: 1.48,
             ),
           ),
         ],
@@ -551,19 +464,15 @@ class _LeaveBlockCard extends StatelessWidget {
 
 class _EditorialTimelineTable extends StatelessWidget {
   final List<SpecialDay> days;
-  final Set<String> favorites;
   final DateTime today;
   final EditorialStyle ed;
   final ValueChanged<SpecialDay> onTapDay;
-  final ValueChanged<String> onToggleFavorite;
 
   const _EditorialTimelineTable({
     required this.days,
-    required this.favorites,
     required this.today,
     required this.ed,
     required this.onTapDay,
-    required this.onToggleFavorite,
   });
 
   @override
@@ -584,25 +493,19 @@ class _EditorialTimelineTable extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: groups.map((group) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 28),
+          padding: const EdgeInsets.only(bottom: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(bottom: 12, left: 2),
-                child: Row(
-                  children: [
-                    Text(
-                      TurkishDateFormatter.monthAndYear(group.month),
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: ed.ink,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(child: Divider(height: 1, color: ed.lineStrong)),
-                  ],
+                padding: const EdgeInsets.only(bottom: 10, left: 4),
+                child: Text(
+                  TurkishDateFormatter.monthAndYear(group.month),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    color: ed.ink,
+                  ),
                 ),
               ),
               EditorialBox(
@@ -612,7 +515,6 @@ class _EditorialTimelineTable extends StatelessWidget {
                     final day = group.items[i];
                     final palette =
                         AppTheme.paletteFor(day.category, theme.brightness);
-                    final isFav = favorites.contains(day.id);
                     final rel = TurkishDateFormatter.relativeDayLabel(
                       day.date,
                       reference: today,
@@ -624,47 +526,54 @@ class _EditorialTimelineTable extends StatelessWidget {
                           onTap: () => onTapDay(day),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 22,
-                              vertical: 18,
+                              horizontal: 20,
+                              vertical: 16,
                             ),
                             child: LayoutBuilder(
                               builder: (context, rowConstraints) {
                                 final isWideRow =
-                                    rowConstraints.maxWidth >= 660;
+                                    rowConstraints.maxWidth >= 640;
 
                                 return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    SizedBox(
-                                      width: isWideRow ? 126 : 86,
+                                    Container(
+                                      width: 58,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: palette.container,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            '${day.date.day.toString().padLeft(2, '0')} '
-                                            '${TurkishDateFormatter.shortMonthName(day.date.month)}',
+                                            day.date.day
+                                                .toString()
+                                                .padLeft(2, '0'),
                                             style: TextStyle(
                                               fontFamily: ed.monoFamily,
                                               fontSize: 17,
                                               fontWeight: FontWeight.w800,
-                                              color: ed.ink,
+                                              height: 1.05,
+                                              color: palette.onContainer,
                                             ),
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            TurkishDateFormatter.weekdayName(
-                                              day.date,
+                                            TurkishDateFormatter.shortMonthName(
+                                              day.date.month,
                                             ),
                                             style: TextStyle(
-                                              fontSize: 14,
-                                              color: ed.inkMuted,
-                                              fontWeight: FontWeight.w600,
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w700,
+                                              color: palette.onContainer,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
+                                    const SizedBox(width: 16),
                                     Expanded(
                                       child: Column(
                                         crossAxisAlignment:
@@ -673,31 +582,28 @@ class _EditorialTimelineTable extends StatelessWidget {
                                           Text(
                                             day.title,
                                             style: TextStyle(
-                                              fontSize: 18,
+                                              fontSize: 17,
                                               fontWeight: FontWeight.w700,
                                               color: ed.ink,
                                               letterSpacing: -0.2,
                                             ),
                                           ),
-                                          const SizedBox(height: 4),
+                                          const SizedBox(height: 3),
                                           Text(
-                                            isWideRow
-                                                ? 'Hicrî: ${day.effectiveHijriLabel}  •  ${day.description}'
-                                                : 'Hicrî: ${day.effectiveHijriLabel}',
-                                            maxLines: 2,
+                                            '${TurkishDateFormatter.weekdayName(day.date)}  •  Hicrî ${day.effectiveHijriLabel}',
+                                            maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
-                                              fontSize: 14.5,
-                                              height: 1.45,
-                                              color: ed.inkSecondary,
-                                              fontWeight: FontWeight.w500,
+                                              fontSize: 13.5,
+                                              color: ed.inkMuted,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    const SizedBox(width: 14),
                                     if (isWideRow) ...[
+                                      const SizedBox(width: 12),
                                       EditorialBadge(
                                         text: day.holidayDuration.isOfficial
                                             ? day.holidayDuration.label
@@ -707,34 +613,24 @@ class _EditorialTimelineTable extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 16),
                                       SizedBox(
-                                        width: 108,
+                                        width: 100,
                                         child: Text(
                                           rel,
                                           textAlign: TextAlign.right,
                                           style: TextStyle(
-                                            fontSize: 14.5,
+                                            fontFamily: ed.monoFamily,
+                                            fontSize: 13,
                                             fontWeight: FontWeight.w700,
                                             color: ed.inkSecondary,
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
                                     ],
-                                    IconButton(
-                                      tooltip: isFav
-                                          ? 'Favorilerden çıkar'
-                                          : 'Favorilere ekle',
-                                      visualDensity: VisualDensity.compact,
-                                      onPressed: () => onToggleFavorite(day.id),
-                                      icon: Icon(
-                                        isFav
-                                            ? Icons.favorite_rounded
-                                            : Icons.favorite_border_rounded,
-                                        size: 21,
-                                        color: isFav
-                                            ? ed.vermilion
-                                            : ed.inkSecondary,
-                                      ),
+                                    const SizedBox(width: 8),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 20,
+                                      color: ed.inkMuted,
                                     ),
                                   ],
                                 );

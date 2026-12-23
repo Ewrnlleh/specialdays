@@ -81,21 +81,20 @@ class CalendarScreen extends ConsumerWidget {
             if (isDesktopSplit) {
               return Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1420),
+                  constraints: const BoxConstraints(maxWidth: 1440),
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
+                    padding: const EdgeInsets.fromLTRB(28, 22, 28, 28),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          flex: 7,
                           child: SingleChildScrollView(
                             child: calendarGrid,
                           ),
                         ),
-                        const SizedBox(width: 28),
+                        const SizedBox(width: 24),
                         SizedBox(
-                          width: 420,
+                          width: 410,
                           child: SingleChildScrollView(
                             child: inspector,
                           ),
@@ -108,10 +107,10 @@ class CalendarScreen extends ConsumerWidget {
             }
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 36),
+              padding: const EdgeInsets.fromLTRB(14, 16, 14, 32),
               children: [
                 calendarGrid,
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
                 inspector,
               ],
             );
@@ -144,165 +143,203 @@ class _RightSideInspector extends StatelessWidget {
     final theme = Theme.of(context);
     final hijri = HijriConverter.fromGregorian(selectedDate).format();
 
-    if (selectedEvents.isNotEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final day in selectedEvents) ...[
-            DayEditorialInspectorCard(day: day),
-            const SizedBox(height: 16),
-          ],
-        ],
-      );
-    }
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        EditorialBox(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Seçili Tarih',
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: ed.vermilion,
+        if (selectedEvents.isNotEmpty)
+          for (int i = 0; i < selectedEvents.length; i++) ...[
+            DayEditorialInspectorCard(day: selectedEvents[i]),
+            if (i < selectedEvents.length - 1) const SizedBox(height: 16),
+          ]
+        else
+          EditorialBox(
+            padding: const EdgeInsets.all(20),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: ed.track,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    selectedDate.day.toString().padLeft(2, '0'),
+                    style: TextStyle(
+                      fontFamily: ed.monoFamily,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: ed.ink,
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                TurkishDateFormatter.fullDateWithWeekday(selectedDate),
-                style: TextStyle(
-                  fontSize: 23,
-                  fontWeight: FontWeight.w800,
-                  color: ed.ink,
-                  letterSpacing: -0.3,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${TurkishDateFormatter.monthName(selectedDate.month)} ${selectedDate.year}, ${TurkishDateFormatter.weekdayName(selectedDate)}',
+                        style: TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w800,
+                          color: ed.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        'Hicrî $hijri',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: ed.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Hicrî Takvim: $hijri',
-                style: TextStyle(
-                  fontSize: 14.5,
-                  color: ed.inkSecondary,
-                  fontWeight: FontWeight.w600,
+                IconButton(
+                  tooltip: 'Bu Tarihe Özel Gün Ekle',
+                  onPressed: () => AddPersonalDaySheet.show(
+                    context,
+                    initialDate: selectedDate,
+                  ),
+                  style: IconButton.styleFrom(
+                    backgroundColor: ed.track,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  icon: Icon(Icons.add_rounded, color: ed.ink, size: 20),
                 ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Bu tarihte kayıtlı resmî tatil veya özel gün bulunmuyor.',
-                style: TextStyle(
-                  fontSize: 15.5,
-                  color: ed.inkSecondary,
-                  height: 1.55,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 18),
-              EditorialPill(
-                label: 'Bu Tarihe Özel Gün Ekle',
-                icon: Icons.add_rounded,
-                selected: false,
-                onTap: () => AddPersonalDaySheet.show(
-                  context,
-                  initialDate: selectedDate,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (monthEvents.isNotEmpty) ...[
-          const SizedBox(height: 24),
-          Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 12),
-            child: Text(
-              '${TurkishDateFormatter.monthName(focusedMonth.month)} Ayı Özel Günleri (${monthEvents.length})',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: ed.ink,
-              ),
+              ],
             ),
           ),
+        if (monthEvents.isNotEmpty) ...[
+          const SizedBox(height: 18),
           EditorialBox(
             padding: EdgeInsets.zero,
             child: Column(
-              children: List.generate(monthEvents.length, (i) {
-                final item = monthEvents[i];
-                final pal =
-                    AppTheme.paletteFor(item.category, theme.brightness);
-                return Column(
-                  children: [
-                    InkWell(
-                      onTap: () => onSelectDayFromMonth(item),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 18,
-                          vertical: 15,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 40,
-                              padding: const EdgeInsets.symmetric(vertical: 5),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: pal.container,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                item.date.day.toString().padLeft(2, '0'),
-                                style: TextStyle(
-                                  fontFamily: ed.monoFamily,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                  color: pal.onContainer,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.title,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: ed.ink,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    '${TurkishDateFormatter.weekdayName(item.date)}'
-                                    '${item.isOfficialHoliday ? ' • ${item.holidayDuration.label}' : ''}',
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      color: ed.inkMuted,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Icon(
-                              Icons.east_rounded,
-                              size: 17,
-                              color: ed.inkSecondary,
-                            ),
-                          ],
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${TurkishDateFormatter.monthName(focusedMonth.month)} Özel Günleri',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: ed.ink,
                         ),
                       ),
-                    ),
-                    if (i < monthEvents.length - 1)
-                      Divider(height: 1, color: ed.line),
-                  ],
-                );
-              }),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ed.track,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          '${monthEvents.length}',
+                          style: TextStyle(
+                            fontFamily: ed.monoFamily,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: ed.inkSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, color: ed.line),
+                ...List.generate(monthEvents.length, (i) {
+                  final item = monthEvents[i];
+                  final isCurrent = item.normalizedDate == selectedDate;
+                  final pal =
+                      AppTheme.paletteFor(item.category, theme.brightness);
+                  return Column(
+                    children: [
+                      InkWell(
+                        onTap: () => onSelectDayFromMonth(item),
+                        child: Container(
+                          color: isCurrent
+                              ? ed.track.withValues(alpha: 0.65)
+                              : Colors.transparent,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 13,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 38,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 5),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: pal.container,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  item.date.day.toString().padLeft(2, '0'),
+                                  style: TextStyle(
+                                    fontFamily: ed.monoFamily,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                    color: pal.onContainer,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: ed.ink,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${TurkishDateFormatter.weekdayName(item.date)}'
+                                      '${item.isOfficialHoliday ? ' • ${item.holidayDuration.label}' : ''}',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: ed.inkMuted,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                size: 19,
+                                color: isCurrent ? ed.ink : ed.inkMuted,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (i < monthEvents.length - 1)
+                        Divider(height: 1, color: ed.line),
+                    ],
+                  );
+                }),
+              ],
             ),
           ),
         ],

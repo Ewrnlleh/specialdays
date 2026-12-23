@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#F6F8FB">
+  <meta name="theme-color" content="#F4F6F9">
   <meta name="description" content="Türkiye Resmî Tatiller, Ulusal Bayramlar, Dinî Günler, Yıllık İzin Planlayıcı ve İmsakiye Takvimi.">
   <meta property="og:title" content="Özel Günler — Türkiye Takvimi">
   <meta property="og:description" content="2025–2028 Resmî Tatiller, Ulusal Bayramlar, Dinî Günler, Tatil Birleştirme Rehberi ve İmsakiye.">
@@ -19,13 +19,54 @@
   <link rel="manifest" href="manifest.json">
   <style>
     html, body {
-      background-color: #F6F8FB;
+      background-color: #F4F6F9;
       margin: 0;
       padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background-color: #090D14;
+      }
+      .boot-spinner {
+        border-color: rgba(248, 250, 252, 0.14) !important;
+        border-top-color: #F87171 !important;
+      }
+    }
+    #boot-loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.25s ease;
+    }
+    .boot-spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(15, 23, 42, 0.12);
+      border-top-color: #DC2626;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
   </style>
 </head>
 <body>
+  <div id="boot-loader"><div class="boot-spinner"></div></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var loader = document.getElementById('boot-loader');
+      if (loader) {
+        loader.style.opacity = '0';
+        setTimeout(function () { loader.remove(); }, 260);
+      }
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

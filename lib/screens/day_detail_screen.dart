@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/date_formatter.dart';
-import '../core/utils/greeting_messages.dart';
 import '../core/utils/web_download.dart';
 import '../models/countdown_snapshot.dart';
 import '../models/special_day.dart';
@@ -33,7 +31,7 @@ class DayDetailScreen extends ConsumerWidget {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 780),
+          constraints: const BoxConstraints(maxWidth: 720),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 48),
             child: DayEditorialInspectorCard(
@@ -64,17 +62,12 @@ class DayEditorialInspectorCard extends ConsumerWidget {
     final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
     final palette = AppTheme.paletteFor(day.category, theme.brightness);
 
-    final isFavorite = ref.watch(
-      favoritesProvider.select((s) => s.contains(day.id)),
-    );
     final now = ref.watch(currentDateTimeProvider);
     final countdown = CountdownSnapshot.calculate(targetDay: day, now: now);
     final bridgeTip = TurkishDateFormatter.bridgeHolidayTip(
       day.date,
       isFullHoliday: day.holidayDuration == HolidayDuration.fullDay,
     );
-    final spiritualPractice = GreetingHelper.spiritualOrCivicPractice(day);
-    final readyMessages = GreetingHelper.messagesFor(day);
 
     return EditorialBox(
       padding: const EdgeInsets.all(24),
@@ -82,7 +75,6 @@ class DayEditorialInspectorCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Wrap(
@@ -109,21 +101,25 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: isFavorite ? 'Favorilerden çıkar' : 'Favorilere ekle',
-                visualDensity: VisualDensity.compact,
-                onPressed: () {
-                  ref.read(favoritesProvider.notifier).toggleFavorite(day.id);
-                },
-                icon: Icon(
-                  isFavorite
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: isFavorite ? ed.vermilion : ed.inkSecondary,
-                  size: 22,
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: ed.track,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  _shortRelativeBadge(countdown),
+                  style: TextStyle(
+                    fontFamily: ed.monoFamily,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: ed.inkSecondary,
+                  ),
                 ),
               ),
               if (day.isCustom) ...[
+                const SizedBox(width: 4),
                 IconButton(
                   tooltip: 'Düzenle',
                   visualDensity: VisualDensity.compact,
@@ -133,7 +129,7 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                   ),
                   icon: Icon(
                     Icons.edit_outlined,
-                    size: 20,
+                    size: 19,
                     color: ed.inkSecondary,
                   ),
                 ),
@@ -143,7 +139,7 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                   onPressed: () => _confirmDelete(context, ref),
                   icon: Icon(
                     Icons.delete_outline_rounded,
-                    size: 20,
+                    size: 19,
                     color: ed.vermilion,
                   ),
                 ),
@@ -154,106 +150,39 @@ class DayEditorialInspectorCard extends ConsumerWidget {
           Text(
             day.title,
             style: TextStyle(
-              fontSize: 26,
+              fontSize: 25,
               fontWeight: FontWeight.w800,
               color: ed.ink,
               height: 1.22,
               letterSpacing: -0.4,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             TurkishDateFormatter.fullDateWithWeekday(day.date),
             style: TextStyle(
-              fontSize: 16.5,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               color: ed.ink,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           Text(
-            'Hicrî Takvim: ${day.effectiveHijriLabel}',
+            'Hicrî ${day.effectiveHijriLabel}',
             style: TextStyle(
-              fontSize: 14.5,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: ed.inkMuted,
             ),
           ),
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-            decoration: BoxDecoration(
-              color: ed.surfaceMuted,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: ed.lineStrong),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.schedule_rounded, size: 19, color: palette.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _formatCountdownLine(countdown),
-                    style: TextStyle(
-                      fontFamily: ed.monoFamily,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: ed.ink,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              EditorialPill(
-                label: 'Google Takvim\'e Ekle',
-                icon: Icons.open_in_new_rounded,
-                selected: true,
-                onTap: () async {
-                  final ok = await WebActions.openInGoogleCalendar(day);
-                  if (!ok && context.mounted) {
-                    await WebActions.downloadIcs(day);
-                  }
-                },
-              ),
-              EditorialPill(
-                label: '.ics İndir',
-                icon: Icons.download_rounded,
-                selected: false,
-                onTap: () async {
-                  final ok = await WebActions.downloadIcs(day);
-                  if (ok && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Takvim (.ics) dosyası indirildi.'),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
-                },
-              ),
-              EditorialPill(
-                label: 'Tebrik Kartı Oluştur',
-                icon: Icons.image_outlined,
-                selected: false,
-                onTap: () => GreetingCardSheet.show(context, day: day),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
           Divider(height: 1, color: ed.line),
           const SizedBox(height: 18),
           Text(
             day.description,
             style: TextStyle(
-              fontSize: 16.5,
-              height: 1.65,
+              fontSize: 15.5,
+              height: 1.62,
               color: ed.inkSecondary,
               fontWeight: FontWeight.w500,
             ),
@@ -261,10 +190,10 @@ class DayEditorialInspectorCard extends ConsumerWidget {
           if (bridgeTip != null) ...[
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: palette.container.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
+                color: palette.container.withValues(alpha: 0.65),
+                borderRadius: BorderRadius.circular(10),
                 border: Border(
                   left: BorderSide(color: palette.primary, width: 3.5),
                 ),
@@ -272,7 +201,7 @@ class DayEditorialInspectorCard extends ConsumerWidget {
               child: Text(
                 bridgeTip,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14.5,
                   height: 1.5,
                   fontWeight: FontWeight.w700,
                   color: ed.ink,
@@ -280,142 +209,126 @@ class DayEditorialInspectorCard extends ConsumerWidget {
               ),
             ),
           ],
-          if (spiritualPractice != null) ...[
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: ed.surfaceMuted,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                spiritualPractice,
-                style: TextStyle(
-                  fontSize: 15,
-                  height: 1.55,
-                  color: ed.inkSecondary,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
           if (day.traditions.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            Text(
-              'Önemli Bilgiler',
-              style: TextStyle(
-                fontSize: 15.5,
-                fontWeight: FontWeight.w800,
-                color: ed.ink,
-              ),
-            ),
-            const SizedBox(height: 10),
-            ...day.traditions.map(
-              (item) => Padding(
-                padding: const EdgeInsets.only(bottom: 9),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: palette.primary,
-                          shape: BoxShape.circle,
+            const SizedBox(height: 18),
+            ...day.traditions.take(3).map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: palette.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            item,
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              height: 1.55,
+                              color: ed.inkSecondary,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        item,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          height: 1.55,
-                          color: ed.inkSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
+                  ),
+                ),
+          ],
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: () async {
+                final ok = await WebActions.openInGoogleCalendar(day);
+                if (!ok && context.mounted) {
+                  await WebActions.downloadIcs(day);
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                decoration: BoxDecoration(
+                  color: ed.ink,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.event_available_rounded,
+                      size: 18,
+                      color: ed.paper,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Google Takvim\'e Ekle',
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: ed.paper,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-          ],
-          const SizedBox(height: 20),
-          Text(
-            'Hazır Kutlama Mesajı',
-            style: TextStyle(
-              fontSize: 15.5,
-              fontWeight: FontWeight.w800,
-              color: ed.ink,
-            ),
           ),
           const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.fromLTRB(15, 13, 10, 13),
-            decoration: BoxDecoration(
-              color: ed.surfaceMuted,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: ed.lineStrong),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    readyMessages.first,
-                    style: TextStyle(
-                      fontSize: 15,
-                      height: 1.55,
-                      color: ed.inkSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+          Row(
+            children: [
+              Expanded(
+                child: EditorialPill(
+                  label: '.ics İndir',
+                  icon: Icons.download_rounded,
+                  compact: true,
+                  selected: false,
+                  onTap: () async {
+                    final ok = await WebActions.downloadIcs(day);
+                    if (ok && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Takvim (.ics) dosyası indirildi.'),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
+                  },
                 ),
-                IconButton(
-                  tooltip: 'Mesajı Kopyala',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => _copyText(
-                    context,
-                    readyMessages.first,
-                    'Tebrik mesajı kopyalandı.',
-                  ),
-                  icon: Icon(Icons.copy_rounded, size: 19, color: ed.ink),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: EditorialPill(
+                  label: 'Tebrik Kartı Oluştur',
+                  icon: Icons.auto_awesome_outlined,
+                  compact: true,
+                  selected: false,
+                  onTap: () => GreetingCardSheet.show(context, day: day),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
-  String _formatCountdownLine(CountdownSnapshot snapshot) {
-    if (snapshot.isToday) return 'Bugün idrak ediliyor / kutlanıyor';
+  String _shortRelativeBadge(CountdownSnapshot snapshot) {
+    if (snapshot.isToday) return 'Bugün';
     if (snapshot.isPast) {
       return TurkishDateFormatter.relativeDayLabel(day.date);
     }
-    return '${snapshot.days} gün ${snapshot.hours.toString().padLeft(2, '0')} saat '
-        '${snapshot.minutes.toString().padLeft(2, '0')} dk '
-        '${snapshot.seconds.toString().padLeft(2, '0')} sn kaldı';
-  }
-
-  Future<void> _copyText(
-    BuildContext context,
-    String text,
-    String message,
-  ) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    return '${snapshot.days} gün ${snapshot.hours.toString().padLeft(2, '0')}s kaldı';
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {

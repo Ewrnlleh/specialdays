@@ -16,14 +16,13 @@ class ImsakiyeScreen extends ConsumerStatefulWidget {
 }
 
 class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
-  late DateTime _selectedDate;
+  DateTime? _overrideDate;
   late int _ramadanYear;
 
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
-    _selectedDate = TurkishDateFormatter.dateOnly(now);
     _ramadanYear = now.month >= 4 && now.year < 2028 ? now.year + 1 : now.year;
     if (!SpecialDaysRepository.supportedYears.contains(_ramadanYear)) {
       _ramadanYear = 2027;
@@ -41,6 +40,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
     final prayerService = ref.watch(prayerTimesServiceProvider);
     final now = ref.watch(currentDateTimeProvider);
     final today = ref.watch(todayDateProvider);
+    final selectedDate = _overrideDate ?? today;
 
     final todayTimings = prayerService.calculateForDate(
       city: city,
@@ -48,7 +48,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
     );
     final nextEntry = todayTimings.nextPrayerAfter(now) ??
         (
-          label: 'İmsak (Yarın)',
+          label: 'İmsak',
           time: prayerService
               .calculateForDate(
                 city: city,
@@ -59,10 +59,10 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
 
     final selectedTimings = prayerService.calculateForDate(
       city: city,
-      date: _selectedDate,
+      date: selectedDate,
     );
-    final activeNextLabel = _selectedDate == today
-        ? todayTimings.nextPrayerAfter(now)?.label
+    final activeNextLabel = selectedDate == today
+        ? (todayTimings.nextPrayerAfter(now)?.label ?? 'İmsak')
         : null;
 
     final diff = nextEntry.time.difference(now);
@@ -78,258 +78,218 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1340),
+        constraints: const BoxConstraints(maxWidth: 1360),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 48),
           children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              runSpacing: 14,
-              spacing: 16,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Diyanet Vakitleri • Hicrî: ${HijriConverter.fromGregorian(_selectedDate).format()}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: ed.cypress,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${city.name} Namaz Vakitleri',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: ed.ink,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                  ],
-                ),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    EditorialPill(
-                      label: 'Şehir: ${city.name}',
-                      icon: Icons.location_on_outlined,
-                      selected: true,
-                      onTap: () => _pickCityDialog(context, ed, city),
-                    ),
-                    EditorialPill(
-                      label: TurkishDateFormatter.fullDate(_selectedDate),
-                      icon: Icons.calendar_today_outlined,
-                      selected: false,
-                      onTap: _pickDate,
-                    ),
-                    if (_selectedDate != today)
-                      EditorialPill(
-                        label: 'Bugün',
-                        selected: false,
-                        onTap: () => setState(() => _selectedDate = today),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               decoration: BoxDecoration(
-                color: ed.cypress.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: ed.cypress.withValues(alpha: 0.35)),
-              ),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 16,
-                runSpacing: 6,
-                children: [
-                  Text(
-                    'Sıradaki Vakit: ${nextEntry.label} (${DailyPrayerTimes.formatHm(nextEntry.time)})',
-                    style: TextStyle(
-                      fontSize: 16.5,
-                      fontWeight: FontWeight.w700,
-                      color: ed.ink,
-                    ),
-                  ),
-                  Text(
-                    'Kalan Süre: $countdownStr',
-                    style: TextStyle(
-                      fontFamily: ed.monoFamily,
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w800,
-                      color: ed.cypress,
-                    ),
+                borderRadius: BorderRadius.circular(20),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF0A1F1A),
+                    Color(0xFF0F172A),
+                  ],
+                ),
+                border: Border.all(color: const Color(0xFF1F3A33)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0A1F1A).withValues(alpha: 0.18),
+                    blurRadius: 28,
+                    offset: const Offset(0, 12),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 18),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isSixCol = constraints.maxWidth >= 780;
-                final entries = selectedTimings.entries;
-
-                if (isSixCol) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: ed.surface,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: ed.lineStrong),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Row(
-                      children: List.generate(entries.length, (i) {
-                        final entry = entries[i];
-                        final isNext = entry.label == activeNextLabel;
-                        return Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 26,
-                              horizontal: 14,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isNext ? ed.ink : ed.surface,
-                              border: i < entries.length - 1
-                                  ? Border(right: BorderSide(color: ed.line))
-                                  : null,
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  entry.label.toUpperCase(),
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.6,
-                                    color: isNext
-                                        ? ed.paper.withValues(alpha: 0.85)
-                                        : ed.inkSecondary,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  DailyPrayerTimes.formatHm(entry.time),
-                                  style: TextStyle(
-                                    fontFamily: ed.monoFamily,
-                                    fontSize: 30,
-                                    fontWeight: FontWeight.w800,
-                                    color: isNext ? ed.paper : ed.ink,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-                  );
-                }
-
-                const gap = 10.0;
-                final colWidth = (constraints.maxWidth - gap) / 2;
-                return Wrap(
-                  spacing: gap,
-                  runSpacing: gap,
-                  children: entries.map((entry) {
-                    final isNext = entry.label == activeNextLabel;
-                    return SizedBox(
-                      width: colWidth,
-                      child: EditorialBox(
-                        color: isNext ? ed.ink : ed.surface,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 16,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              clipBehavior: Clip.antiAlias,
+              child: Padding(
+                padding: const EdgeInsets.all(26),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 16,
+                      runSpacing: 14,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Flexible(
-                              child: Text(
-                                entry.label,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: isNext ? ed.paper : ed.inkSecondary,
-                                ),
+                            Text(
+                              'Diyanet Vakitleri • Hicrî ${HijriConverter.fromGregorian(selectedDate).format()}',
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF6EE7B7),
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(height: 6),
                             Text(
-                              DailyPrayerTimes.formatHm(entry.time),
-                              style: TextStyle(
-                                fontFamily: ed.monoFamily,
-                                fontSize: 20,
+                              '${city.name} Namaz Vakitleri',
+                              style: const TextStyle(
+                                fontSize: 30,
                                 fontWeight: FontWeight.w800,
-                                color: isNext ? ed.paper : ed.ink,
+                                color: Colors.white,
+                                letterSpacing: -0.5,
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    );
-                  }).toList(),
-                );
-              },
-            ),
-            const SizedBox(height: 46),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${city.name} Yıllık Ramazan Takvimi',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: ed.cypress,
-                      ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _HeroActionPill(
+                              icon: Icons.location_on_outlined,
+                              label: city.name,
+                              onTap: () => _pickCityDialog(context, ed, city),
+                            ),
+                            _HeroActionPill(
+                              icon: Icons.calendar_today_outlined,
+                              label: TurkishDateFormatter.fullDate(
+                                selectedDate,
+                              ),
+                              onTap: () => _pickDate(selectedDate),
+                            ),
+                            if (selectedDate != today)
+                              _HeroActionPill(
+                                label: 'Bugün',
+                                onTap: () =>
+                                    setState(() => _overrideDate = null),
+                              ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF10B981)
+                                    .withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: const Color(0xFF34D399)
+                                      .withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '${nextEntry.label}: ',
+                                    style: const TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFFA7F3D0),
+                                    ),
+                                  ),
+                                  Text(
+                                    countdownStr,
+                                    style: TextStyle(
+                                      fontFamily: ed.monoFamily,
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '$_ramadanYear Ramazan İmsakiyesi',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: ed.ink,
-                        letterSpacing: -0.4,
-                      ),
+                    const SizedBox(height: 22),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final isSixCol = constraints.maxWidth >= 720;
+                        final entries = selectedTimings.entries;
+
+                        if (isSixCol) {
+                          return Row(
+                            children: List.generate(entries.length, (i) {
+                              final entry = entries[i];
+                              final isNext = entry.label == activeNextLabel;
+                              return Expanded(
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    right: i < entries.length - 1 ? 10 : 0,
+                                  ),
+                                  child: _PrayerHeroTile(
+                                    label: entry.label.toUpperCase(),
+                                    time: DailyPrayerTimes.formatHm(entry.time),
+                                    isNext: isNext,
+                                    monoFamily: ed.monoFamily,
+                                  ),
+                                ),
+                              );
+                            }),
+                          );
+                        }
+
+                        const gap = 8.0;
+                        final colWidth = (constraints.maxWidth - gap) / 2;
+                        return Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: entries.map((entry) {
+                            final isNext = entry.label == activeNextLabel;
+                            return SizedBox(
+                              width: colWidth,
+                              child: _PrayerHeroTile(
+                                label: entry.label.toUpperCase(),
+                                time: DailyPrayerTimes.formatHm(entry.time),
+                                isNext: isNext,
+                                monoFamily: ed.monoFamily,
+                                horizontal: true,
+                              ),
+                            );
+                          }).toList(),
+                        );
+                      },
                     ),
                   ],
                 ),
-                Wrap(
-                  spacing: 6,
-                  children: SpecialDaysRepository.supportedYears.map((y) {
-                    return EditorialPill(
-                      label: '$y',
-                      selected: _ramadanYear == y,
-                      onTap: () => setState(() => _ramadanYear = y),
-                    );
-                  }).toList(),
+              ),
+            ),
+            const SizedBox(height: 36),
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 12,
+              children: [
+                Text(
+                  '$_ramadanYear Ramazan İmsakiyesi',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: ed.ink,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SegmentedPillBar<int>(
+                    dense: true,
+                    selected: _ramadanYear,
+                    onSelected: (yr) => setState(() => _ramadanYear = yr),
+                    items: SpecialDaysRepository.supportedYears
+                        .map((y) => (value: y, label: '$y'))
+                        .toList(),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             EditorialBox(
               padding: EdgeInsets.zero,
               child: LayoutBuilder(
                 builder: (context, tableConstraints) {
-                  final tableWidth = tableConstraints.maxWidth < 780
-                      ? 780.0
+                  final tableWidth = tableConstraints.maxWidth < 760
+                      ? 760.0
                       : tableConstraints.maxWidth;
 
                   return SingleChildScrollView(
@@ -340,13 +300,13 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 22,
-                              vertical: 15,
+                              horizontal: 20,
+                              vertical: 14,
                             ),
                             decoration: BoxDecoration(
                               color: ed.surfaceMuted,
                               border: Border(
-                                bottom: BorderSide(color: ed.lineStrong),
+                                bottom: BorderSide(color: ed.line),
                               ),
                             ),
                             child: Row(
@@ -365,19 +325,16 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                           ...List.generate(ramadanDays.length, (i) {
                             final item = ramadanDays[i];
                             final isToday = item.date == today;
-                            final rowBg = isToday
-                                ? ed.cypress.withValues(alpha: 0.16)
-                                : (i.isOdd
-                                    ? ed.surfaceMuted.withValues(alpha: 0.45)
-                                    : ed.surface);
 
                             return Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 22,
-                                vertical: 15,
+                                horizontal: 20,
+                                vertical: 13,
                               ),
                               decoration: BoxDecoration(
-                                color: rowBg,
+                                color: isToday
+                                    ? ed.cypress.withValues(alpha: 0.12)
+                                    : Colors.transparent,
                                 border: i < ramadanDays.length - 1
                                     ? Border(bottom: BorderSide(color: ed.line))
                                     : null,
@@ -390,7 +347,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                       (i + 1).toString().padLeft(2, '0'),
                                       style: TextStyle(
                                         fontFamily: ed.monoFamily,
-                                        fontSize: 15,
+                                        fontSize: 14.5,
                                         fontWeight: FontWeight.w700,
                                         color: ed.inkMuted,
                                       ),
@@ -404,7 +361,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 15.5,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.w600,
                                         color: ed.ink,
                                       ),
@@ -416,7 +373,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                       DailyPrayerTimes.formatHm(item.imsak),
                                       style: TextStyle(
                                         fontFamily: ed.monoFamily,
-                                        fontSize: 15.5,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.w800,
                                         color: ed.cypress,
                                       ),
@@ -440,7 +397,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                       DailyPrayerTimes.formatHm(item.aksam),
                                       style: TextStyle(
                                         fontFamily: ed.monoFamily,
-                                        fontSize: 15.5,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.w800,
                                         color: ed.vermilion,
                                       ),
@@ -475,9 +432,9 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontSize: 13.5,
-          fontWeight: FontWeight.w800,
-          color: ed.ink,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+          color: ed.inkMuted,
         ),
       ),
     );
@@ -488,22 +445,22 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
       DailyPrayerTimes.formatHm(dt),
       style: TextStyle(
         fontFamily: ed.monoFamily,
-        fontSize: 15.5,
+        fontSize: 15,
         fontWeight: FontWeight.w600,
         color: ed.inkSecondary,
       ),
     );
   }
 
-  Future<void> _pickDate() async {
+  Future<void> _pickDate(DateTime current) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: _selectedDate,
+      initialDate: current,
       firstDate: DateTime(2025, 1, 1),
       lastDate: DateTime(2028, 12, 31),
     );
     if (picked != null) {
-      setState(() => _selectedDate = TurkishDateFormatter.dateOnly(picked));
+      setState(() => _overrideDate = TurkishDateFormatter.dateOnly(picked));
     }
   }
 
@@ -528,12 +485,12 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
               backgroundColor: ed.surface,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
                 side: BorderSide(color: ed.lineStrong),
               ),
               child: ConstrainedBox(
                 constraints:
-                    const BoxConstraints(maxWidth: 440, maxHeight: 540),
+                    const BoxConstraints(maxWidth: 420, maxHeight: 520),
                 child: Padding(
                   padding: const EdgeInsets.all(22),
                   child: Column(
@@ -542,7 +499,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                       Text(
                         'Şehir Seçin',
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 21,
                           fontWeight: FontWeight.w800,
                           color: ed.ink,
                         ),
@@ -569,7 +526,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                               title: Text(
                                 item.name,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 15.5,
                                   fontWeight: isCurrent
                                       ? FontWeight.w800
                                       : FontWeight.w600,
@@ -601,5 +558,144 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
     if (selected != null) {
       await ref.read(appSettingsProvider.notifier).setSelectedCity(selected.id);
     }
+  }
+}
+
+class _HeroActionPill extends StatelessWidget {
+  final IconData? icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _HeroActionPill({
+    this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, size: 16, color: const Color(0xFFA7F3D0)),
+                const SizedBox(width: 7),
+              ],
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrayerHeroTile extends StatelessWidget {
+  final String label;
+  final String time;
+  final bool isNext;
+  final String? monoFamily;
+  final bool horizontal;
+
+  const _PrayerHeroTile({
+    required this.label,
+    required this.time,
+    required this.isNext,
+    required this.monoFamily,
+    this.horizontal = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        vertical: horizontal ? 14 : 18,
+        horizontal: 14,
+      ),
+      decoration: BoxDecoration(
+        color: isNext
+            ? const Color(0xFF10B981).withValues(alpha: 0.22)
+            : Colors.white.withValues(alpha: 0.055),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isNext
+              ? const Color(0xFF34D399)
+              : Colors.white.withValues(alpha: 0.11),
+          width: isNext ? 1.5 : 1,
+        ),
+      ),
+      child: horizontal
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: isNext
+                          ? const Color(0xFFA7F3D0)
+                          : const Color(0xFF94A3B8),
+                    ),
+                  ),
+                ),
+                Text(
+                  time,
+                  style: TextStyle(
+                    fontFamily: monoFamily,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            )
+          : Column(
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: isNext
+                        ? const Color(0xFFA7F3D0)
+                        : const Color(0xFF94A3B8),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  time,
+                  style: TextStyle(
+                    fontFamily: monoFamily,
+                    fontSize: 27,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+    );
   }
 }

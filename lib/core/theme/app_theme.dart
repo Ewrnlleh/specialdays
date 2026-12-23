@@ -88,7 +88,6 @@ class CategoryPalette {
       );
 }
 
-/// High-contrast AAA legibility tokens using bundled native font weights.
 class EditorialStyle {
   static const String kSansFamily = 'PlusJakartaSans';
   static const String kMonoFamily = 'JetBrainsMono';
@@ -96,6 +95,7 @@ class EditorialStyle {
   final Color paper;
   final Color surface;
   final Color surfaceMuted;
+  final Color track;
   final Color ink;
   final Color inkSecondary;
   final Color inkMuted;
@@ -111,6 +111,7 @@ class EditorialStyle {
     required this.paper,
     required this.surface,
     required this.surfaceMuted,
+    required this.track,
     required this.ink,
     required this.inkSecondary,
     required this.inkMuted,
@@ -130,14 +131,15 @@ class EditorialStyle {
 
     if (isDark) {
       return EditorialStyle(
-        paper: const Color(0xFF0B0F17),
-        surface: const Color(0xFF131A26),
-        surfaceMuted: const Color(0xFF1C2636),
+        paper: const Color(0xFF090D14),
+        surface: const Color(0xFF111723),
+        surfaceMuted: const Color(0xFF172030),
+        track: const Color(0xFF0D121C),
         ink: const Color(0xFFF8FAFC),
-        inkSecondary: const Color(0xFFE2E8F0),
-        inkMuted: const Color(0xFFA3B1C6),
-        line: const Color(0xFF283449),
-        lineStrong: const Color(0xFF3B4B66),
+        inkSecondary: const Color(0xFFCBD5E1),
+        inkMuted: const Color(0xFF94A3B8),
+        line: const Color(0xFF1E293B),
+        lineStrong: const Color(0xFF2E3C54),
         vermilion: const Color(0xFFF87171),
         cypress: const Color(0xFF34D399),
         serifFamily: sans,
@@ -147,16 +149,17 @@ class EditorialStyle {
     }
 
     return EditorialStyle(
-      paper: const Color(0xFFF6F8FB),
+      paper: const Color(0xFFF4F6F9),
       surface: const Color(0xFFFFFFFF),
-      surfaceMuted: const Color(0xFFEDF2F7),
+      surfaceMuted: const Color(0xFFF8FAFC),
+      track: const Color(0xFFEBEEF4),
       ink: const Color(0xFF0F172A),
-      inkSecondary: const Color(0xFF1E293B),
-      inkMuted: const Color(0xFF475569),
-      line: const Color(0xFFD8E1EC),
-      lineStrong: const Color(0xFFBAC7D8),
-      vermilion: const Color(0xFFB91C1C),
-      cypress: const Color(0xFF047857),
+      inkSecondary: const Color(0xFF334155),
+      inkMuted: const Color(0xFF64748B),
+      line: const Color(0xFFE2E8F0),
+      lineStrong: const Color(0xFFCBD5E1),
+      vermilion: const Color(0xFFDC2626),
+      cypress: const Color(0xFF059669),
       serifFamily: sans,
       sansFamily: sans,
       monoFamily: mono,
@@ -166,12 +169,26 @@ class EditorialStyle {
 
 class AppTheme {
   static List<BoxShadow> softShadow(Brightness brightness, {Color? tint}) {
-    if (brightness == Brightness.dark) return const [];
+    if (brightness == Brightness.dark) {
+      return [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.28),
+          blurRadius: 20,
+          offset: const Offset(0, 6),
+        ),
+      ];
+    }
+    final base = tint ?? const Color(0xFF0F172A);
     return [
       BoxShadow(
-        color: (tint ?? const Color(0xFF0F172A)).withValues(alpha: 0.04),
-        blurRadius: 16,
-        offset: const Offset(0, 4),
+        color: base.withValues(alpha: 0.03),
+        blurRadius: 3,
+        offset: const Offset(0, 1),
+      ),
+      BoxShadow(
+        color: base.withValues(alpha: 0.045),
+        blurRadius: 18,
+        offset: const Offset(0, 8),
       ),
     ];
   }
@@ -182,7 +199,7 @@ class AppTheme {
   }) {
     final fontFamily = useGoogleFonts ? EditorialStyle.kSansFamily : null;
     const ink = Color(0xFF0F172A);
-    const vermilion = Color(0xFFB91C1C);
+    const vermilion = Color(0xFFDC2626);
 
     final scheme = ColorScheme.fromSeed(
       seedColor: vermilion,
@@ -198,13 +215,13 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: fontFamily,
-      scaffoldBackgroundColor: const Color(0xFFF6F8FB),
-      dividerColor: const Color(0xFFD8E1EC),
+      scaffoldBackgroundColor: const Color(0xFFF4F6F9),
+      dividerColor: const Color(0xFFE2E8F0),
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: const Color(0xFFF6F8FB),
+        backgroundColor: const Color(0xFFF4F6F9),
         surfaceTintColor: Colors.transparent,
         foregroundColor: ink,
         titleTextStyle: TextStyle(
@@ -221,17 +238,17 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFFD8E1EC)),
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0xFFE2E8F0)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: const Color(0xFFF8FAFC),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         hintStyle: const TextStyle(
-          color: Color(0xFF475569),
+          color: Color(0xFF64748B),
           fontSize: 15,
           fontWeight: FontWeight.w500,
         ),
@@ -241,15 +258,15 @@ class AppTheme {
           fontWeight: FontWeight.w600,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: ink, width: 1.8),
         ),
       ),
@@ -268,9 +285,9 @@ class AppTheme {
       seedColor: vermilion,
       brightness: Brightness.dark,
       primary: chalk,
-      onPrimary: const Color(0xFF0B0F17),
+      onPrimary: const Color(0xFF090D14),
       secondary: vermilion,
-      surface: const Color(0xFF131A26),
+      surface: const Color(0xFF111723),
       onSurface: chalk,
     );
 
@@ -278,13 +295,13 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: fontFamily,
-      scaffoldBackgroundColor: const Color(0xFF0B0F17),
-      dividerColor: const Color(0xFF283449),
+      scaffoldBackgroundColor: const Color(0xFF090D14),
+      dividerColor: const Color(0xFF1E293B),
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: const Color(0xFF0B0F17),
+        backgroundColor: const Color(0xFF090D14),
         surfaceTintColor: Colors.transparent,
         foregroundColor: chalk,
         titleTextStyle: TextStyle(
@@ -297,21 +314,21 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: const Color(0xFF131A26),
+        color: const Color(0xFF111723),
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xFF283449)),
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: Color(0xFF1E293B)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF131A26),
+        fillColor: const Color(0xFF172030),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         hintStyle: const TextStyle(
-          color: Color(0xFFA3B1C6),
+          color: Color(0xFF94A3B8),
           fontSize: 15,
           fontWeight: FontWeight.w500,
         ),
@@ -321,15 +338,15 @@ class AppTheme {
           fontWeight: FontWeight.w600,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF3B4B66)),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF2E3C54)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xFF3B4B66)),
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFF2E3C54)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: chalk, width: 1.8),
         ),
       ),
@@ -343,43 +360,43 @@ class AppTheme {
     final isDark = brightness == Brightness.dark;
     return switch (category) {
       DayCategory.national => CategoryPalette(
-          primary: isDark ? const Color(0xFFF87171) : const Color(0xFFB91C1C),
-          secondary: isDark ? const Color(0xFFDC2626) : const Color(0xFF7F1D1D),
-          container: isDark ? const Color(0xFF3B1518) : const Color(0xFFFEE2E2),
+          primary: isDark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
+          secondary: isDark ? const Color(0xFFEF4444) : const Color(0xFF991B1B),
+          container: isDark ? const Color(0xFF35161B) : const Color(0xFFFEF2F2),
           onContainer:
-              isDark ? const Color(0xFFFECACA) : const Color(0xFF7F1D1D),
+              isDark ? const Color(0xFFFECACA) : const Color(0xFF991B1B),
           icon: Icons.flag_rounded,
         ),
       DayCategory.religious => CategoryPalette(
-          primary: isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
-          secondary: isDark ? const Color(0xFF059669) : const Color(0xFF064E3B),
-          container: isDark ? const Color(0xFF0D2E25) : const Color(0xFFD1FAE5),
+          primary: isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+          secondary: isDark ? const Color(0xFF10B981) : const Color(0xFF065F46),
+          container: isDark ? const Color(0xFF0E2D24) : const Color(0xFFECFDF5),
           onContainer:
-              isDark ? const Color(0xFFA7F3D0) : const Color(0xFF064E3B),
+              isDark ? const Color(0xFFA7F3D0) : const Color(0xFF065F46),
           icon: Icons.nights_stay_rounded,
         ),
       DayCategory.publicHoliday => CategoryPalette(
-          primary: isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
-          secondary: isDark ? const Color(0xFFD97706) : const Color(0xFF78350F),
-          container: isDark ? const Color(0xFF36240D) : const Color(0xFFFEF3C7),
+          primary: isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706),
+          secondary: isDark ? const Color(0xFFF59E0B) : const Color(0xFF92400E),
+          container: isDark ? const Color(0xFF33220C) : const Color(0xFFFFFBEB),
           onContainer:
-              isDark ? const Color(0xFFFDE68A) : const Color(0xFF78350F),
+              isDark ? const Color(0xFFFDE68A) : const Color(0xFF92400E),
           icon: Icons.event_available_rounded,
         ),
       DayCategory.cultural => CategoryPalette(
-          primary: isDark ? const Color(0xFF93C5FD) : const Color(0xFF1D4ED8),
-          secondary: isDark ? const Color(0xFF3B82F6) : const Color(0xFF1E3A8A),
-          container: isDark ? const Color(0xFF172544) : const Color(0xFFDBEAFE),
+          primary: isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB),
+          secondary: isDark ? const Color(0xFF3B82F6) : const Color(0xFF1E40AF),
+          container: isDark ? const Color(0xFF152542) : const Color(0xFFEFF6FF),
           onContainer:
-              isDark ? const Color(0xFFDBEAFE) : const Color(0xFF1E3A8A),
+              isDark ? const Color(0xFFDBEAFE) : const Color(0xFF1E40AF),
           icon: Icons.bookmark_border_rounded,
         ),
       DayCategory.personal => CategoryPalette(
-          primary: isDark ? const Color(0xFFF0ABFC) : const Color(0xFF86198F),
-          secondary: isDark ? const Color(0xFFC026D3) : const Color(0xFF701A75),
-          container: isDark ? const Color(0xFF331638) : const Color(0xFFFAE8FF),
+          primary: isDark ? const Color(0xFFE879F9) : const Color(0xFF9333EA),
+          secondary: isDark ? const Color(0xFFC026D3) : const Color(0xFF6B21A8),
+          container: isDark ? const Color(0xFF2F1638) : const Color(0xFFFAF5FF),
           onContainer:
-              isDark ? const Color(0xFFF5D0FE) : const Color(0xFF701A75),
+              isDark ? const Color(0xFFF5D0FE) : const Color(0xFF6B21A8),
           icon: Icons.person_outline_rounded,
         ),
     };

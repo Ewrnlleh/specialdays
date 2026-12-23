@@ -5,6 +5,7 @@ import '../core/theme/app_theme.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
 import '../widgets/add_personal_day_sheet.dart';
+import '../widgets/modern_ui.dart';
 import '../widgets/quick_search_dialog.dart';
 import 'calendar_screen.dart';
 import 'countdown_screen.dart';
@@ -23,7 +24,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
 
   static const List<String> _tabTitles = [
     'Takvim',
-    'Yaklaşanlar & Tatiller',
+    'Tatil & Sayaç',
     'İmsakiye',
   ];
 
@@ -67,6 +68,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     final isDark = theme.brightness == Brightness.dark;
     final useFonts = ref.watch(useGoogleFontsProvider);
     final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
+    final today = ref.watch(todayDateProvider);
 
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -80,37 +82,64 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isDesktop = constraints.maxWidth >= 900;
-            final isWideDesktop = constraints.maxWidth >= 1220;
+            final isWideDesktop = constraints.maxWidth >= 1160;
 
             return Scaffold(
               backgroundColor: ed.paper,
-              body: Column(
+              body: Stack(
                 children: [
-                  _EditorialMasthead(
-                    ed: ed,
-                    isDark: isDark,
-                    isDesktop: isDesktop,
-                    isWideDesktop: isWideDesktop,
-                    activeTab: _activeTab,
-                    tabTitles: _tabTitles,
-                    onSelectTab: (idx) => setState(() => _activeTab = idx),
-                    onOpenSearch: _openQuickSearch,
-                    onJumpToday: _jumpToToday,
-                    onAddCustomDay: () => AddPersonalDaySheet.show(
-                      context,
-                      initialDate: ref.read(selectedCalendarDateProvider),
+                  Positioned(
+                    top: -180,
+                    left: -100,
+                    right: -100,
+                    height: 360,
+                    child: IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: RadialGradient(
+                            center: const Alignment(0, -0.6),
+                            radius: 1.1,
+                            colors: [
+                              ed.vermilion.withValues(
+                                alpha: isDark ? 0.08 : 0.045,
+                              ),
+                              Colors.transparent,
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                    onToggleTheme: () {
-                      ref.read(appSettingsProvider.notifier).setThemeMode(
-                            isDark ? ThemeMode.light : ThemeMode.dark,
-                          );
-                    },
                   ),
-                  Expanded(
-                    child: IndexedStack(
-                      index: _activeTab,
-                      children: _pages,
-                    ),
+                  Column(
+                    children: [
+                      _EditorialMasthead(
+                        ed: ed,
+                        isDark: isDark,
+                        isDesktop: isDesktop,
+                        isWideDesktop: isWideDesktop,
+                        todayDayNumber: today.day,
+                        activeTab: _activeTab,
+                        tabTitles: _tabTitles,
+                        onSelectTab: (idx) => setState(() => _activeTab = idx),
+                        onOpenSearch: _openQuickSearch,
+                        onJumpToday: _jumpToToday,
+                        onAddCustomDay: () => AddPersonalDaySheet.show(
+                          context,
+                          initialDate: ref.read(selectedCalendarDateProvider),
+                        ),
+                        onToggleTheme: () {
+                          ref.read(appSettingsProvider.notifier).setThemeMode(
+                                isDark ? ThemeMode.light : ThemeMode.dark,
+                              );
+                        },
+                      ),
+                      Expanded(
+                        child: IndexedStack(
+                          index: _activeTab,
+                          children: _pages,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -119,7 +148,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                   : Container(
                       decoration: BoxDecoration(
                         color: ed.surface,
-                        border: Border(top: BorderSide(color: ed.lineStrong)),
+                        border: Border(top: BorderSide(color: ed.line)),
                       ),
                       child: SafeArea(
                         top: false,
@@ -128,40 +157,55 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                             horizontal: 12,
                             vertical: 10,
                           ),
-                          child: Row(
-                            children: List.generate(_tabTitles.length, (i) {
-                              final selected = _activeTab == i;
-                              return Expanded(
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(8),
-                                  onTap: () => setState(() => _activeTab = i),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 11,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? ed.ink
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      _tabTitles[i],
-                                      textAlign: TextAlign.center,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: selected
-                                            ? FontWeight.w700
-                                            : FontWeight.w600,
-                                        color: selected ? ed.paper : ed.ink,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: ed.track,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: ed.line),
+                            ),
+                            child: Row(
+                              children:
+                                  List.generate(_tabTitles.length, (index) {
+                                final selected = _activeTab == index;
+                                return Expanded(
+                                  child: GestureDetector(
+                                    onTap: () =>
+                                        setState(() => _activeTab = index),
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 150),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: selected
+                                            ? (isDark
+                                                ? const Color(0xFF1E293B)
+                                                : ed.surface)
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(9),
+                                      ),
+                                      child: Text(
+                                        _tabTitles[index],
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: selected
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                          color: selected
+                                              ? ed.ink
+                                              : ed.inkSecondary,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              );
-                            }),
+                                );
+                              }),
+                            ),
                           ),
                         ),
                       ),
@@ -179,6 +223,7 @@ class _EditorialMasthead extends StatelessWidget {
   final bool isDark;
   final bool isDesktop;
   final bool isWideDesktop;
+  final int todayDayNumber;
   final int activeTab;
   final List<String> tabTitles;
   final ValueChanged<int> onSelectTab;
@@ -192,6 +237,7 @@ class _EditorialMasthead extends StatelessWidget {
     required this.isDark,
     required this.isDesktop,
     required this.isWideDesktop,
+    required this.todayDayNumber,
     required this.activeTab,
     required this.tabTitles,
     required this.onSelectTab,
@@ -205,18 +251,18 @@ class _EditorialMasthead extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: ed.surface,
-        border: Border(bottom: BorderSide(color: ed.lineStrong)),
+        color: ed.surface.withValues(alpha: isDark ? 0.92 : 0.96),
+        border: Border(bottom: BorderSide(color: ed.line)),
       ),
       child: SafeArea(
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1420),
+            constraints: const BoxConstraints(maxWidth: 1440),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isDesktop ? 24 : 14,
-                vertical: 14,
+                horizontal: isDesktop ? 28 : 14,
+                vertical: 12,
               ),
               child: Row(
                 children: [
@@ -232,24 +278,20 @@ class _EditorialMasthead extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              width: 14,
-                              height: 14,
-                              decoration: BoxDecoration(
-                                color: ed.vermilion,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
+                            _CalendarBrandEmblem(
+                              dayNumber: todayDayNumber,
+                              ed: ed,
                             ),
-                            const SizedBox(width: 10),
+                            const SizedBox(width: 11),
                             Flexible(
                               child: Text(
-                                'ÖZEL GÜNLER',
+                                'Özel Günler',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: isDesktop ? 16.5 : 15,
+                                  fontSize: isDesktop ? 18 : 16,
                                   fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.4,
+                                  letterSpacing: -0.3,
                                   color: ed.ink,
                                 ),
                               ),
@@ -260,103 +302,69 @@ class _EditorialMasthead extends StatelessWidget {
                     ),
                   ),
                   if (isDesktop) ...[
-                    const SizedBox(width: 22),
-                    Container(width: 1, height: 24, color: ed.lineStrong),
-                    const SizedBox(width: 18),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(tabTitles.length, (i) {
-                            final selected = i == activeTab;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(8),
-                                onTap: () => onSelectTab(i),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 140),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color:
-                                        selected ? ed.ink : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    tabTitles[i],
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: selected
-                                          ? FontWeight.w700
-                                          : FontWeight.w600,
-                                      color: selected ? ed.paper : ed.ink,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          }),
-                        ),
+                    const Spacer(),
+                    SegmentedPillBar<int>(
+                      selected: activeTab,
+                      onSelected: onSelectTab,
+                      items: List.generate(
+                        tabTitles.length,
+                        (i) => (value: i, label: tabTitles[i]),
                       ),
                     ),
+                    const Spacer(),
                   ] else
                     const Spacer(),
-                  const SizedBox(width: 8),
                   Tooltip(
                     message: 'Ara (Ctrl+K)',
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                       onTap: onOpenSearch,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 13,
-                          vertical: 9,
+                        height: 40,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isWideDesktop ? 13 : 11,
                         ),
                         decoration: BoxDecoration(
-                          color: ed.surfaceMuted,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: ed.lineStrong),
+                          color: ed.track,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: ed.line),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.search_rounded,
-                              size: 19,
-                              color: ed.ink,
+                              size: 18,
+                              color: ed.inkSecondary,
                             ),
                             if (isWideDesktop) ...[
                               const SizedBox(width: 8),
                               Text(
                                 'Ara',
                                 style: TextStyle(
-                                  fontSize: 14.5,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: ed.ink,
+                                  color: ed.inkSecondary,
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
+                                  horizontal: 6,
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
                                   color: ed.surface,
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: ed.line),
+                                  borderRadius: BorderRadius.circular(5),
+                                  border: Border.all(color: ed.lineStrong),
                                 ),
                                 child: Text(
                                   'Ctrl+K',
                                   style: TextStyle(
                                     fontFamily: ed.monoFamily,
-                                    fontSize: 12,
+                                    fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
-                                    color: ed.inkSecondary,
+                                    color: ed.inkMuted,
                                   ),
                                 ),
                               ),
@@ -366,18 +374,18 @@ class _EditorialMasthead extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   InkWell(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
                     onTap: onAddCustomDay,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 15,
-                        vertical: 10,
+                      height: 40,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isDesktop ? 15 : 11,
                       ),
                       decoration: BoxDecoration(
                         color: ed.ink,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -388,7 +396,7 @@ class _EditorialMasthead extends StatelessWidget {
                             Text(
                               'Özel Gün Ekle',
                               style: TextStyle(
-                                fontSize: 14.5,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: ed.paper,
                               ),
@@ -398,16 +406,22 @@ class _EditorialMasthead extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   IconButton(
                     tooltip: isDark ? 'Açık Görünüm' : 'Koyu Görünüm',
                     onPressed: onToggleTheme,
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size(40, 40),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                     icon: Icon(
                       isDark
-                          ? Icons.light_mode_outlined
+                          ? Icons.light_mode_rounded
                           : Icons.dark_mode_outlined,
-                      size: 22,
-                      color: ed.ink,
+                      size: 20,
+                      color: ed.inkSecondary,
                     ),
                   ),
                 ],
@@ -415,6 +429,53 @@ class _EditorialMasthead extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CalendarBrandEmblem extends StatelessWidget {
+  final int dayNumber;
+  final EditorialStyle ed;
+
+  const _CalendarBrandEmblem({
+    required this.dayNumber,
+    required this.ed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        color: ed.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: ed.lineStrong),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Container(
+            height: 8,
+            width: double.infinity,
+            color: ed.vermilion,
+          ),
+          Expanded(
+            child: Center(
+              child: Text(
+                '$dayNumber',
+                style: TextStyle(
+                  fontFamily: ed.monoFamily,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w800,
+                  height: 1.0,
+                  color: ed.ink,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
