@@ -27,32 +27,32 @@ class _PosterPreset {
 
   static const List<_PosterPreset> all = [
     _PosterPreset(
-      name: 'Fildişi Kağıt',
-      bg: Color(0xFFFAF8F4),
-      fg: Color(0xFF141413),
-      accent: Color(0xFFC83A2B),
-      border: Color(0xFFD6D0C4),
+      name: 'Açık Kağıt',
+      bg: Color(0xFFFFFFFF),
+      fg: Color(0xFF0F172A),
+      accent: Color(0xFFB91C1C),
+      border: Color(0xFFCBD5E1),
     ),
     _PosterPreset(
       name: 'Gece Mürekkebi',
-      bg: Color(0xFF141413),
-      fg: Color(0xFFFAF8F4),
-      accent: Color(0xFFF06453),
-      border: Color(0xFF2C2C2A),
+      bg: Color(0xFF0F172A),
+      fg: Color(0xFFF8FAFC),
+      accent: Color(0xFFF87171),
+      border: Color(0xFF334155),
     ),
     _PosterPreset(
       name: 'Selvi Yeşili',
-      bg: Color(0xFF10382B),
-      fg: Color(0xFFF4F8F6),
-      accent: Color(0xFF7CE0BE),
-      border: Color(0xFF1F5946),
+      bg: Color(0xFF064E3B),
+      fg: Color(0xFFF8FAFC),
+      accent: Color(0xFF6EE7B7),
+      border: Color(0xFF047857),
     ),
     _PosterPreset(
       name: 'Anadolu Al',
-      bg: Color(0xFF7A1D13),
-      fg: Color(0xFFFAF8F4),
-      accent: Color(0xFFF9B8AF),
-      border: Color(0xFFA12A1D),
+      bg: Color(0xFF7F1D1D),
+      fg: Color(0xFFF8FAFC),
+      accent: Color(0xFFFCA5A5),
+      border: Color(0xFF991B1B),
     ),
   ];
 }
@@ -128,16 +128,16 @@ class _GreetingCardSheetState extends ConsumerState<GreetingCardSheet> {
                     child: Text(
                       'Görsel Tebrik Kartı Oluştur',
                       style: TextStyle(
-                        fontFamily: ed.serifFamily,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 23,
+                        fontWeight: FontWeight.w800,
                         color: ed.ink,
+                        letterSpacing: -0.3,
                       ),
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(Icons.close_rounded, color: ed.inkMuted),
+                    icon: Icon(Icons.close_rounded, color: ed.inkSecondary),
                   ),
                 ],
               ),
@@ -156,39 +156,39 @@ class _GreetingCardSheetState extends ConsumerState<GreetingCardSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${TurkishDateFormatter.fullDate(widget.day.date).toUpperCase()}  •  ${widget.day.effectiveHijriLabel.toUpperCase()}',
+                        '${TurkishDateFormatter.fullDate(widget.day.date)}  •  Hicrî ${widget.day.effectiveHijriLabel}',
                         style: TextStyle(
                           fontFamily: ed.monoFamily,
                           color: preset.accent,
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
+                          letterSpacing: 0.4,
                         ),
                       ),
                       const SizedBox(height: 14),
                       Text(
                         widget.day.title,
                         style: TextStyle(
-                          fontFamily: ed.serifFamily,
                           color: preset.fg,
                           fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          height: 1.15,
+                          fontWeight: FontWeight.w800,
+                          height: 1.2,
+                          letterSpacing: -0.4,
                         ),
                       ),
                       const SizedBox(height: 16),
                       Container(
-                        width: 42,
-                        height: 2,
+                        width: 44,
+                        height: 3,
                         color: preset.accent,
                       ),
                       const SizedBox(height: 16),
                       Text(
                         _messageController.text,
                         style: TextStyle(
-                          color: preset.fg.withValues(alpha: 0.88),
-                          fontSize: 15,
-                          height: 1.55,
+                          color: preset.fg.withValues(alpha: 0.96),
+                          fontSize: 16.5,
+                          height: 1.6,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -204,7 +204,7 @@ class _GreetingCardSheetState extends ConsumerState<GreetingCardSheet> {
                   final p = _PosterPreset.all[i];
                   return EditorialPill(
                     label: p.name,
-                    dotColor: p.bg == const Color(0xFFFAF8F4) ? p.accent : p.bg,
+                    dotColor: p.bg == const Color(0xFFFFFFFF) ? p.accent : p.bg,
                     selected: _styleIndex == i,
                     onTap: () => setState(() => _styleIndex = i),
                   );
@@ -214,6 +214,12 @@ class _GreetingCardSheetState extends ConsumerState<GreetingCardSheet> {
               TextField(
                 controller: _messageController,
                 maxLines: 3,
+                style: TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w500,
+                  height: 1.5,
+                  color: ed.ink,
+                ),
                 onChanged: (_) => setState(() {}),
                 decoration: const InputDecoration(
                   labelText: 'Kart Üzerindeki Mesaj',
@@ -236,7 +242,7 @@ class _GreetingCardSheetState extends ConsumerState<GreetingCardSheet> {
                       _isSaving ? 'Hazırlanıyor...' : 'PNG Görsel Olarak İndir',
                       style: TextStyle(
                         color: ed.paper,
-                        fontSize: 14,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

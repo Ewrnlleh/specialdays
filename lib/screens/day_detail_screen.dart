@@ -47,8 +47,6 @@ class DayDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Reusable high-readability editorial detail view used both in the
-/// right-hand desktop inspector and full-page detail screen.
 class DayEditorialInspectorCard extends ConsumerWidget {
   final SpecialDay day;
   final VoidCallback? onDeleted;
@@ -121,8 +119,8 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                   isFavorite
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
-                  color: isFavorite ? ed.vermilion : ed.inkMuted,
-                  size: 20,
+                  color: isFavorite ? ed.vermilion : ed.inkSecondary,
+                  size: 22,
                 ),
               ),
               if (day.isCustom) ...[
@@ -133,7 +131,11 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                     context,
                     existingDay: day,
                   ),
-                  icon: Icon(Icons.edit_outlined, size: 19, color: ed.inkMuted),
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    size: 20,
+                    color: ed.inkSecondary,
+                  ),
                 ),
                 IconButton(
                   tooltip: 'Sil',
@@ -141,7 +143,7 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                   onPressed: () => _confirmDelete(context, ref),
                   icon: Icon(
                     Icons.delete_outline_rounded,
-                    size: 19,
+                    size: 20,
                     color: ed.vermilion,
                   ),
                 ),
@@ -152,11 +154,10 @@ class DayEditorialInspectorCard extends ConsumerWidget {
           Text(
             day.title,
             style: TextStyle(
-              fontFamily: ed.serifFamily,
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
+              fontSize: 26,
+              fontWeight: FontWeight.w800,
               color: ed.ink,
-              height: 1.18,
+              height: 1.22,
               letterSpacing: -0.4,
             ),
           ),
@@ -164,17 +165,16 @@ class DayEditorialInspectorCard extends ConsumerWidget {
           Text(
             TurkishDateFormatter.fullDateWithWeekday(day.date),
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 16.5,
               fontWeight: FontWeight.w700,
               color: ed.ink,
             ),
           ),
-          const SizedBox(height: 3),
+          const SizedBox(height: 4),
           Text(
             'Hicrî Takvim: ${day.effectiveHijriLabel}',
             style: TextStyle(
-              fontFamily: ed.monoFamily,
-              fontSize: 12.5,
+              fontSize: 14.5,
               fontWeight: FontWeight.w600,
               color: ed.inkMuted,
             ),
@@ -182,22 +182,22 @@ class DayEditorialInspectorCard extends ConsumerWidget {
           const SizedBox(height: 16),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
             decoration: BoxDecoration(
               color: ed.surfaceMuted,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: ed.line),
+              border: Border.all(color: ed.lineStrong),
             ),
             child: Row(
               children: [
-                Icon(Icons.schedule_rounded, size: 17, color: palette.primary),
+                Icon(Icons.schedule_rounded, size: 19, color: palette.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     _formatCountdownLine(countdown),
                     style: TextStyle(
                       fontFamily: ed.monoFamily,
-                      fontSize: 12.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: ed.ink,
                     ),
@@ -206,7 +206,7 @@ class DayEditorialInspectorCard extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -246,13 +246,13 @@ class DayEditorialInspectorCard extends ConsumerWidget {
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           Divider(height: 1, color: ed.line),
           const SizedBox(height: 18),
           Text(
             day.description,
             style: TextStyle(
-              fontSize: 15.5,
+              fontSize: 16.5,
               height: 1.65,
               color: ed.inkSecondary,
               fontWeight: FontWeight.w500,
@@ -261,19 +261,19 @@ class DayEditorialInspectorCard extends ConsumerWidget {
           if (bridgeTip != null) ...[
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: palette.container.withValues(alpha: 0.45),
+                color: palette.container.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8),
                 border: Border(
-                  left: BorderSide(color: palette.primary, width: 3),
+                  left: BorderSide(color: palette.primary, width: 3.5),
                 ),
               ),
               child: Text(
                 bridgeTip,
                 style: TextStyle(
-                  fontSize: 13.5,
-                  height: 1.45,
+                  fontSize: 15,
+                  height: 1.5,
                   fontWeight: FontWeight.w700,
                   color: ed.ink,
                 ),
@@ -283,7 +283,7 @@ class DayEditorialInspectorCard extends ConsumerWidget {
           if (spiritualPractice != null) ...[
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
                 color: ed.surfaceMuted,
                 borderRadius: BorderRadius.circular(8),
@@ -291,7 +291,7 @@ class DayEditorialInspectorCard extends ConsumerWidget {
               child: Text(
                 spiritualPractice,
                 style: TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 15,
                   height: 1.55,
                   color: ed.inkSecondary,
                   fontWeight: FontWeight.w500,
@@ -300,29 +300,27 @@ class DayEditorialInspectorCard extends ConsumerWidget {
             ),
           ],
           if (day.traditions.isNotEmpty) ...[
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             Text(
-              'ÖNEMLİ NOTLAR',
+              'Önemli Bilgiler',
               style: TextStyle(
-                fontFamily: ed.monoFamily,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
-                color: ed.inkMuted,
+                fontSize: 15.5,
+                fontWeight: FontWeight.w800,
+                color: ed.ink,
               ),
             ),
             const SizedBox(height: 10),
             ...day.traditions.map(
               (item) => Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 9),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 7),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Container(
-                        width: 5,
-                        height: 5,
+                        width: 6,
+                        height: 6,
                         decoration: BoxDecoration(
                           color: palette.primary,
                           shape: BoxShape.circle,
@@ -334,9 +332,10 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                       child: Text(
                         item,
                         style: TextStyle(
-                          fontSize: 14,
-                          height: 1.5,
+                          fontSize: 15.5,
+                          height: 1.55,
                           color: ed.inkSecondary,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
@@ -345,24 +344,22 @@ class DayEditorialInspectorCard extends ConsumerWidget {
               ),
             ),
           ],
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           Text(
-            'KUTLAMA MESAJI',
+            'Hazır Kutlama Mesajı',
             style: TextStyle(
-              fontFamily: ed.monoFamily,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.0,
-              color: ed.inkMuted,
+              fontSize: 15.5,
+              fontWeight: FontWeight.w800,
+              color: ed.ink,
             ),
           ),
           const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            padding: const EdgeInsets.fromLTRB(15, 13, 10, 13),
             decoration: BoxDecoration(
               color: ed.surfaceMuted,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: ed.line),
+              border: Border.all(color: ed.lineStrong),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,9 +368,10 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                   child: Text(
                     readyMessages.first,
                     style: TextStyle(
-                      fontSize: 13.5,
-                      height: 1.5,
+                      fontSize: 15,
+                      height: 1.55,
                       color: ed.inkSecondary,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
@@ -385,7 +383,7 @@ class DayEditorialInspectorCard extends ConsumerWidget {
                     readyMessages.first,
                     'Tebrik mesajı kopyalandı.',
                   ),
-                  icon: Icon(Icons.copy_rounded, size: 17, color: ed.ink),
+                  icon: Icon(Icons.copy_rounded, size: 19, color: ed.ink),
                 ),
               ],
             ),
@@ -396,13 +394,13 @@ class DayEditorialInspectorCard extends ConsumerWidget {
   }
 
   String _formatCountdownLine(CountdownSnapshot snapshot) {
-    if (snapshot.isToday) return 'BUGÜN İDRAK EDİLİYOR / KUTLANIYOR';
+    if (snapshot.isToday) return 'Bugün idrak ediliyor / kutlanıyor';
     if (snapshot.isPast) {
-      return TurkishDateFormatter.relativeDayLabel(day.date).toUpperCase();
+      return TurkishDateFormatter.relativeDayLabel(day.date);
     }
-    return '${snapshot.days} GÜN ${snapshot.hours.toString().padLeft(2, '0')} SA '
-        '${snapshot.minutes.toString().padLeft(2, '0')} DK '
-        '${snapshot.seconds.toString().padLeft(2, '0')} SN KALDI';
+    return '${snapshot.days} gün ${snapshot.hours.toString().padLeft(2, '0')} saat '
+        '${snapshot.minutes.toString().padLeft(2, '0')} dk '
+        '${snapshot.seconds.toString().padLeft(2, '0')} sn kaldı';
   }
 
   Future<void> _copyText(

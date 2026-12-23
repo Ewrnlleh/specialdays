@@ -36,7 +36,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
           insetPadding:
               const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
+            constraints: const BoxConstraints(maxWidth: 660),
             child: SingleChildScrollView(
               child: DayEditorialInspectorCard(
                 day: day,
@@ -106,7 +106,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
 
         return Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1320),
+            constraints: const BoxConstraints(maxWidth: 1340),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
               children: [
@@ -115,19 +115,17 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                     snapshot: heroSnapshot,
                     onTap: () => _openDayModal(context, heroSnapshot.targetDay),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
                         Text(
-                          'SAYAÇ HEDEFİ:',
+                          'Sayaç Hedefi:',
                           style: TextStyle(
-                            fontFamily: ed.monoFamily,
-                            fontSize: 11,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 1.0,
-                            color: ed.inkMuted,
+                            color: ed.inkSecondary,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -152,36 +150,34 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                   ),
                   const SizedBox(height: 40),
                 ],
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: 16,
+                  runSpacing: 12,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'TATİL BİRLEŞTİRME REHBERİ • $activePlannerYear ($formattedOfficialTotal RESMÎ TATİL)',
-                            style: TextStyle(
-                              fontFamily: ed.monoFamily,
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 1.1,
-                              color: ed.vermilion,
-                            ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$activePlannerYear Tatil Planı • Toplam $formattedOfficialTotal Resmî Tatil',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: ed.vermilion,
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Yıllık İzin & Köprü Tatil Fırsatları',
-                            style: TextStyle(
-                              fontFamily: ed.serifFamily,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w700,
-                              color: ed.ink,
-                              letterSpacing: -0.4,
-                            ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Yıllık İzin & Köprü Tatil Fırsatları',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: ed.ink,
+                            letterSpacing: -0.4,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                     Wrap(
                       spacing: 6,
@@ -222,12 +218,10 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                   ),
                 const SizedBox(height: 46),
                 Text(
-                  'TÜM TARİHLER VE FİLTRELEME',
+                  'Tüm Tarihler ve Filtreleme',
                   style: TextStyle(
-                    fontFamily: ed.monoFamily,
-                    fontSize: 11.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
                     color: ed.vermilion,
                   ),
                 ),
@@ -235,9 +229,8 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                 Text(
                   'Tarih Listesi',
                   style: TextStyle(
-                    fontFamily: ed.serifFamily,
                     fontSize: 28,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                     color: ed.ink,
                     letterSpacing: -0.4,
                   ),
@@ -245,17 +238,24 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                 const SizedBox(height: 18),
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final isWideBar = constraints.maxWidth >= 820;
+                    final isWideBar = constraints.maxWidth >= 840;
                     final searchBox = SizedBox(
-                      width: isWideBar ? 320 : double.infinity,
+                      width: isWideBar ? 340 : double.infinity,
                       child: TextField(
                         controller: _filterSearchCtrl,
+                        style: TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w600,
+                          color: ed.ink,
+                        ),
                         onChanged: (val) =>
                             ref.read(searchQueryProvider.notifier).state = val,
                         decoration: InputDecoration(
                           hintText: 'Listede ara (örn. Cumhuriyet, Kandil)...',
-                          prefixIcon:
-                              Icon(Icons.search_rounded, color: ed.inkMuted),
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
+                            color: ed.inkSecondary,
+                          ),
                           suffixIcon: searchQuery.isEmpty
                               ? null
                               : IconButton(
@@ -273,8 +273,8 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                     );
 
                     final yearRow = Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         EditorialPill(
                           label: 'Yaklaşanlar',
@@ -307,7 +307,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         searchBox,
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         yearRow,
                       ],
                     );
@@ -333,7 +333,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                     }).toList(),
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 24),
                 if (filteredDays.isEmpty)
                   EditorialBox(
                     padding: const EdgeInsets.all(36),
@@ -342,12 +342,12 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
                         Text(
                           'Seçili filtrelere uygun özel gün bulunamadı.',
                           style: TextStyle(
-                            fontSize: 15.5,
+                            fontSize: 16.5,
                             fontWeight: FontWeight.w600,
                             color: ed.inkSecondary,
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                         EditorialPill(
                           label: 'Filtreleri Sıfırla',
                           selected: true,
@@ -393,7 +393,7 @@ class _CountdownScreenState extends ConsumerState<CountdownScreen> {
         AppTheme.paletteFor(DayCategory.cultural, brightness).primary,
       DayFilter.personal =>
         AppTheme.paletteFor(DayCategory.personal, brightness).primary,
-      DayFilter.favorites => const Color(0xFFC83A2B),
+      DayFilter.favorites => const Color(0xFFB91C1C),
     };
   }
 }
@@ -411,6 +411,12 @@ class _LeaveBlockCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final holidayPal =
+        AppTheme.paletteFor(DayCategory.religious, theme.brightness);
+    final leavePal =
+        AppTheme.paletteFor(DayCategory.national, theme.brightness);
+
     final spanDays = TurkishDateFormatter.daysBetween(
           opportunity.startDate,
           opportunity.endDate,
@@ -426,20 +432,22 @@ class _LeaveBlockCard extends StatelessWidget {
     );
 
     return EditorialBox(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Text(
-                  opportunity.title,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: ed.ink,
-                  ),
+              Text(
+                opportunity.title,
+                style: TextStyle(
+                  fontSize: 18.5,
+                  fontWeight: FontWeight.w800,
+                  color: ed.ink,
                 ),
               ),
               EditorialBadge(
@@ -447,20 +455,19 @@ class _LeaveBlockCard extends StatelessWidget {
                     ? 'İzinsiz ${opportunity.vacationBadge}'
                     : '${opportunity.leaveBadge} → ${opportunity.vacationBadge}',
                 background: opportunity.requiredLeaveDays == 0
-                    ? ed.cypress.withValues(alpha: 0.14)
-                    : ed.vermilion.withValues(alpha: 0.13),
+                    ? holidayPal.container
+                    : leavePal.container,
                 foreground: opportunity.requiredLeaveDays == 0
-                    ? ed.cypress
-                    : ed.vermilion,
+                    ? holidayPal.onContainer
+                    : leavePal.onContainer,
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             opportunity.dateRangeLabel,
             style: TextStyle(
-              fontFamily: ed.monoFamily,
-              fontSize: 12.5,
+              fontSize: 14.5,
               fontWeight: FontWeight.w700,
               color: ed.inkMuted,
             ),
@@ -477,28 +484,28 @@ class _LeaveBlockCard extends StatelessWidget {
                 final Color fg;
                 final String tag;
                 if (isOfficial) {
-                  bg = ed.cypress.withValues(alpha: 0.14);
-                  fg = ed.cypress;
-                  tag = 'TATİL';
+                  bg = holidayPal.container;
+                  fg = holidayPal.onContainer;
+                  tag = 'Tatil';
                 } else if (isWeekend) {
                   bg = ed.surfaceMuted;
-                  fg = ed.inkMuted;
-                  tag = 'H.SONU';
+                  fg = ed.inkSecondary;
+                  tag = 'H.Sonu';
                 } else {
-                  bg = ed.vermilion.withValues(alpha: 0.14);
-                  fg = ed.vermilion;
-                  tag = 'İZİN';
+                  bg = leavePal.container;
+                  fg = leavePal.onContainer;
+                  tag = 'İzin';
                 }
 
                 return Container(
-                  margin: const EdgeInsets.only(right: 6),
+                  margin: const EdgeInsets.only(right: 8),
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
+                    horizontal: 12,
+                    vertical: 8,
                   ),
                   decoration: BoxDecoration(
                     color: bg,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
                     children: [
@@ -506,17 +513,16 @@ class _LeaveBlockCard extends StatelessWidget {
                         '${d.day.toString().padLeft(2, '0')} ${TurkishDateFormatter.shortWeekdayNames[d.weekday - 1]}',
                         style: TextStyle(
                           fontFamily: ed.monoFamily,
-                          fontSize: 11.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w800,
                           color: fg,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 3),
                       Text(
                         tag,
                         style: TextStyle(
-                          fontFamily: ed.monoFamily,
-                          fontSize: 9.5,
+                          fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           color: fg,
                         ),
@@ -527,13 +533,14 @@ class _LeaveBlockCard extends StatelessWidget {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Text(
             opportunity.explanation,
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: 15,
               color: ed.inkSecondary,
-              height: 1.45,
+              fontWeight: FontWeight.w500,
+              height: 1.5,
             ),
           ),
         ],
@@ -563,7 +570,6 @@ class _EditorialTimelineTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // Group chronologically by month
     final groups = <({DateTime month, List<SpecialDay> items})>[];
     for (final day in days) {
       final m = DateTime(day.date.year, day.date.month);
@@ -578,27 +584,24 @@ class _EditorialTimelineTable extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: groups.map((group) {
         return Padding(
-          padding: const EdgeInsets.only(bottom: 26),
+          padding: const EdgeInsets.only(bottom: 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(bottom: 10, left: 2),
+                padding: const EdgeInsets.only(bottom: 12, left: 2),
                 child: Row(
                   children: [
                     Text(
-                      TurkishDateFormatter.monthAndYear(group.month)
-                          .toUpperCase(),
+                      TurkishDateFormatter.monthAndYear(group.month),
                       style: TextStyle(
-                        fontFamily: ed.monoFamily,
-                        fontSize: 12,
+                        fontSize: 17,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
                         color: ed.ink,
                       ),
                     ),
                     const SizedBox(width: 14),
-                    Expanded(child: Divider(height: 1, color: ed.line)),
+                    Expanded(child: Divider(height: 1, color: ed.lineStrong)),
                   ],
                 ),
               ),
@@ -621,19 +624,19 @@ class _EditorialTimelineTable extends StatelessWidget {
                           onTap: () => onTapDay(day),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 16,
+                              horizontal: 22,
+                              vertical: 18,
                             ),
                             child: LayoutBuilder(
                               builder: (context, rowConstraints) {
                                 final isWideRow =
-                                    rowConstraints.maxWidth >= 640;
+                                    rowConstraints.maxWidth >= 660;
 
                                 return Row(
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     SizedBox(
-                                      width: isWideRow ? 118 : 76,
+                                      width: isWideRow ? 126 : 86,
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -643,19 +646,20 @@ class _EditorialTimelineTable extends StatelessWidget {
                                             '${TurkishDateFormatter.shortMonthName(day.date.month)}',
                                             style: TextStyle(
                                               fontFamily: ed.monoFamily,
-                                              fontSize: 15.5,
+                                              fontSize: 17,
                                               fontWeight: FontWeight.w800,
                                               color: ed.ink,
                                             ),
                                           ),
+                                          const SizedBox(height: 2),
                                           Text(
                                             TurkishDateFormatter.weekdayName(
                                               day.date,
                                             ),
                                             style: TextStyle(
-                                              fontSize: 12.5,
+                                              fontSize: 14,
                                               color: ed.inkMuted,
-                                              fontWeight: FontWeight.w500,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                           ),
                                         ],
@@ -669,28 +673,30 @@ class _EditorialTimelineTable extends StatelessWidget {
                                           Text(
                                             day.title,
                                             style: TextStyle(
-                                              fontSize: 16.5,
+                                              fontSize: 18,
                                               fontWeight: FontWeight.w700,
                                               color: ed.ink,
                                               letterSpacing: -0.2,
                                             ),
                                           ),
-                                          const SizedBox(height: 3),
+                                          const SizedBox(height: 4),
                                           Text(
                                             isWideRow
-                                                ? '${day.effectiveHijriLabel}  •  ${day.description}'
-                                                : day.effectiveHijriLabel,
-                                            maxLines: 1,
+                                                ? 'Hicrî: ${day.effectiveHijriLabel}  •  ${day.description}'
+                                                : 'Hicrî: ${day.effectiveHijriLabel}',
+                                            maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
-                                              fontSize: 13.5,
+                                              fontSize: 14.5,
+                                              height: 1.45,
                                               color: ed.inkSecondary,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
+                                    const SizedBox(width: 14),
                                     if (isWideRow) ...[
                                       EditorialBadge(
                                         text: day.holidayDuration.isOfficial
@@ -699,15 +705,14 @@ class _EditorialTimelineTable extends StatelessWidget {
                                         background: palette.container,
                                         foreground: palette.onContainer,
                                       ),
-                                      const SizedBox(width: 14),
+                                      const SizedBox(width: 16),
                                       SizedBox(
-                                        width: 96,
+                                        width: 108,
                                         child: Text(
                                           rel,
                                           textAlign: TextAlign.right,
                                           style: TextStyle(
-                                            fontFamily: ed.monoFamily,
-                                            fontSize: 12.5,
+                                            fontSize: 14.5,
                                             fontWeight: FontWeight.w700,
                                             color: ed.inkSecondary,
                                           ),
@@ -725,9 +730,10 @@ class _EditorialTimelineTable extends StatelessWidget {
                                         isFav
                                             ? Icons.favorite_rounded
                                             : Icons.favorite_border_rounded,
-                                        size: 19,
-                                        color:
-                                            isFav ? ed.vermilion : ed.inkMuted,
+                                        size: 21,
+                                        color: isFav
+                                            ? ed.vermilion
+                                            : ed.inkSecondary,
                                       ),
                                     ),
                                   ],

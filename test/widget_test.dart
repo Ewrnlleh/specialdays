@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -8,9 +9,27 @@ import 'package:specialdays/providers/special_days_providers.dart';
 import 'package:specialdays/screens/countdown_screen.dart';
 import 'package:specialdays/services/notification_service.dart';
 
+Future<void> _loadBundledFonts() async {
+  final sansLoader = FontLoader('PlusJakartaSans')
+    ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-Regular.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-Medium.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-SemiBold.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-Bold.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans-ExtraBold.ttf'));
+
+  final monoLoader = FontLoader('JetBrainsMono')
+    ..addFont(rootBundle.load('assets/fonts/JetBrainsMono-Medium.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/JetBrainsMono-Bold.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/JetBrainsMono-ExtraBold.ttf'));
+
+  await Future.wait([sansLoader.load(), monoLoader.load()]);
+}
+
 void main() {
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
     await initializeDateFormatting('tr_TR');
+    await _loadBundledFonts();
   });
 
   Future<void> pumpWebApp(
@@ -32,7 +51,6 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          useGoogleFontsProvider.overrideWithValue(false),
           notificationServiceProvider.overrideWithValue(
             NotificationService(platformEnabled: false),
           ),

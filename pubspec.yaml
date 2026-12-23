@@ -1,5 +1,5 @@
 name: specialdays
-description: "Dini günler, ulusal bayramlar ve resmi tatiller takvimi, geri sayım ve bildirim uygulaması."
+description: "Dini günler, ulusal bayramlar ve resmi tatiller takvimi, geri sayım ve imsakiye web uygulaması."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -19,7 +19,6 @@ dependencies:
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
   share_plus: ^13.3.1
-  google_fonts: ^9.0.0
   url_launcher: ^6.3.3
   web: ^1.1.2
 
@@ -32,3 +31,24 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/JetBrainsMono-ExtraBold.ttf
+          weight: 800

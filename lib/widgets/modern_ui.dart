@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
 
-/// Crisp architectural container with 1px hairline border and high contrast.
 class EditorialBox extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -27,7 +26,7 @@ class EditorialBox extends StatelessWidget {
     final border = borderColor ?? ed.line;
 
     Widget inner = Padding(
-      padding: padding ?? const EdgeInsets.all(20),
+      padding: padding ?? const EdgeInsets.all(22),
       child: child,
     );
 
@@ -55,7 +54,6 @@ class EditorialBox extends StatelessWidget {
   }
 }
 
-/// High-contrast filter/action button without visual clutter.
 class EditorialPill extends StatelessWidget {
   final String label;
   final bool selected;
@@ -76,8 +74,8 @@ class EditorialPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final ed = EditorialStyle.of(context, useGoogleFonts: false);
     final bg = selected ? ed.ink : ed.surface;
-    final fg = selected ? ed.paper : ed.inkSecondary;
-    final border = selected ? ed.ink : ed.line;
+    final fg = selected ? ed.paper : ed.ink;
+    final border = selected ? ed.ink : ed.lineStrong;
 
     return Material(
       color: Colors.transparent,
@@ -86,7 +84,7 @@ class EditorialPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(8),
@@ -97,8 +95,8 @@ class EditorialPill extends StatelessWidget {
             children: [
               if (dotColor != null) ...[
                 Container(
-                  width: 8,
-                  height: 8,
+                  width: 9,
+                  height: 9,
                   decoration: BoxDecoration(
                     color: selected ? ed.paper : dotColor,
                     shape: BoxShape.circle,
@@ -106,16 +104,19 @@ class EditorialPill extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
               ] else if (icon != null) ...[
-                Icon(icon, size: 15, color: fg),
-                const SizedBox(width: 7),
+                Icon(icon, size: 17, color: fg),
+                const SizedBox(width: 8),
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                  color: fg,
-                  letterSpacing: -0.1,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                    color: fg,
+                  ),
                 ),
               ),
             ],
@@ -141,7 +142,7 @@ class EditorialBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(6),
@@ -149,10 +150,9 @@ class EditorialBadge extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: FontWeight.w700,
           color: foreground,
-          letterSpacing: -0.1,
         ),
       ),
     );

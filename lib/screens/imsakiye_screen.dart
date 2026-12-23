@@ -78,7 +78,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1320),
+        constraints: const BoxConstraints(maxWidth: 1340),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(24, 24, 24, 48),
           children: [
@@ -92,12 +92,10 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'DİYANET VAKİTLERİ • HİCRÎ ${HijriConverter.fromGregorian(_selectedDate).format().toUpperCase()}',
+                      'Diyanet Vakitleri • Hicrî: ${HijriConverter.fromGregorian(_selectedDate).format()}',
                       style: TextStyle(
-                        fontFamily: ed.monoFamily,
-                        fontSize: 11.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1.1,
                         color: ed.cypress,
                       ),
                     ),
@@ -105,9 +103,8 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                     Text(
                       '${city.name} Namaz Vakitleri',
                       style: TextStyle(
-                        fontFamily: ed.serifFamily,
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
                         color: ed.ink,
                         letterSpacing: -0.5,
                       ),
@@ -143,11 +140,11 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
             ),
             const SizedBox(height: 18),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
               decoration: BoxDecoration(
-                color: ed.cypress.withValues(alpha: 0.11),
+                color: ed.cypress.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: ed.cypress.withValues(alpha: 0.3)),
+                border: Border.all(color: ed.cypress.withValues(alpha: 0.35)),
               ),
               child: Wrap(
                 alignment: WrapAlignment.spaceBetween,
@@ -158,19 +155,18 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                   Text(
                     'Sıradaki Vakit: ${nextEntry.label} (${DailyPrayerTimes.formatHm(nextEntry.time)})',
                     style: TextStyle(
-                      fontSize: 15,
+                      fontSize: 16.5,
                       fontWeight: FontWeight.w700,
                       color: ed.ink,
                     ),
                   ),
                   Text(
-                    'KALAN SÜRE  $countdownStr',
+                    'Kalan Süre: $countdownStr',
                     style: TextStyle(
                       fontFamily: ed.monoFamily,
-                      fontSize: 14,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w800,
                       color: ed.cypress,
-                      letterSpacing: 0.6,
                     ),
                   ),
                 ],
@@ -197,7 +193,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                         return Expanded(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                              vertical: 24,
+                              vertical: 26,
                               horizontal: 14,
                             ),
                             decoration: BoxDecoration(
@@ -211,13 +207,12 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                 Text(
                                   entry.label.toUpperCase(),
                                   style: TextStyle(
-                                    fontFamily: ed.monoFamily,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 1.1,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.6,
                                     color: isNext
-                                        ? ed.paper.withValues(alpha: 0.7)
-                                        : ed.inkMuted,
+                                        ? ed.paper.withValues(alpha: 0.85)
+                                        : ed.inkSecondary,
                                   ),
                                 ),
                                 const SizedBox(height: 10),
@@ -225,7 +220,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                   DailyPrayerTimes.formatHm(entry.time),
                                   style: TextStyle(
                                     fontFamily: ed.monoFamily,
-                                    fontSize: 28,
+                                    fontSize: 30,
                                     fontWeight: FontWeight.w800,
                                     color: isNext ? ed.paper : ed.ink,
                                   ),
@@ -262,7 +257,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                 entry.label,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 14.5,
+                                  fontSize: 15.5,
                                   fontWeight: FontWeight.w700,
                                   color: isNext ? ed.paper : ed.inkSecondary,
                                 ),
@@ -273,7 +268,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                               DailyPrayerTimes.formatHm(entry.time),
                               style: TextStyle(
                                 fontFamily: ed.monoFamily,
-                                fontSize: 19,
+                                fontSize: 20,
                                 fontWeight: FontWeight.w800,
                                 color: isNext ? ed.paper : ed.ink,
                               ),
@@ -297,12 +292,10 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'RAMAZAN TAKVİMİ • ${city.name.toUpperCase()}',
+                      '${city.name} Yıllık Ramazan Takvimi',
                       style: TextStyle(
-                        fontFamily: ed.monoFamily,
-                        fontSize: 11.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1.1,
                         color: ed.cypress,
                       ),
                     ),
@@ -310,9 +303,8 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                     Text(
                       '$_ramadanYear Ramazan İmsakiyesi',
                       style: TextStyle(
-                        fontFamily: ed.serifFamily,
                         fontSize: 28,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w800,
                         color: ed.ink,
                         letterSpacing: -0.4,
                       ),
@@ -336,8 +328,8 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
               padding: EdgeInsets.zero,
               child: LayoutBuilder(
                 builder: (context, tableConstraints) {
-                  final tableWidth = tableConstraints.maxWidth < 760
-                      ? 760.0
+                  final tableWidth = tableConstraints.maxWidth < 780
+                      ? 780.0
                       : tableConstraints.maxWidth;
 
                   return SingleChildScrollView(
@@ -348,8 +340,8 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 14,
+                              horizontal: 22,
+                              vertical: 15,
                             ),
                             decoration: BoxDecoration(
                               color: ed.surfaceMuted,
@@ -359,14 +351,14 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                             ),
                             child: Row(
                               children: [
-                                _headerCell('GÜN', 1, ed),
-                                _headerCell('TARİH', 3, ed),
-                                _headerCell('İMSAK (SAHUR)', 2, ed),
-                                _headerCell('GÜNEŞ', 2, ed),
-                                _headerCell('ÖĞLE', 2, ed),
-                                _headerCell('İKİNDİ', 2, ed),
-                                _headerCell('AKŞAM (İFTAR)', 2, ed),
-                                _headerCell('YATSI', 2, ed),
+                                _headerCell('Gün', 1, ed),
+                                _headerCell('Tarih', 3, ed),
+                                _headerCell('İmsak (Sahur)', 2, ed),
+                                _headerCell('Güneş', 2, ed),
+                                _headerCell('Öğle', 2, ed),
+                                _headerCell('İkindi', 2, ed),
+                                _headerCell('Akşam (İftar)', 2, ed),
+                                _headerCell('Yatsı', 2, ed),
                               ],
                             ),
                           ),
@@ -374,15 +366,15 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                             final item = ramadanDays[i];
                             final isToday = item.date == today;
                             final rowBg = isToday
-                                ? ed.cypress.withValues(alpha: 0.14)
+                                ? ed.cypress.withValues(alpha: 0.16)
                                 : (i.isOdd
-                                    ? ed.surfaceMuted.withValues(alpha: 0.38)
+                                    ? ed.surfaceMuted.withValues(alpha: 0.45)
                                     : ed.surface);
 
                             return Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                                vertical: 13,
+                                horizontal: 22,
+                                vertical: 15,
                               ),
                               decoration: BoxDecoration(
                                 color: rowBg,
@@ -398,7 +390,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                       (i + 1).toString().padLeft(2, '0'),
                                       style: TextStyle(
                                         fontFamily: ed.monoFamily,
-                                        fontSize: 13.5,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.w700,
                                         color: ed.inkMuted,
                                       ),
@@ -408,11 +400,11 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                     flex: 3,
                                     child: Text(
                                       '${item.date.day} ${TurkishDateFormatter.monthName(item.date.month)}, '
-                                      '${TurkishDateFormatter.shortWeekdayNames[item.date.weekday - 1]}',
+                                      '${TurkishDateFormatter.weekdayName(item.date)}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 15.5,
                                         fontWeight: FontWeight.w600,
                                         color: ed.ink,
                                       ),
@@ -424,7 +416,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                       DailyPrayerTimes.formatHm(item.imsak),
                                       style: TextStyle(
                                         fontFamily: ed.monoFamily,
-                                        fontSize: 14,
+                                        fontSize: 15.5,
                                         fontWeight: FontWeight.w800,
                                         color: ed.cypress,
                                       ),
@@ -448,7 +440,7 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                                       DailyPrayerTimes.formatHm(item.aksam),
                                       style: TextStyle(
                                         fontFamily: ed.monoFamily,
-                                        fontSize: 14,
+                                        fontSize: 15.5,
                                         fontWeight: FontWeight.w800,
                                         color: ed.vermilion,
                                       ),
@@ -483,11 +475,9 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontFamily: ed.monoFamily,
-          fontSize: 11,
+          fontSize: 13.5,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
-          color: ed.inkSecondary,
+          color: ed.ink,
         ),
       ),
     );
@@ -498,8 +488,8 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
       DailyPrayerTimes.formatHm(dt),
       style: TextStyle(
         fontFamily: ed.monoFamily,
-        fontSize: 14,
-        fontWeight: FontWeight.w500,
+        fontSize: 15.5,
+        fontWeight: FontWeight.w600,
         color: ed.inkSecondary,
       ),
     );
@@ -543,18 +533,17 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
               ),
               child: ConstrainedBox(
                 constraints:
-                    const BoxConstraints(maxWidth: 440, maxHeight: 520),
+                    const BoxConstraints(maxWidth: 440, maxHeight: 540),
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Şehir Seçin',
                         style: TextStyle(
-                          fontFamily: ed.serifFamily,
                           fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: ed.ink,
                         ),
                       ),
@@ -577,20 +566,20 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                             final item = filtered[index];
                             final isCurrent = item.id == current.id;
                             return ListTile(
-                              dense: true,
                               title: Text(
                                 item.name,
                                 style: TextStyle(
+                                  fontSize: 16,
                                   fontWeight: isCurrent
                                       ? FontWeight.w800
-                                      : FontWeight.w500,
+                                      : FontWeight.w600,
                                   color: ed.ink,
                                 ),
                               ),
                               trailing: isCurrent
                                   ? Icon(
                                       Icons.check_rounded,
-                                      size: 18,
+                                      size: 20,
                                       color: ed.cypress,
                                     )
                                   : null,

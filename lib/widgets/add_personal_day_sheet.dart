@@ -100,16 +100,16 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
                               ? 'Özel Günü Düzenle'
                               : 'Kişisel Özel Gün Ekle',
                           style: TextStyle(
-                            fontFamily: ed.serifFamily,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w800,
                             color: ed.ink,
+                            letterSpacing: -0.3,
                           ),
                         ),
                       ),
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: Icon(Icons.close_rounded, color: ed.inkMuted),
+                        icon: Icon(Icons.close_rounded, color: ed.inkSecondary),
                       ),
                     ],
                   ),
@@ -117,6 +117,11 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
                   TextFormField(
                     controller: _titleController,
                     autofocus: true,
+                    style: TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                      color: ed.ink,
+                    ),
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Başlık',

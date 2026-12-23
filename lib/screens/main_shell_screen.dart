@@ -119,14 +119,14 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                   : Container(
                       decoration: BoxDecoration(
                         color: ed.surface,
-                        border: Border(top: BorderSide(color: ed.line)),
+                        border: Border(top: BorderSide(color: ed.lineStrong)),
                       ),
                       child: SafeArea(
                         top: false,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
-                            vertical: 8,
+                            vertical: 10,
                           ),
                           child: Row(
                             children: List.generate(_tabTitles.length, (i) {
@@ -137,7 +137,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                                   onTap: () => setState(() => _activeTab = i),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 10,
+                                      vertical: 11,
                                     ),
                                     decoration: BoxDecoration(
                                       color: selected
@@ -151,13 +151,11 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 12.5,
+                                        fontSize: 14,
                                         fontWeight: selected
-                                            ? FontWeight.w800
+                                            ? FontWeight.w700
                                             : FontWeight.w600,
-                                        color: selected
-                                            ? ed.paper
-                                            : ed.inkSecondary,
+                                        color: selected ? ed.paper : ed.ink,
                                       ),
                                     ),
                                   ),
@@ -207,54 +205,64 @@ class _EditorialMasthead extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: ed.paper,
-        border: Border(bottom: BorderSide(color: ed.line)),
+        color: ed.surface,
+        border: Border(bottom: BorderSide(color: ed.lineStrong)),
       ),
       child: SafeArea(
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1400),
+            constraints: const BoxConstraints(maxWidth: 1420),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              padding: EdgeInsets.symmetric(
+                horizontal: isDesktop ? 24 : 14,
+                vertical: 14,
+              ),
               child: Row(
                 children: [
-                  GestureDetector(
-                    onTap: () {
-                      onSelectTab(0);
-                      onJumpToday();
-                    },
-                    child: MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: ed.vermilion,
-                              borderRadius: BorderRadius.circular(3),
+                  Flexible(
+                    flex: isDesktop ? 0 : 1,
+                    child: GestureDetector(
+                      onTap: () {
+                        onSelectTab(0);
+                        onJumpToday();
+                      },
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 14,
+                              height: 14,
+                              decoration: BoxDecoration(
+                                color: ed.vermilion,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'ÖZEL GÜNLER',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.9,
-                              color: ed.ink,
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: Text(
+                                'ÖZEL GÜNLER',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: isDesktop ? 16.5 : 15,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.4,
+                                  color: ed.ink,
+                                ),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                   if (isDesktop) ...[
-                    const SizedBox(width: 20),
-                    Container(width: 1, height: 22, color: ed.line),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 22),
+                    Container(width: 1, height: 24, color: ed.lineStrong),
+                    const SizedBox(width: 18),
                     Expanded(
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
@@ -263,15 +271,15 @@ class _EditorialMasthead extends StatelessWidget {
                           children: List.generate(tabTitles.length, (i) {
                             final selected = i == activeTab;
                             return Padding(
-                              padding: const EdgeInsets.only(right: 6),
+                              padding: const EdgeInsets.only(right: 8),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(8),
                                 onTap: () => onSelectTab(i),
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 140),
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 13,
-                                    vertical: 8,
+                                    horizontal: 16,
+                                    vertical: 10,
                                   ),
                                   decoration: BoxDecoration(
                                     color:
@@ -281,12 +289,11 @@ class _EditorialMasthead extends StatelessWidget {
                                   child: Text(
                                     tabTitles[i],
                                     style: TextStyle(
-                                      fontSize: 13.5,
+                                      fontSize: 15,
                                       fontWeight: selected
                                           ? FontWeight.w700
                                           : FontWeight.w600,
-                                      color:
-                                          selected ? ed.paper : ed.inkSecondary,
+                                      color: selected ? ed.paper : ed.ink,
                                     ),
                                   ),
                                 ),
@@ -306,40 +313,50 @@ class _EditorialMasthead extends StatelessWidget {
                       onTap: onOpenSearch,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 8,
+                          horizontal: 13,
+                          vertical: 9,
                         ),
                         decoration: BoxDecoration(
-                          color: ed.surface,
+                          color: ed.surfaceMuted,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: ed.line),
+                          border: Border.all(color: ed.lineStrong),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.search_rounded,
-                              size: 17,
-                              color: ed.inkSecondary,
+                              size: 19,
+                              color: ed.ink,
                             ),
                             if (isWideDesktop) ...[
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Ara',
+                                style: TextStyle(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: ed.ink,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
+                                  horizontal: 7,
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: ed.surfaceMuted,
+                                  color: ed.surface,
                                   borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(color: ed.line),
                                 ),
                                 child: Text(
-                                  'Ctrl K',
+                                  'Ctrl+K',
                                   style: TextStyle(
                                     fontFamily: ed.monoFamily,
-                                    fontSize: 10.5,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    color: ed.inkMuted,
+                                    color: ed.inkSecondary,
                                   ),
                                 ),
                               ),
@@ -355,8 +372,8 @@ class _EditorialMasthead extends StatelessWidget {
                     onTap: onAddCustomDay,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 9,
+                        horizontal: 15,
+                        vertical: 10,
                       ),
                       decoration: BoxDecoration(
                         color: ed.ink,
@@ -365,13 +382,13 @@ class _EditorialMasthead extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.add_rounded, size: 17, color: ed.paper),
+                          Icon(Icons.add_rounded, size: 18, color: ed.paper),
                           if (isDesktop) ...[
                             const SizedBox(width: 6),
                             Text(
                               'Özel Gün Ekle',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
                                 color: ed.paper,
                               ),
@@ -389,8 +406,8 @@ class _EditorialMasthead extends StatelessWidget {
                       isDark
                           ? Icons.light_mode_outlined
                           : Icons.dark_mode_outlined,
-                      size: 20,
-                      color: ed.inkSecondary,
+                      size: 22,
+                      color: ed.ink,
                     ),
                   ),
                 ],

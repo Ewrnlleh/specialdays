@@ -43,7 +43,7 @@ class CalendarScreen extends ConsumerWidget {
 
         return LayoutBuilder(
           builder: (context, constraints) {
-            final isDesktopSplit = constraints.maxWidth >= 1020;
+            final isDesktopSplit = constraints.maxWidth >= 1040;
 
             final calendarGrid = MonthlyCalendarGrid(
               focusedMonth: focusedMonth,
@@ -81,7 +81,7 @@ class CalendarScreen extends ConsumerWidget {
             if (isDesktopSplit) {
               return Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1400),
+                  constraints: const BoxConstraints(maxWidth: 1420),
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(24, 24, 24, 28),
                     child: Row(
@@ -95,7 +95,7 @@ class CalendarScreen extends ConsumerWidget {
                         ),
                         const SizedBox(width: 28),
                         SizedBox(
-                          width: 400,
+                          width: 420,
                           child: SingleChildScrollView(
                             child: inspector,
                           ),
@@ -160,37 +160,34 @@ class _RightSideInspector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         EditorialBox(
-          padding: const EdgeInsets.all(22),
+          padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'SEÇİLİ TARİH',
+                'Seçili Tarih',
                 style: TextStyle(
-                  fontFamily: ed.monoFamily,
-                  fontSize: 11,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 1.1,
-                  color: ed.inkMuted,
+                  color: ed.vermilion,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Text(
                 TurkishDateFormatter.fullDateWithWeekday(selectedDate),
                 style: TextStyle(
-                  fontFamily: ed.serifFamily,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 23,
+                  fontWeight: FontWeight.w800,
                   color: ed.ink,
+                  letterSpacing: -0.3,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
-                'Hicrî: $hijri',
+                'Hicrî Takvim: $hijri',
                 style: TextStyle(
-                  fontFamily: ed.monoFamily,
-                  fontSize: 12.5,
-                  color: ed.inkMuted,
+                  fontSize: 14.5,
+                  color: ed.inkSecondary,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -198,12 +195,13 @@ class _RightSideInspector extends StatelessWidget {
               Text(
                 'Bu tarihte kayıtlı resmî tatil veya özel gün bulunmuyor.',
                 style: TextStyle(
-                  fontSize: 14.5,
+                  fontSize: 15.5,
                   color: ed.inkSecondary,
-                  height: 1.5,
+                  height: 1.55,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               EditorialPill(
                 label: 'Bu Tarihe Özel Gün Ekle',
                 icon: Icons.add_rounded,
@@ -217,17 +215,15 @@ class _RightSideInspector extends StatelessWidget {
           ),
         ),
         if (monthEvents.isNotEmpty) ...[
-          const SizedBox(height: 22),
+          const SizedBox(height: 24),
           Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 10),
+            padding: const EdgeInsets.only(left: 2, bottom: 12),
             child: Text(
-              '${TurkishDateFormatter.monthName(focusedMonth.month).toUpperCase()} AYI ÖZEL GÜNLERİ (${monthEvents.length})',
+              '${TurkishDateFormatter.monthName(focusedMonth.month)} Ayı Özel Günleri (${monthEvents.length})',
               style: TextStyle(
-                fontFamily: ed.monoFamily,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
-                color: ed.inkMuted,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: ed.ink,
               ),
             ),
           ),
@@ -245,22 +241,29 @@ class _RightSideInspector extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
-                          vertical: 14,
+                          vertical: 15,
                         ),
                         child: Row(
                           children: [
-                            SizedBox(
-                              width: 34,
+                            Container(
+                              width: 40,
+                              padding: const EdgeInsets.symmetric(vertical: 5),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: pal.container,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
                               child: Text(
                                 item.date.day.toString().padLeft(2, '0'),
                                 style: TextStyle(
                                   fontFamily: ed.monoFamily,
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
-                                  color: pal.primary,
+                                  color: pal.onContainer,
                                 ),
                               ),
                             ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,19 +271,19 @@ class _RightSideInspector extends StatelessWidget {
                                   Text(
                                     item.title,
                                     style: TextStyle(
-                                      fontSize: 14.5,
+                                      fontSize: 16,
                                       fontWeight: FontWeight.w700,
                                       color: ed.ink,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(height: 3),
                                   Text(
                                     '${TurkishDateFormatter.weekdayName(item.date)}'
                                     '${item.isOfficialHoliday ? ' • ${item.holidayDuration.label}' : ''}',
                                     style: TextStyle(
-                                      fontSize: 12.5,
+                                      fontSize: 13.5,
                                       color: ed.inkMuted,
-                                      fontWeight: FontWeight.w500,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                 ],
@@ -288,8 +291,8 @@ class _RightSideInspector extends StatelessWidget {
                             ),
                             Icon(
                               Icons.east_rounded,
-                              size: 15,
-                              color: ed.inkMuted,
+                              size: 17,
+                              color: ed.inkSecondary,
                             ),
                           ],
                         ),

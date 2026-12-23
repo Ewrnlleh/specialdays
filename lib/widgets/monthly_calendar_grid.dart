@@ -48,8 +48,8 @@ class MonthlyCalendarGrid extends ConsumerWidget {
     final hijriStart = HijriConverter.fromGregorian(firstDayOfMonth);
     final hijriEnd = HijriConverter.fromGregorian(lastDayOfMonth);
     final hijriSpan = hijriStart.month == hijriEnd.month
-        ? '${hijriStart.monthName} ${hijriStart.year}'
-        : '${hijriStart.monthName} – ${hijriEnd.monthName} ${hijriEnd.year}';
+        ? 'Hicrî: ${hijriStart.monthName} ${hijriStart.year}'
+        : 'Hicrî: ${hijriStart.monthName} – ${hijriEnd.monthName} ${hijriEnd.year}';
 
     final isCurrentMonth =
         focusedMonth.year == today.year && focusedMonth.month == today.month;
@@ -57,7 +57,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final showInCellTitles = constraints.maxWidth >= 560;
-        final cellHeight = showInCellTitles ? 104.0 : 62.0;
+        final cellHeight = showInCellTitles ? 124.0 : 68.0;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,12 +74,10 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            hijriSpan.toUpperCase(),
+                            hijriSpan,
                             style: TextStyle(
-                              fontFamily: ed.monoFamily,
-                              fontSize: 11.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: 1.2,
                               color: ed.vermilion,
                             ),
                           ),
@@ -93,11 +91,10 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                     focusedMonth,
                                   ),
                                   style: TextStyle(
-                                    fontFamily: ed.serifFamily,
                                     fontSize: showInCellTitles ? 34 : 26,
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
                                     color: ed.ink,
-                                    height: 1.1,
+                                    height: 1.15,
                                     letterSpacing: -0.6,
                                   ),
                                   overflow: TextOverflow.ellipsis,
@@ -106,8 +103,8 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                               const SizedBox(width: 6),
                               Icon(
                                 Icons.keyboard_arrow_down_rounded,
-                                color: ed.inkMuted,
-                                size: 22,
+                                color: ed.inkSecondary,
+                                size: 26,
                               ),
                             ],
                           ),
@@ -171,7 +168,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                       color: ed.surfaceMuted,
                       border: Border(bottom: BorderSide(color: ed.lineStrong)),
                     ),
-                    padding: const EdgeInsets.symmetric(vertical: 11),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
                     child: Row(
                       children: List.generate(7, (index) {
                         final isWeekend = index >= 5;
@@ -183,18 +180,16 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                             child: Text(
                               showInCellTitles
                                   ? TurkishDateFormatter.weekdayNames[index]
-                                      .toUpperCase()
                                   : TurkishDateFormatter
-                                      .shortWeekdayNames[index]
-                                      .toUpperCase(),
+                                      .shortWeekdayNames[index],
                               textAlign: showInCellTitles
                                   ? TextAlign.left
                                   : TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontFamily: ed.monoFamily,
-                                fontSize: 11,
+                                fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: 0.8,
                                 color:
                                     isWeekend ? ed.vermilion : ed.inkSecondary,
                               ),
@@ -222,8 +217,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                               child: Container(
                                 height: cellHeight,
                                 decoration: BoxDecoration(
-                                  color:
-                                      ed.surfaceMuted.withValues(alpha: 0.45),
+                                  color: ed.surfaceMuted.withValues(alpha: 0.5),
                                   border: col < 6
                                       ? Border(
                                           right: BorderSide(color: ed.line),
@@ -254,7 +248,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                             cellBg = AppTheme.paletteFor(
                               events.first.category,
                               brightness,
-                            ).container.withValues(alpha: 0.38);
+                            ).container.withValues(alpha: 0.42);
                           }
 
                           return Expanded(
@@ -265,7 +259,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                 child: Container(
                                   height: cellHeight,
                                   padding: EdgeInsets.all(
-                                    showInCellTitles ? 9 : 5,
+                                    showInCellTitles ? 10 : 6,
                                   ),
                                   decoration: BoxDecoration(
                                     border: Border(
@@ -275,7 +269,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                       top: isSelected
                                           ? BorderSide(
                                               color: ed.ink,
-                                              width: 2.5,
+                                              width: 3,
                                             )
                                           : BorderSide.none,
                                     ),
@@ -290,54 +284,70 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                             ? MainAxisAlignment.spaceBetween
                                             : MainAxisAlignment.center,
                                         children: [
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 2,
-                                            ),
-                                            decoration: isToday
-                                                ? BoxDecoration(
-                                                    color: ed.vermilion,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      5,
-                                                    ),
-                                                  )
-                                                : null,
-                                            child: Text(
-                                              dayNum.toString().padLeft(2, '0'),
-                                              style: TextStyle(
-                                                fontFamily: ed.monoFamily,
-                                                fontSize: 13.5,
-                                                fontWeight: isSelected ||
-                                                        isToday ||
-                                                        events.isNotEmpty
-                                                    ? FontWeight.w800
-                                                    : FontWeight.w500,
-                                                color: isToday
-                                                    ? Colors.white
-                                                    : (isWeekend
-                                                        ? ed.vermilion
-                                                        : ed.ink),
+                                          Flexible(
+                                            child: Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal:
+                                                    showInCellTitles ? 7 : 3,
+                                                vertical: 2.5,
+                                              ),
+                                              decoration: isToday
+                                                  ? BoxDecoration(
+                                                      color: ed.vermilion,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                        6,
+                                                      ),
+                                                    )
+                                                  : null,
+                                              child: FittedBox(
+                                                fit: BoxFit.scaleDown,
+                                                child: Text(
+                                                  '$dayNum',
+                                                  style: TextStyle(
+                                                    fontFamily: ed.monoFamily,
+                                                    fontSize: showInCellTitles
+                                                        ? 15.5
+                                                        : 14,
+                                                    fontWeight: isSelected ||
+                                                            isToday ||
+                                                            events.isNotEmpty
+                                                        ? FontWeight.w800
+                                                        : FontWeight.w600,
+                                                    color: isToday
+                                                        ? Colors.white
+                                                        : (isWeekend
+                                                            ? ed.vermilion
+                                                            : ed.ink),
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                           ),
                                           if (showInCellTitles && isOfficial)
-                                            Text(
-                                              'TATİL',
-                                              style: TextStyle(
-                                                fontFamily: ed.monoFamily,
-                                                fontSize: 9.5,
-                                                fontWeight: FontWeight.w800,
-                                                color: ed.vermilion,
-                                                letterSpacing: 0.5,
+                                            Flexible(
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                  left: 4,
+                                                ),
+                                                child: Text(
+                                                  'Tatil',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 11.5,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: ed.vermilion,
+                                                  ),
+                                                ),
                                               ),
                                             ),
                                         ],
                                       ),
                                       if (showInCellTitles &&
                                           events.isNotEmpty) ...[
-                                        const SizedBox(height: 6),
+                                        const SizedBox(height: 7),
                                         ...events.take(2).map((ev) {
                                           final pal = AppTheme.paletteFor(
                                             ev.category,
@@ -349,42 +359,34 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                               bottom: 4,
                                             ),
                                             padding: const EdgeInsets.symmetric(
-                                              horizontal: 6,
-                                              vertical: 3,
+                                              horizontal: 7,
+                                              vertical: 4,
                                             ),
                                             decoration: BoxDecoration(
                                               color: pal.container,
                                               borderRadius:
-                                                  BorderRadius.circular(4),
+                                                  BorderRadius.circular(5),
                                               border: Border(
                                                 left: BorderSide(
                                                   color: pal.primary,
-                                                  width: 2.5,
+                                                  width: 3,
                                                 ),
                                               ),
                                             ),
                                             child: Text(
                                               ev.title,
-                                              maxLines: 1,
+                                              maxLines:
+                                                  events.length == 1 ? 2 : 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontSize: 11.5,
+                                                fontSize: 12.5,
                                                 fontWeight: FontWeight.w700,
                                                 color: pal.onContainer,
-                                                height: 1.15,
+                                                height: 1.25,
                                               ),
                                             ),
                                           );
                                         }),
-                                        if (events.length > 2)
-                                          Text(
-                                            '+${events.length - 2} daha',
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                              color: ed.inkMuted,
-                                            ),
-                                          ),
                                       ] else if (!showInCellTitles &&
                                           events.isNotEmpty) ...[
                                         const Spacer(),
@@ -397,11 +399,11 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                               brightness,
                                             );
                                             return Container(
-                                              width: 6,
-                                              height: 6,
+                                              width: 7,
+                                              height: 7,
                                               margin:
                                                   const EdgeInsets.symmetric(
-                                                horizontal: 1.2,
+                                                horizontal: 1.3,
                                               ),
                                               decoration: BoxDecoration(
                                                 color: pal.primary,
@@ -423,10 +425,10 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Wrap(
-              spacing: 20,
-              runSpacing: 8,
+              spacing: 22,
+              runSpacing: 10,
               children: [
                 _LegendDot(
                   color: AppTheme.paletteFor(
@@ -496,7 +498,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                 side: BorderSide(color: ed.lineStrong),
               ),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
+                constraints: const BoxConstraints(maxWidth: 440),
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -506,9 +508,8 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                       Text(
                         'Ay ve Yıl Seçin',
                         style: TextStyle(
-                          fontFamily: ed.serifFamily,
                           fontSize: 22,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: ed.ink,
                         ),
                       ),
@@ -526,8 +527,9 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                   onTap: () =>
                                       setModalState(() => tempYear = y),
                                   child: Container(
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 9),
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: tempYear == y
                                           ? ed.ink
@@ -539,6 +541,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: ed.monoFamily,
+                                        fontSize: 15,
                                         fontWeight: FontWeight.w700,
                                         color: tempYear == y
                                             ? ed.paper
@@ -561,7 +564,7 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                           crossAxisCount: 3,
                           mainAxisSpacing: 8,
                           crossAxisSpacing: 8,
-                          childAspectRatio: 2.4,
+                          childAspectRatio: 2.3,
                         ),
                         itemBuilder: (context, index) {
                           final m = index + 1;
@@ -577,14 +580,15 @@ class MonthlyCalendarGrid extends ConsumerWidget {
                                 color: isActive ? ed.vermilion : ed.surface,
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: isActive ? ed.vermilion : ed.line,
+                                  color:
+                                      isActive ? ed.vermilion : ed.lineStrong,
                                 ),
                               ),
                               child: Text(
                                 TurkishDateFormatter.monthName(m),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 13.5,
+                                  fontSize: 14.5,
                                   color: isActive ? Colors.white : ed.ink,
                                 ),
                               ),
@@ -625,19 +629,19 @@ class _LegendDot extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 9,
-          height: 9,
+          width: 11,
+          height: 11,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(3),
           ),
         ),
-        const SizedBox(width: 7),
+        const SizedBox(width: 8),
         Text(
           label,
           style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
             color: ed.inkSecondary,
           ),
         ),
@@ -663,8 +667,8 @@ class _HeaderActionBtn extends StatelessWidget {
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Container(
-        height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: ed.surface,
@@ -674,7 +678,7 @@ class _HeaderActionBtn extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 14.5,
             fontWeight: FontWeight.w700,
             color: ed.ink,
           ),
@@ -705,8 +709,8 @@ class _ArrowSquareBtn extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Container(
-          width: 38,
-          height: 38,
+          width: 40,
+          height: 40,
           decoration: BoxDecoration(
             color: ed.surface,
             borderRadius: BorderRadius.circular(8),
@@ -714,7 +718,7 @@ class _ArrowSquareBtn extends StatelessWidget {
           ),
           child: Icon(
             icon,
-            size: 18,
+            size: 20,
             color: onTap == null ? ed.line : ed.ink,
           ),
         ),

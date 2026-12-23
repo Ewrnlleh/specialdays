@@ -75,15 +75,15 @@ class _QuickSearchDialogState extends ConsumerState<QuickSearchDialog> {
         side: BorderSide(color: ed.lineStrong),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620, maxHeight: 540),
+        constraints: const BoxConstraints(maxWidth: 660, maxHeight: 560),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 14, 12),
+              padding: const EdgeInsets.fromLTRB(20, 14, 16, 14),
               child: Row(
                 children: [
-                  Icon(Icons.search_rounded, color: ed.inkMuted, size: 22),
+                  Icon(Icons.search_rounded, color: ed.ink, size: 24),
                   const SizedBox(width: 12),
                   Expanded(
                     child: TextField(
@@ -91,7 +91,7 @@ class _QuickSearchDialogState extends ConsumerState<QuickSearchDialog> {
                       autofocus: true,
                       onChanged: (val) => setState(() => _query = val),
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 17,
                         fontWeight: FontWeight.w600,
                         color: ed.ink,
                       ),
@@ -105,6 +105,7 @@ class _QuickSearchDialogState extends ConsumerState<QuickSearchDialog> {
                         contentPadding: const EdgeInsets.symmetric(vertical: 8),
                         hintStyle: TextStyle(
                           color: ed.inkMuted,
+                          fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -117,41 +118,42 @@ class _QuickSearchDialogState extends ConsumerState<QuickSearchDialog> {
                         _controller.clear();
                         setState(() => _query = '');
                       },
-                      icon: Icon(Icons.close_rounded, color: ed.inkMuted),
+                      icon: Icon(Icons.close_rounded, color: ed.inkSecondary),
                     ),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
+                      horizontal: 9,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
                       color: ed.surfaceMuted,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: ed.line),
+                      border: Border.all(color: ed.lineStrong),
                     ),
                     child: Text(
                       'ESC',
                       style: TextStyle(
                         fontFamily: ed.monoFamily,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: ed.inkMuted,
+                        color: ed.inkSecondary,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            Divider(height: 1, color: ed.line),
+            Divider(height: 1, color: ed.lineStrong),
             Flexible(
               child: matches.isEmpty
                   ? Padding(
-                      padding: const EdgeInsets.all(36),
+                      padding: const EdgeInsets.all(40),
                       child: Text(
                         'Eşleşen bir gün bulunamadı.',
                         style: TextStyle(
-                          color: ed.inkMuted,
-                          fontSize: 15,
+                          color: ed.inkSecondary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     )
@@ -172,19 +174,19 @@ class _QuickSearchDialogState extends ConsumerState<QuickSearchDialog> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20,
-                              vertical: 14,
+                              vertical: 15,
                             ),
                             child: Row(
                               children: [
                                 SizedBox(
-                                  width: 98,
+                                  width: 112,
                                   child: Text(
                                     '${day.date.day.toString().padLeft(2, '0')} '
                                     '${TurkishDateFormatter.shortMonthName(day.date.month)} '
                                     '${day.date.year}',
                                     style: TextStyle(
                                       fontFamily: ed.monoFamily,
-                                      fontSize: 13,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: ed.inkSecondary,
                                     ),
@@ -194,7 +196,7 @@ class _QuickSearchDialogState extends ConsumerState<QuickSearchDialog> {
                                   child: Text(
                                     day.title,
                                     style: TextStyle(
-                                      fontSize: 15,
+                                      fontSize: 16.5,
                                       fontWeight: FontWeight.w700,
                                       color: ed.ink,
                                     ),

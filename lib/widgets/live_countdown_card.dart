@@ -22,12 +22,10 @@ class LiveCountdownCard extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final day = snapshot.targetDay;
 
-    // Inverted architectural poster: deep obsidian ink surface in light mode,
-    // crisp elevated dark slate with vermilion rule in dark mode.
-    final bg = isDark ? const Color(0xFF16181E) : const Color(0xFF141413);
-    const fg = Color(0xFFFAF8F4);
-    final muted = Colors.white.withValues(alpha: 0.65);
-    final hairline = Colors.white.withValues(alpha: 0.14);
+    final bg = isDark ? const Color(0xFF151E2E) : const Color(0xFF0F172A);
+    const fg = Color(0xFFFFFFFF);
+    const subtitleColor = Color(0xFFE2E8F0);
+    final hairline = Colors.white.withValues(alpha: 0.22);
 
     return Material(
       color: bg,
@@ -39,13 +37,13 @@ class LiveCountdownCard extends ConsumerWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isDark ? ed.lineStrong : const Color(0xFF141413),
+              color: isDark ? ed.lineStrong : const Color(0xFF0F172A),
             ),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 28),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final isWide = constraints.maxWidth >= 740;
+              final isWide = constraints.maxWidth >= 760;
 
               final infoBlock = Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,39 +51,36 @@ class LiveCountdownCard extends ConsumerWidget {
                   Row(
                     children: [
                       Container(
-                        width: 8,
-                        height: 8,
+                        width: 10,
+                        height: 10,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFE05241),
+                          color: Color(0xFFF87171),
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 9),
                       Expanded(
                         child: Text(
-                          'SIRADAKİ ÖZEL GÜN • ${day.category.label.toUpperCase()}',
+                          'Sıradaki Özel Gün • ${day.category.label}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: ed.monoFamily,
-                            fontSize: 11.5,
+                          style: const TextStyle(
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            letterSpacing: 1.2,
-                            color: const Color(0xFFF28B7E),
+                            color: Color(0xFFFCA5A5),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Text(
                     day.title,
                     style: TextStyle(
-                      fontFamily: ed.serifFamily,
-                      fontSize: isWide ? 36 : 28,
-                      fontWeight: FontWeight.w700,
+                      fontSize: isWide ? 34 : 26,
+                      fontWeight: FontWeight.w800,
                       color: fg,
-                      height: 1.12,
+                      height: 1.18,
                       letterSpacing: -0.5,
                     ),
                   ),
@@ -94,10 +89,11 @@ class LiveCountdownCard extends ConsumerWidget {
                     '${TurkishDateFormatter.fullDateWithWeekday(day.date)}  •  '
                     'Hicrî: ${day.effectiveHijriLabel}'
                     '${day.holidayDuration.isOfficial ? '  •  ${day.holidayDuration.label}' : ''}',
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w500,
-                      color: muted,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: subtitleColor,
+                      height: 1.4,
                     ),
                   ),
                 ],
@@ -113,24 +109,22 @@ class LiveCountdownCard extends ConsumerWidget {
                         border: Border.all(color: hairline),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Text(
-                        'BUGÜN KUTLANIYOR',
+                      child: const Text(
+                        'Bugün Kutlanıyor!',
                         style: TextStyle(
-                          fontFamily: ed.monoFamily,
-                          fontSize: 16,
+                          fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 1.2,
                           color: fg,
                         ),
                       ),
                     )
                   : Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: isWide ? 18 : 10,
+                        horizontal: isWide ? 20 : 10,
                         vertical: 16,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.04),
+                        color: Colors.white.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: hairline),
                       ),
@@ -209,7 +203,7 @@ class _ClockDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: 1,
-      height: compact ? 34 : 44,
+      height: compact ? 36 : 46,
       margin: EdgeInsets.symmetric(horizontal: compact ? 6 : 14),
       color: color,
     );
@@ -238,7 +232,7 @@ class _ClockCell extends StatelessWidget {
           value,
           style: TextStyle(
             fontFamily: monoFamily,
-            color: const Color(0xFFFAF8F4),
+            color: Colors.white,
             fontSize: isWide ? 36 : 26,
             fontWeight: FontWeight.w800,
             height: 1.05,
@@ -248,19 +242,18 @@ class _ClockCell extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           label,
-          style: TextStyle(
-            fontFamily: monoFamily,
-            color: Colors.white.withValues(alpha: 0.6),
-            fontSize: 10.5,
+          style: const TextStyle(
+            color: Color(0xFFCBD5E1),
+            fontSize: 12,
             fontWeight: FontWeight.w700,
-            letterSpacing: 1.1,
+            letterSpacing: 0.6,
           ),
         ),
       ],
     );
 
     if (isWide) {
-      return SizedBox(width: 64, child: cell);
+      return SizedBox(width: 66, child: cell);
     }
     return Expanded(child: cell);
   }
