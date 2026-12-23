@@ -19,8 +19,9 @@ class SpecialDaysApp extends ConsumerWidget {
     final useGoogleFonts = ref.watch(useGoogleFontsProvider);
 
     return MaterialApp(
-      title: 'Özel Günler Takvimi',
+      title: 'Özel Günler — Türkiye Takvimi',
       debugShowCheckedModeBanner: false,
+      themeAnimationDuration: Duration.zero,
       theme: AppTheme.light(
         accent: themeAccent,
         useGoogleFonts: useGoogleFonts,

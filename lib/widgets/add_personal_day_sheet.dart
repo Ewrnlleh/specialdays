@@ -121,7 +121,8 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
                       fontWeight: FontWeight.w600,
                       color: ed.ink,
                     ),
-                    textInputAction: TextInputAction.next,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
                     decoration: const InputDecoration(
                       labelText: 'Başlık',
                       hintText: 'Örn: Evlilik Yıl Dönümü',
@@ -204,23 +205,21 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
                   const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
-                      onTap: _submit,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: ed.ink,
-                          borderRadius: BorderRadius.circular(8),
+                    child: FilledButton(
+                      onPressed: _submit,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ed.ink,
+                        foregroundColor: ed.paper,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(
-                          _isEditing ? 'Güncelle' : 'Kaydet',
-                          style: TextStyle(
-                            color: ed.paper,
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      ),
+                      child: Text(
+                        _isEditing ? 'Güncelle' : 'Kaydet',
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
@@ -268,6 +267,10 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
             isRecurringYearly: _isRecurringYearly,
           );
     }
+
+    ref.read(focusedMonthProvider.notifier).state =
+        DateTime(_selectedDate.year, _selectedDate.month);
+    ref.read(selectedCalendarDateProvider.notifier).state = _selectedDate;
 
     if (mounted) {
       Navigator.of(context).pop();

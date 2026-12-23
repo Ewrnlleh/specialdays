@@ -100,10 +100,21 @@ class CountdownScreen extends ConsumerWidget {
             .map((d) => d.normalizedDate)
             .toSet();
 
-        final leaveOpportunities = LeavePlanner.buildOpportunitiesForYear(
+        final allLeaveOpportunities = LeavePlanner.buildOpportunitiesForYear(
           allDays: allDays,
           year: defaultPlannerYear,
         );
+        final leaveOpportunities = allLeaveOpportunities.where((opp) {
+          final lower = opp.title.toLowerCase();
+          final isReligiousOpp =
+              lower.contains('ramazan') || lower.contains('kurban');
+          return switch (selectedFilter) {
+            DayFilter.personal || DayFilter.cultural => false,
+            DayFilter.religious => isReligiousOpp,
+            DayFilter.national => !isReligiousOpp && !lower.contains('yılbaşı'),
+            _ => true,
+          };
+        }).toList(growable: false);
 
         return Center(
           child: ConstrainedBox(
@@ -386,65 +397,63 @@ class _LeaveBlockCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: daysList.map((d) {
-                final isOfficial = officialDates.contains(d);
-                final isWeekend = d.weekday >= DateTime.saturday;
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: daysList.map((d) {
+              final isOfficial = officialDates.contains(d);
+              final isWeekend = d.weekday >= DateTime.saturday;
 
-                final Color bg;
-                final Color fg;
-                final String tag;
-                if (isOfficial) {
-                  bg = holidayPal.container;
-                  fg = holidayPal.onContainer;
-                  tag = 'Tatil';
-                } else if (isWeekend) {
-                  bg = ed.track;
-                  fg = ed.inkSecondary;
-                  tag = 'H.Sonu';
-                } else {
-                  bg = leavePal.container;
-                  fg = leavePal.onContainer;
-                  tag = 'İzin';
-                }
+              final Color bg;
+              final Color fg;
+              final String tag;
+              if (isOfficial) {
+                bg = holidayPal.container;
+                fg = holidayPal.onContainer;
+                tag = 'Tatil';
+              } else if (isWeekend) {
+                bg = ed.track;
+                fg = ed.inkSecondary;
+                tag = 'H.Sonu';
+              } else {
+                bg = leavePal.container;
+                fg = leavePal.onContainer;
+                tag = 'İzin';
+              }
 
-                return Container(
-                  margin: const EdgeInsets.only(right: 6),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 11,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: bg,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        '${d.day.toString().padLeft(2, '0')} ${TurkishDateFormatter.shortWeekdayNames[d.weekday - 1]}',
-                        style: TextStyle(
-                          fontFamily: ed.monoFamily,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w800,
-                          color: fg,
-                        ),
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      '${d.day.toString().padLeft(2, '0')} ${TurkishDateFormatter.shortWeekdayNames[d.weekday - 1]}',
+                      style: TextStyle(
+                        fontFamily: ed.monoFamily,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        color: fg,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        tag,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: fg,
-                        ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      tag,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: fg,
                       ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
           const SizedBox(height: 12),
           Text(

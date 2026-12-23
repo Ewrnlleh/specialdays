@@ -554,57 +554,71 @@ class _ImsakiyeScreenState extends ConsumerState<ImsakiyeScreen> {
                       ),
                       const SizedBox(height: 12),
                       Expanded(
-                        child: ListView.separated(
-                          itemCount: filtered.length,
-                          separatorBuilder: (context, index) =>
-                              Divider(height: 1, color: ed.line),
-                          itemBuilder: (context, index) {
-                            final item = filtered[index];
-                            final isCurrent = item.id == current.id;
-                            return ListTile(
-                              contentPadding:
-                                  const EdgeInsets.symmetric(horizontal: 6),
-                              leading: Container(
-                                width: 34,
-                                height: 28,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: isCurrent
-                                      ? ed.cypress.withValues(alpha: 0.16)
-                                      : ed.track,
-                                  borderRadius: BorderRadius.circular(7),
-                                ),
+                        child: filtered.isEmpty
+                            ? Center(
                                 child: Text(
-                                  item.plateLabel,
+                                  'Eşleşen bir il veya plaka bulunamadı.',
                                   style: TextStyle(
-                                    fontFamily: ed.monoFamily,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: isCurrent ? ed.cypress : ed.inkMuted,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    color: ed.inkSecondary,
                                   ),
                                 ),
+                              )
+                            : ListView.separated(
+                                itemCount: filtered.length,
+                                separatorBuilder: (context, index) =>
+                                    Divider(height: 1, color: ed.line),
+                                itemBuilder: (context, index) {
+                                  final item = filtered[index];
+                                  final isCurrent = item.id == current.id;
+                                  return ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                    ),
+                                    leading: Container(
+                                      width: 34,
+                                      height: 28,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: isCurrent
+                                            ? ed.cypress.withValues(alpha: 0.16)
+                                            : ed.track,
+                                        borderRadius: BorderRadius.circular(7),
+                                      ),
+                                      child: Text(
+                                        item.plateLabel,
+                                        style: TextStyle(
+                                          fontFamily: ed.monoFamily,
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: isCurrent
+                                              ? ed.cypress
+                                              : ed.inkMuted,
+                                        ),
+                                      ),
+                                    ),
+                                    title: Text(
+                                      item.name,
+                                      style: TextStyle(
+                                        fontSize: 15.5,
+                                        fontWeight: isCurrent
+                                            ? FontWeight.w800
+                                            : FontWeight.w600,
+                                        color: ed.ink,
+                                      ),
+                                    ),
+                                    trailing: isCurrent
+                                        ? Icon(
+                                            Icons.check_rounded,
+                                            size: 20,
+                                            color: ed.cypress,
+                                          )
+                                        : null,
+                                    onTap: () => Navigator.pop(context, item),
+                                  );
+                                },
                               ),
-                              title: Text(
-                                item.name,
-                                style: TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: isCurrent
-                                      ? FontWeight.w800
-                                      : FontWeight.w600,
-                                  color: ed.ink,
-                                ),
-                              ),
-                              trailing: isCurrent
-                                  ? Icon(
-                                      Icons.check_rounded,
-                                      size: 20,
-                                      color: ed.cypress,
-                                    )
-                                  : null,
-                              onTap: () => Navigator.pop(context, item),
-                            );
-                          },
-                        ),
                       ),
                     ],
                   ),

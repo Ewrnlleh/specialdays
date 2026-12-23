@@ -89,6 +89,22 @@ void main() {
         find.text('Yıllık İzin & Köprü Tatil Fırsatları'),
         findsOneWidget,
       );
+
+      // Verify Dark Mode filter pill contrast & wrapped multi-day leave cards
+      await tester.tap(find.byTooltip('Koyu Görünüm'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dinî Günler'));
+      await tester.pumpAndSettle();
+
+      final diniText = tester.widget<Text>(find.text('Dinî Günler'));
+      final tumuText = tester.widget<Text>(find.text('Tümü'));
+      expect(diniText.style?.color, equals(const Color(0xFF090D14)));
+      expect(tumuText.style?.color, equals(const Color(0xFFF8FAFC)));
+
+      await tester.tap(find.byTooltip('Açık Görünüm'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tümü'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Tarih Listesi'),
         220,

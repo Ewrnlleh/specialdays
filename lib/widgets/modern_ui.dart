@@ -84,21 +84,19 @@ class EditorialPill extends StatelessWidget {
     final border = selected ? ed.ink : ed.lineStrong;
 
     return Material(
-      color: Colors.transparent,
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: border),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          curve: Curves.easeOutCubic,
+        child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: compact ? 12 : 15,
             vertical: compact ? 8 : 10,
-          ),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -171,9 +169,7 @@ class SegmentedPillBar<T> extends StatelessWidget {
             onTap: () => onSelected(item.value),
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                curve: Curves.easeOutCubic,
+              child: Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: dense ? 13 : 18,
                   vertical: dense ? 7 : 9,
