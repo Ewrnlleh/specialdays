@@ -1,21 +1,22 @@
-# Özel Günler & Tatil Takvimi (Special Days)
+# Özel Günler — Türkiye Takvimi (Web)
 
-Türkiye ve farklı ülkelerdeki **dinî günleri**, **ulusal bayramları**, **resmî tatilleri**, **namaz vakitleri / Ramazan imsakiyesini** ve **kişisel özel günleri** tek bir modern takvimde birleştiren; tarih listesi, canlı geri sayım, yıllık izin planlayıcı ve yerel bildirim modüllerini sunan Flutter uygulaması.
+**Canlı Demo:** https://ewrnlleh.github.io/specialdays/
 
-## Özellikler (MVP + 2. Faz)
+Türkiye'deki **dinî günleri**, **ulusal bayramları**, **resmî tatilleri**, **yıllık izin birleştirme fırsatlarını** ve **namaz vakitleri / Ramazan imsakiyesini** yüksek okunabilirlikli İsviçre/Editoryal (Swiss-Editorial) bir web arayüzünde sunan Flutter Web uygulaması.
 
-- **Çoklu Takvim Görünümleri:** Aylık Grid, Haftalık Zaman Çizelgesi ve Aylık Ajanda görünümleri; kategori renk işaretleri, resmî tatil vurguları ve Hicrî takvim karşılıkları.
-- **Gelişmiş Tarih Listesi:** Yaklaşanlar veya yıl (2025–2028) seçimi, Hicrî/Miladî arama, kategori filtreleri, "Sadece Hafta İçi" filtresi ve çoklu sıralama (Yakın Tarih, Uzak Tarih, A-Z).
-- **Canlı Geri Sayım & Yıllık İzin Planlayıcı:** Saniye bazında canlı geri sayım sayacı, kategori bazlı sıradaki gün kartları ve 0–2.5 gün izinle yapılabilecek blok tatilleri otomatik hesaplayan Yıllık İzin & Tatil Birleştirme Planlayıcısı.
-- **Namaz Vakitleri & Ramazan İmsakiyesi:** Diyanet açılarına uyumlu çevrimdışı güneş/astronomi hesaplayıcısı ile 24 şehir için günlük 6 vakit, sıradaki vakte canlı geri sayım ve 2025–2028 Ramazan İmsakiyesi tablosu.
-- **Görsel Tebrik Kartı, Hazır Mesajlar ve Takvime (.ics) Aktarma:** Özel günlere özgü hazır tebrik mesajları, dinî pratik/dua bilgileri, 4 farklı temada PNG görsel tebrik kartı üretip paylaşma ve Google/Apple/Outlook takvimlerine `.ics` dışa aktarma.
-- **Çoklu Ülke, Kişiselleştirme ve Bildirimler:** Türkiye, Azerbaycan, Almanya, Hollanda, Birleşik Krallık ve ABD tatil takvimleri + çevrimiçi API senkronizasyonu; 5 renk paleti (Zümrüt, Anadolu, Okyanus, Mor, Kehribar), Açık/Koyu tema ve özelleştirilebilir yerel bildirim planlayıcı.
+## Öne Çıkan Özellikler
 
-## Çalıştırma
+- **Hücre İçi Okunaklı Tam Ekran Web Takvimi:** Özel günleri küçük noktalar yerine doğrudan takvim hücrelerinin içinde okunaklı etiketlerle gösterir; sağ panelde sayfa değiştirmeden gün detayını sunar.
+- **Afiş Geri Sayım & Tatil Birleştirme Rehberi:** Seçilen hedefe saniye bazlı canlı geri sayım saati, gün-gün renk kodlu (`TATİL`, `İZİN`, `H.SONU`) yıllık izin birleştirme kartları ve kronolojik tarih çizelgesi.
+- **6 Sütunlu İmsakiye & Ramazan Tablosu:** Diyanet açılarına uyumlu çevrimdışı güneş/astronomi hesaplayıcısı ile 24 şehir için günlük 6 vakit ve 2025–2028 Ramazan İmsakiyesi.
+- **Gerçek Web Aksiyonları:** Tek tıkla yeni sekmede **Google Takvim'e Ekle**, doğrudan tarayıcıya **`.ics` takvim dosyası indirme**, 4 farklı afiş temasında **`.png` tebrik kartı indirme** ve `Ctrl+K` hızlı arama.
+
+## Geliştirme ve Derleme
 
 ```bash
 flutter pub get
 dart analyze --fatal-infos
 flutter test
-flutter run
+flutter run -d chrome
+flutter build web --release --base-href "/specialdays/"
 ```

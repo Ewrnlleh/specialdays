@@ -1,12 +1,12 @@
 {
-    "name": "specialdays",
-    "short_name": "specialdays",
+    "name": "Özel Günler — Türkiye Takvimi",
+    "short_name": "Özel Günler",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FAF8F4",
+    "theme_color": "#FAF8F4",
+    "description": "Türkiye Resmî Tatiller, Ulusal Bayramlar, Dinî Günler, Yıllık İzin Planlayıcı ve İmsakiye Takvimi.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
