@@ -9,11 +9,6 @@ import 'reminder_planner.dart';
 
 /// Reminders shown by the operating system.
 class NotificationService extends ReminderPlanner {
-  static const String _channelId = 'special_days_reminders';
-  static const String _channelName = 'Özel Gün Hatırlatıcıları';
-  static const String _channelDesc =
-      'Dinî günler, ulusal bayramlar ve resmî tatiller için bildirimler.';
-
   final FlutterLocalNotificationsPlugin _plugin;
   final bool _platformEnabled;
   bool _initialized = false;
@@ -34,7 +29,6 @@ class NotificationService extends ReminderPlanner {
       _configureLocalTimezone();
 
       const settings = InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
@@ -78,12 +72,6 @@ class NotificationService extends ReminderPlanner {
     if (!_initialized || kIsWeb) return _initialized;
 
     try {
-      if (defaultTargetPlatform == TargetPlatform.android) {
-        final androidPlugin = _plugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
-        final granted = await androidPlugin?.requestNotificationsPermission();
-        return granted ?? true;
-      }
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         final iosPlugin = _plugin.resolvePlatformSpecificImplementation<
             IOSFlutterLocalNotificationsPlugin>();
@@ -129,13 +117,6 @@ class NotificationService extends ReminderPlanner {
       if (!settings.notificationsEnabled) return 0;
 
       const details = NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDesc,
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: true,
@@ -157,6 +138,7 @@ class NotificationService extends ReminderPlanner {
           body: body,
           scheduledDate: scheduledTz,
           notificationDetails: details,
+          // The package demands a value here on every platform.
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
           payload: item.day.id,
         );
@@ -175,13 +157,6 @@ class NotificationService extends ReminderPlanner {
     try {
       await requestPermissions();
       const details = NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDesc,
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
         iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: true,
