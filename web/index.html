@@ -6,28 +6,27 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Özel Günler — Türkiye Resmî Tatiller, Dinî Günler ve 81 İl İmsakiye</title>
-  <meta name="description" content="Türkiye resmî tatiller, ulusal bayramlar, Diyanet dinî günler takvimi, yıllık izin köprü planlayıcı, canlı geri sayım ve 81 il namaz vakitleri / Ramazan imsakiyesi.">
+  <meta name="description" content="Türkiye’nin resmî tatilleri, dinî günleri ve anma günleri tek takvimde. Tatile kalan süre, yıllık izin planı, 81 il için namaz vakitleri ve Ramazan imsakiyesi.">
   <meta name="keywords" content="resmi tatiller, dini günler, kandiller, ulusal bayramlar, yıllık izin planlayıcı, köprü tatil, 81 il imsakiye, namaz vakitleri, Türkiye takvimi">
   <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#F4F6F9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#090D14" media="(prefers-color-scheme: dark)">
+  <meta id="flutterweb-theme" name="theme-color" content="#075256">
   <link rel="canonical" href="https://ewrnlleh.github.io/specialdays/">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
   <meta property="og:site_name" content="Özel Günler">
   <meta property="og:url" content="https://ewrnlleh.github.io/specialdays/">
-  <meta property="og:title" content="Özel Günler — Türkiye Resmî Tatiller, Dinî Günler & 81 İl İmsakiye">
-  <meta property="og:description" content="Resmî tatiller, ulusal bayramlar, Diyanet dinî günleri, yıllık izin birleştirme rehberi ve 81 il Ramazan imsakiyesi tek ekranda.">
+  <meta property="og:title" content="Özel Günler — Türkiye Resmî Tatiller, Dinî Günler ve 81 İl İmsakiye">
+  <meta property="og:description" content="Resmî tatiller, dinî günler ve anma günleri tek takvimde. İzin planı, 81 ilin namaz vakitleri ve Ramazan imsakiyesi de burada.">
   <meta property="og:image" content="https://ewrnlleh.github.io/specialdays/og-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Özel Günler Türkiye Takvimi ve 81 İl İmsakiye Önizlemesi">
+  <meta property="og:image:alt" content="29 Ekim Cumhuriyet Bayramı’nı gösteren bir takvim yaprağı ve Özel Günler yazısı">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Özel Günler — Türkiye Resmî Tatiller, Dinî Günler & 81 İl İmsakiye">
-  <meta name="twitter:description" content="Resmî tatiller, ulusal bayramlar, Diyanet dinî günleri, yıllık izin birleştirme rehberi ve 81 il Ramazan imsakiyesi.">
+  <meta name="twitter:title" content="Özel Günler — Türkiye Resmî Tatiller, Dinî Günler ve 81 İl İmsakiye">
+  <meta name="twitter:description" content="Resmî tatiller, dinî günler ve anma günleri tek takvimde. İzin planı, 81 ilin namaz vakitleri ve Ramazan imsakiyesi de burada.">
   <meta name="twitter:image" content="https://ewrnlleh.github.io/specialdays/og-preview.png">
 
   <meta name="mobile-web-app-capable" content="yes">
@@ -42,64 +41,335 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Özel Günler — Türkiye Takvimi",
+    "name": "Özel Günler",
     "url": "https://ewrnlleh.github.io/specialdays/",
     "inLanguage": "tr-TR",
     "applicationCategory": "ProductivityApplication",
     "operatingSystem": "Web",
-    "description": "Türkiye resmî tatiller, ulusal bayramlar, Diyanet dinî günleri, yıllık izin köprü planlayıcı ve 81 il namaz vakitleri / Ramazan imsakiyesi."
+    "description": "Türkiye’nin resmî tatilleri, dinî günleri ve anma günleri tek takvimde. Tatile kalan süre, yıllık izin planı, 81 il için namaz vakitleri ve Ramazan imsakiyesi."
   }
   </script>
 
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preload" href="assets/assets/data/tr_special_days.json" as="fetch" crossorigin>
+  <link rel="preload" href="assets/assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
   <style>
-    html, body {
-      background-color: #F4F6F9;
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      overflow: hidden;
+    @font-face { font-family: Sofia; font-display: swap; src: url(assets/assets/fonts/SofiaSans-Regular.ttf); }
+    @font-face { font-family: Narrow; font-weight: 500; font-display: swap; src: url(assets/assets/fonts/SofiaSansExtraCondensed-Medium.ttf); }
+    @font-face { font-family: Narrow; font-weight: 700; src: url(assets/assets/fonts/SofiaSansExtraCondensed-Bold.ttf); }
+    @font-face { font-family: Narrow; font-weight: 800; src: url(assets/assets/fonts/SofiaSansExtraCondensed-ExtraBold.ttf); }
+
+    /* The colours of lib/core/theme/app_theme.dart. */
+    :root {
+      --wall: #0A7175; --wall-deep: #075256; --on-wall: #FFFFFF;
+      --paper: #FFFFFF; --edge: #C9DCDB; --line: #CFDFDE;
+      --ink: #123C40; --ink-soft: #48686B;
+      --holiday: #E30A17; --holiday-text: #CE0A15;
     }
-    @media (prefers-color-scheme: dark) {
-      html, body {
-        background-color: #090D14;
-      }
-      .boot-spinner {
-        border-color: rgba(248, 250, 252, 0.14) !important;
-        border-top-color: #F87171 !important;
-      }
+    .dark {
+      --wall: #061A1C; --wall-deep: #030F10; --on-wall: #EAF5F4;
+      --paper: #0D2D31; --edge: #1D4C51; --line: #27565A;
+      --ink: #EFF8F7; --ink-soft: #AECBCA;
+      --holiday: #E30A17; --holiday-text: #FF9A9A;
     }
-    #boot-loader {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      transition: opacity 0.25s ease;
+
+    html { background: var(--wall); scrollbar-width: none; }
+    body { margin: 0; color: var(--ink); font: 16px/1.45 Sofia, sans-serif; }
+
+    /* The same leaf in the same place as in the app, so that nothing jumps
+       when the app is painted over this page. */
+    #page { --margin: 10px; --numeral: 164px; }
+    #page p, #page h1, #page h2 { margin: 0; }
+    #page header { box-sizing: border-box; height: 56px; background: var(--wall-deep); color: var(--on-wall); font: 800 28px/1.05 Narrow, sans-serif; }
+    #page header, #page main { padding: 0 max(var(--margin), 50vw - 640px); }
+    #page header p { display: flex; align-items: center; gap: 10px; height: 56px; }
+    #page .day { font: 800 var(--numeral)/.67 Narrow, sans-serif; padding: .03em 0; }
+    #page .off .day { color: var(--holiday); }
+    @supports (background: linear-gradient(red, red) text) {
+      #page .half .day { color: transparent; background: linear-gradient(var(--ink) var(--middle, 50%), var(--holiday) 0) text, var(--paper); }
     }
-    .boot-spinner {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 2.5px solid rgba(15, 23, 42, 0.12);
-      border-top-color: #DC2626;
-      animation: spin 0.7s linear infinite;
+    #page header .day {
+      --numeral: 25px; --middle: 23.5px; box-sizing: border-box; width: 32px; height: 38px; padding-top: 15px; text-align: center; color: var(--ink); background: var(--paper);
+      -webkit-mask: conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0/8px 4px repeat-x, linear-gradient(#000 0 0) 0 4px no-repeat;
+      mask: conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0/8px 4px repeat-x, linear-gradient(#000 0 0) 0 4px no-repeat;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    #page main { margin-top: 14px; }
+    #page .pad { border-top: 14px solid var(--wall-deep); padding: 0 6px 12px; }
+    #page .leaf {
+      display: grid; grid-template: "day month" 1fr "day weekday" auto "status status" 89px / auto minmax(0, 1fr); column-gap: 18px;
+      padding: 0 18px; background: var(--paper); overflow: hidden;
+      box-shadow: 0 4.5px 0 -3px var(--edge), 0 7px 0 -3px var(--paper), 0 11.5px 0 -6px var(--edge), 0 14px 0 -6px var(--paper), 0 18.5px 0 -9px var(--edge), 0 21px 0 -9px var(--paper);
     }
+    #page .leaf::before {
+      content: ""; grid-column: 1 / -1; grid-row: 1; height: 4px; margin: 7px -18px 0;
+      background: conic-gradient(from -45deg at 50% 100%, var(--edge) 90deg, #0000 0) -4px 0/8px 4px repeat-x;
+    }
+    #page .leaf .day { grid-area: day; margin: 25px 0 14px; }
+    #page .month { grid-area: month; align-self: end; font: 700 23px/1.1 Narrow, sans-serif; }
+    /* Smaller only where “Cumartesi” would not fit beside the numeral: on screens under 341 px. */
+    #page .weekday { grid-area: weekday; font: 800 min(38px, (100vw - 218px) / 3.24)/1.05 Narrow, sans-serif; padding-bottom: 35.5px; }
+    #page .status { grid-area: status; display: flex; align-items: center; border-top: 1px solid var(--line); color: var(--ink-soft); }
+    #page article { min-height: 480px; margin-top: 14px; padding: 18px 16px 24px; background: var(--paper); }
+    #page h1, #page h2 { font: 800 34px/1.05 Narrow, sans-serif; margin-bottom: 8px; }
+    #page h2 { font-size: 26px; margin: 28px 0 6px; }
+    #page table { width: 100%; border-collapse: collapse; font: 500 19px/1.2 Narrow, sans-serif; }
+    #page td { padding: 6px 12px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+    #page time { white-space: nowrap; }
+    #page td:last-child { padding-right: 0; text-align: right; color: var(--ink-soft); }
+    #page .off td:last-child, #page .half td:last-child { color: var(--holiday-text); }
+    /* On a fast connection the app is there before these are worth reading. */
+    #page .late { animation: late 0s 1.2s both; }
+    @keyframes late { from { visibility: hidden; } }
+
+    @media (min-width: 600px) { #page { --margin: 24px; } }
+    @media (min-width: 680px) {
+      #page .leaf { grid-template: "day month status" 1fr "day weekday status" auto / auto minmax(0, 1fr) 50%; }
+      #page .status { border: 0; padding-left: 18px; }
+    }
+    @media (min-width: 1000px) {
+      #page { --numeral: 230px; }
+      #page main { display: flex; align-items: flex-start; gap: 28px; }
+      #page .pad { flex: none; box-sizing: border-box; width: 330px; }
+      #page .leaf { grid-template: "month" auto "day" auto "weekday" auto "status" 89px / 1fr; padding: 0 22px; }
+      #page .leaf::before { margin: 7px -22px 0; }
+      #page .leaf .day { margin: .05em auto .07em; }
+      #page .month { display: flex; justify-content: space-between; margin-top: 23px; font-weight: 800; font-size: 27px; line-height: 1.05; }
+      #page .weekday { font-size: 42px; text-align: center; padding-bottom: 40px; }
+      #page .status { justify-content: center; padding: 0; border-top: 1px solid var(--line); }
+      #page article { flex: 1; margin: 0; min-height: calc(100vh - 118px); }
+    }
+    @media (min-width: 1200px) { #page { --numeral: 270px; } #page .pad { width: 372px; } }
   </style>
+  <script>
+    // The look chosen in the app, or else the one of the device.
+    (function () {
+      var chosen = null;
+      try { chosen = /themeMode\W+(dark|light)/.exec(localStorage.getItem('flutter.sp_app_settings_v1')); } catch (_) {}
+      if (chosen ? chosen[1] === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.className = 'dark';
+        document.getElementById('flutterweb-theme').content = '#030F10';
+      }
+    })();
+  </script>
 </head>
 <body>
-  <div id="boot-loader"><div class="boot-spinner"></div></div>
+  <div id="page">
+    <header><p><span class="day"></span>Özel Günler</p></header>
+    <main>
+      <div class="pad">
+        <div class="leaf">
+          <span class="day"></span>
+          <p class="month"><span></span> <span></span></p>
+          <p class="weekday"></p>
+          <p class="status"><span class="late">Takvim açılıyor…</span></p>
+        </div>
+      </div>
+      <article>
+        <div class="late">
+          <h1>Türkiye’nin resmî tatilleri ve özel günleri</h1>
+          <p>Özel Günler; resmî tatilleri, dinî günleri ve anma günlerini tek takvimde gösterir. Yıllık izni tatillerle birleştirmenin yollarını sıralar, 81 il için namaz vakitlerini ve Ramazan imsakiyesini hesaplar.</p>
+          <noscript>
+            <style>#page .pad, #page header .day { display: none; }</style>
+            <p>Takvimin kendisi JavaScript ile çalışır; günlerin listesi aşağıda.</p>
+          </noscript>
+<!-- days, written by tool/update_index.dart -->
+<section>
+<h2>2025 resmî tatilleri ve özel günleri</h2>
+<table>
+<tr class="off"><td><time datetime="2025-01-01">1 Ocak Çarşamba</time></td><td>Yılbaşı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2025-01-01">1 Ocak Çarşamba</time></td><td>Üç Ayların Başlangıcı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2025-01-02">2 Ocak Perşembe</time></td><td>Regaib Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2025-01-26">26 Ocak Pazar</time></td><td>Miraç Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2025-02-13">13 Şubat Perşembe</time></td><td>Berat Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2025-03-01">1 Mart Cumartesi</time></td><td>Ramazan Başlangıcı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2025-03-08">8 Mart Cumartesi</time></td><td>Dünya Kadınlar Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2025-03-18">18 Mart Salı</time></td><td>18 Mart Çanakkale Zaferi ve Şehitleri Anma Günü</td><td>Anma günü</td></tr>
+<tr><td><time datetime="2025-03-21">21 Mart Cuma</time></td><td>Nevruz Bayramı</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2025-03-26">26 Mart Çarşamba</time></td><td>Kadir Gecesi</td><td>Dinî gün</td></tr>
+<tr class="half"><td><time datetime="2025-03-29">29 Mart Cumartesi</time></td><td>Ramazan Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-03-30">30 Mart Pazar</time></td><td>Ramazan Bayramı (1. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-03-31">31 Mart Pazartesi</time></td><td>Ramazan Bayramı (2. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-04-01">1 Nisan Salı</time></td><td>Ramazan Bayramı (3. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-04-23">23 Nisan Çarşamba</time></td><td>23 Nisan Ulusal Egemenlik ve Çocuk Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-05-01">1 Mayıs Perşembe</time></td><td>1 Mayıs Emek ve Dayanışma Günü</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2025-05-11">11 Mayıs Pazar</time></td><td>Anneler Günü</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2025-05-19">19 Mayıs Pazartesi</time></td><td>19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="half"><td><time datetime="2025-06-05">5 Haziran Perşembe</time></td><td>Kurban Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-06-06">6 Haziran Cuma</time></td><td>Kurban Bayramı (1. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-06-07">7 Haziran Cumartesi</time></td><td>Kurban Bayramı (2. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-06-08">8 Haziran Pazar</time></td><td>Kurban Bayramı (3. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-06-09">9 Haziran Pazartesi</time></td><td>Kurban Bayramı (4. Gün)</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2025-06-15">15 Haziran Pazar</time></td><td>Babalar Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2025-06-26">26 Haziran Perşembe</time></td><td>Hicrî Yılbaşı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2025-07-05">5 Temmuz Cumartesi</time></td><td>Aşure Günü</td><td>Dinî gün</td></tr>
+<tr class="off"><td><time datetime="2025-07-15">15 Temmuz Salı</time></td><td>15 Temmuz Demokrasi ve Millî Birlik Günü</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-08-30">30 Ağustos Cumartesi</time></td><td>30 Ağustos Zafer Bayramı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2025-09-03">3 Eylül Çarşamba</time></td><td>Mevlid Kandili</td><td>Dinî gün</td></tr>
+<tr class="half"><td><time datetime="2025-10-28">28 Ekim Salı</time></td><td>Cumhuriyet Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2025-10-29">29 Ekim Çarşamba</time></td><td>29 Ekim Cumhuriyet Bayramı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2025-11-10">10 Kasım Pazartesi</time></td><td>10 Kasım Atatürk’ü Anma Günü</td><td>Anma günü</td></tr>
+<tr><td><time datetime="2025-11-24">24 Kasım Pazartesi</time></td><td>24 Kasım Öğretmenler Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2025-12-21">21 Aralık Pazar</time></td><td>Üç Ayların Başlangıcı (1447)</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2025-12-25">25 Aralık Perşembe</time></td><td>Regaib Kandili</td><td>Dinî gün</td></tr>
+</table>
+</section>
+<section>
+<h2>2026 resmî tatilleri ve özel günleri</h2>
+<table>
+<tr class="off"><td><time datetime="2026-01-01">1 Ocak Perşembe</time></td><td>Yılbaşı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2026-01-15">15 Ocak Perşembe</time></td><td>Miraç Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2026-02-02">2 Şubat Pazartesi</time></td><td>Berat Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2026-02-19">19 Şubat Perşembe</time></td><td>Ramazan Başlangıcı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2026-03-08">8 Mart Pazar</time></td><td>Dünya Kadınlar Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2026-03-16">16 Mart Pazartesi</time></td><td>Kadir Gecesi</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2026-03-18">18 Mart Çarşamba</time></td><td>18 Mart Çanakkale Zaferi ve Şehitleri Anma Günü</td><td>Anma günü</td></tr>
+<tr class="half"><td><time datetime="2026-03-19">19 Mart Perşembe</time></td><td>Ramazan Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-03-20">20 Mart Cuma</time></td><td>Ramazan Bayramı (1. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-03-21">21 Mart Cumartesi</time></td><td>Ramazan Bayramı (2. Gün)</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2026-03-21">21 Mart Cumartesi</time></td><td>Nevruz Bayramı</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2026-03-22">22 Mart Pazar</time></td><td>Ramazan Bayramı (3. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-04-23">23 Nisan Perşembe</time></td><td>23 Nisan Ulusal Egemenlik ve Çocuk Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-05-01">1 Mayıs Cuma</time></td><td>1 Mayıs Emek ve Dayanışma Günü</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2026-05-10">10 Mayıs Pazar</time></td><td>Anneler Günü</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2026-05-19">19 Mayıs Salı</time></td><td>19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="half"><td><time datetime="2026-05-26">26 Mayıs Salı</time></td><td>Kurban Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-05-27">27 Mayıs Çarşamba</time></td><td>Kurban Bayramı (1. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-05-28">28 Mayıs Perşembe</time></td><td>Kurban Bayramı (2. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-05-29">29 Mayıs Cuma</time></td><td>Kurban Bayramı (3. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-05-30">30 Mayıs Cumartesi</time></td><td>Kurban Bayramı (4. Gün)</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2026-06-16">16 Haziran Salı</time></td><td>Hicrî Yılbaşı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2026-06-21">21 Haziran Pazar</time></td><td>Babalar Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2026-06-25">25 Haziran Perşembe</time></td><td>Aşure Günü</td><td>Dinî gün</td></tr>
+<tr class="off"><td><time datetime="2026-07-15">15 Temmuz Çarşamba</time></td><td>15 Temmuz Demokrasi ve Millî Birlik Günü</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2026-08-24">24 Ağustos Pazartesi</time></td><td>Mevlid Kandili</td><td>Dinî gün</td></tr>
+<tr class="off"><td><time datetime="2026-08-30">30 Ağustos Pazar</time></td><td>30 Ağustos Zafer Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="half"><td><time datetime="2026-10-28">28 Ekim Çarşamba</time></td><td>Cumhuriyet Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2026-10-29">29 Ekim Perşembe</time></td><td>29 Ekim Cumhuriyet Bayramı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2026-11-10">10 Kasım Salı</time></td><td>10 Kasım Atatürk’ü Anma Günü</td><td>Anma günü</td></tr>
+<tr><td><time datetime="2026-11-24">24 Kasım Salı</time></td><td>24 Kasım Öğretmenler Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2026-12-10">10 Aralık Perşembe</time></td><td>Üç Ayların Başlangıcı ve Regaib Kandili</td><td>Dinî gün</td></tr>
+</table>
+</section>
+<section>
+<h2>2027 resmî tatilleri ve özel günleri</h2>
+<table>
+<tr class="off"><td><time datetime="2027-01-01">1 Ocak Cuma</time></td><td>Yılbaşı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2027-01-04">4 Ocak Pazartesi</time></td><td>Miraç Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2027-01-22">22 Ocak Cuma</time></td><td>Berat Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2027-02-08">8 Şubat Pazartesi</time></td><td>Ramazan Başlangıcı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2027-03-05">5 Mart Cuma</time></td><td>Kadir Gecesi</td><td>Dinî gün</td></tr>
+<tr class="half"><td><time datetime="2027-03-08">8 Mart Pazartesi</time></td><td>Ramazan Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr><td><time datetime="2027-03-08">8 Mart Pazartesi</time></td><td>Dünya Kadınlar Günü</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2027-03-09">9 Mart Salı</time></td><td>Ramazan Bayramı (1. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-03-10">10 Mart Çarşamba</time></td><td>Ramazan Bayramı (2. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-03-11">11 Mart Perşembe</time></td><td>Ramazan Bayramı (3. Gün)</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2027-03-18">18 Mart Perşembe</time></td><td>18 Mart Çanakkale Zaferi ve Şehitleri Anma Günü</td><td>Anma günü</td></tr>
+<tr><td><time datetime="2027-03-21">21 Mart Pazar</time></td><td>Nevruz Bayramı</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2027-04-23">23 Nisan Cuma</time></td><td>23 Nisan Ulusal Egemenlik ve Çocuk Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-05-01">1 Mayıs Cumartesi</time></td><td>1 Mayıs Emek ve Dayanışma Günü</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2027-05-09">9 Mayıs Pazar</time></td><td>Anneler Günü</td><td>Özel gün</td></tr>
+<tr class="half"><td><time datetime="2027-05-15">15 Mayıs Cumartesi</time></td><td>Kurban Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-05-16">16 Mayıs Pazar</time></td><td>Kurban Bayramı (1. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-05-17">17 Mayıs Pazartesi</time></td><td>Kurban Bayramı (2. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-05-18">18 Mayıs Salı</time></td><td>Kurban Bayramı (3. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-05-19">19 Mayıs Çarşamba</time></td><td>19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-05-19">19 Mayıs Çarşamba</time></td><td>Kurban Bayramı (4. Gün)</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2027-06-06">6 Haziran Pazar</time></td><td>Hicrî Yılbaşı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2027-06-15">15 Haziran Salı</time></td><td>Aşure Günü</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2027-06-20">20 Haziran Pazar</time></td><td>Babalar Günü</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2027-07-15">15 Temmuz Perşembe</time></td><td>15 Temmuz Demokrasi ve Millî Birlik Günü</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2027-08-13">13 Ağustos Cuma</time></td><td>Mevlid Kandili</td><td>Dinî gün</td></tr>
+<tr class="off"><td><time datetime="2027-08-30">30 Ağustos Pazartesi</time></td><td>30 Ağustos Zafer Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="half"><td><time datetime="2027-10-28">28 Ekim Perşembe</time></td><td>Cumhuriyet Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2027-10-29">29 Ekim Cuma</time></td><td>29 Ekim Cumhuriyet Bayramı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2027-11-10">10 Kasım Çarşamba</time></td><td>10 Kasım Atatürk’ü Anma Günü</td><td>Anma günü</td></tr>
+<tr><td><time datetime="2027-11-24">24 Kasım Çarşamba</time></td><td>24 Kasım Öğretmenler Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2027-11-29">29 Kasım Pazartesi</time></td><td>Üç Ayların Başlangıcı (1449)</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2027-12-02">2 Aralık Perşembe</time></td><td>Regaib Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2027-12-24">24 Aralık Cuma</time></td><td>Miraç Kandili (1449)</td><td>Dinî gün</td></tr>
+</table>
+</section>
+<section>
+<h2>2028 resmî tatilleri ve özel günleri</h2>
+<table>
+<tr class="off"><td><time datetime="2028-01-01">1 Ocak Cumartesi</time></td><td>Yılbaşı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2028-01-11">11 Ocak Salı</time></td><td>Berat Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2028-01-28">28 Ocak Cuma</time></td><td>Ramazan Başlangıcı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2028-02-22">22 Şubat Salı</time></td><td>Kadir Gecesi</td><td>Dinî gün</td></tr>
+<tr class="half"><td><time datetime="2028-02-25">25 Şubat Cuma</time></td><td>Ramazan Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-02-26">26 Şubat Cumartesi</time></td><td>Ramazan Bayramı (1. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-02-27">27 Şubat Pazar</time></td><td>Ramazan Bayramı (2. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-02-28">28 Şubat Pazartesi</time></td><td>Ramazan Bayramı (3. Gün)</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2028-03-08">8 Mart Çarşamba</time></td><td>Dünya Kadınlar Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2028-03-18">18 Mart Cumartesi</time></td><td>18 Mart Çanakkale Zaferi ve Şehitleri Anma Günü</td><td>Anma günü</td></tr>
+<tr><td><time datetime="2028-03-21">21 Mart Salı</time></td><td>Nevruz Bayramı</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2028-04-23">23 Nisan Pazar</time></td><td>23 Nisan Ulusal Egemenlik ve Çocuk Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-05-01">1 Mayıs Pazartesi</time></td><td>1 Mayıs Emek ve Dayanışma Günü</td><td>Resmî tatil</td></tr>
+<tr class="half"><td><time datetime="2028-05-04">4 Mayıs Perşembe</time></td><td>Kurban Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-05-05">5 Mayıs Cuma</time></td><td>Kurban Bayramı (1. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-05-06">6 Mayıs Cumartesi</time></td><td>Kurban Bayramı (2. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-05-07">7 Mayıs Pazar</time></td><td>Kurban Bayramı (3. Gün)</td><td>Resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-05-08">8 Mayıs Pazartesi</time></td><td>Kurban Bayramı (4. Gün)</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2028-05-14">14 Mayıs Pazar</time></td><td>Anneler Günü</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2028-05-19">19 Mayıs Cuma</time></td><td>19 Mayıs Atatürk’ü Anma, Gençlik ve Spor Bayramı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2028-05-25">25 Mayıs Perşembe</time></td><td>Hicrî Yılbaşı</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2028-06-03">3 Haziran Cumartesi</time></td><td>Aşure Günü</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2028-06-18">18 Haziran Pazar</time></td><td>Babalar Günü</td><td>Özel gün</td></tr>
+<tr class="off"><td><time datetime="2028-07-15">15 Temmuz Cumartesi</time></td><td>15 Temmuz Demokrasi ve Millî Birlik Günü</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2028-08-02">2 Ağustos Çarşamba</time></td><td>Mevlid Kandili</td><td>Dinî gün</td></tr>
+<tr class="off"><td><time datetime="2028-08-30">30 Ağustos Çarşamba</time></td><td>30 Ağustos Zafer Bayramı</td><td>Resmî tatil</td></tr>
+<tr class="half"><td><time datetime="2028-10-28">28 Ekim Cumartesi</time></td><td>Cumhuriyet Bayramı Arefesi</td><td>Yarım gün resmî tatil</td></tr>
+<tr class="off"><td><time datetime="2028-10-29">29 Ekim Pazar</time></td><td>29 Ekim Cumhuriyet Bayramı</td><td>Resmî tatil</td></tr>
+<tr><td><time datetime="2028-11-10">10 Kasım Cuma</time></td><td>10 Kasım Atatürk’ü Anma Günü</td><td>Anma günü</td></tr>
+<tr><td><time datetime="2028-11-18">18 Kasım Cumartesi</time></td><td>Üç Ayların Başlangıcı (1450)</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2028-11-23">23 Kasım Perşembe</time></td><td>Regaib Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2028-11-24">24 Kasım Cuma</time></td><td>24 Kasım Öğretmenler Günü</td><td>Özel gün</td></tr>
+<tr><td><time datetime="2028-12-13">13 Aralık Çarşamba</time></td><td>Miraç Kandili</td><td>Dinî gün</td></tr>
+<tr><td><time datetime="2028-12-30">30 Aralık Cumartesi</time></td><td>Berat Kandili (1450)</td><td>Dinî gün</td></tr>
+</table>
+</section>
+<!-- /days -->
+        </div>
+      </article>
+    </main>
+  </div>
   <script>
-    window.addEventListener('flutter-first-frame', function () {
-      var loader = document.getElementById('boot-loader');
-      if (loader) {
-        loader.style.opacity = '0';
-        setTimeout(function () { loader.remove(); }, 260);
+    // Today's leaf, by the clock of Türkiye.
+    (function () {
+      var now = new Date(), page = document.getElementById('page');
+      function part(locale, options) {
+        options.timeZone = 'Europe/Istanbul';
+        return new Intl.DateTimeFormat(locale, options).format(now);
       }
-    });
+      page.querySelectorAll('.day').forEach(function (e) { e.textContent = part('tr', { day: 'numeric' }); });
+      var month = page.querySelectorAll('.month span');
+      month[0].textContent = part('tr', { month: 'long' });
+      month[1].textContent = part('tr', { year: 'numeric' });
+      page.querySelector('.weekday').textContent = part('tr', { weekday: 'long' });
+
+      // The list begins with the next special day.
+      var iso = part('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      page.querySelectorAll('section, tr').forEach(function (e) {
+        e.hidden = [].every.call(e.querySelectorAll('time'), function (time) { return time.dateTime < iso; });
+      });
+
+      // Red on a day off, half red when the day off starts at 13.00.
+      var kind = ['off', 'half'].find(function (kind) {
+        return page.querySelector('tr.' + kind + ' time[datetime="' + iso + '"]');
+      });
+      if (kind) page.querySelectorAll('header, .leaf').forEach(function (e) { e.classList.add(kind); });
+
+      function failed(e) {
+        if (!page.inert && (e.reason || e.target.src)) page.querySelector('.status').textContent = 'Takvim açılamadı. Bağlantını denetleyip sayfayı yenile.';
+      }
+      addEventListener('error', failed, true);
+      addEventListener('unhandledrejection', failed);
+
+      // From the first picture on the app lies over this page.
+      addEventListener('flutter-first-frame', function () { page.inert = true; });
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>

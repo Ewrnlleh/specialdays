@@ -39,9 +39,9 @@ class SpecialDaysRepository {
 
     final List<SpecialDay> baseDays;
     if (upperCode == 'TR') {
-      baseDays = _expandAcrossYears(effectiveTrSource.days, activeYears);
+      baseDays = SpecialDay.acrossYears(effectiveTrSource.days, activeYears);
     } else {
-      final countryHolidays = _expandAcrossYears(
+      final countryHolidays = SpecialDay.acrossYears(
         SupportedCountry.offlineBaseHolidays(upperCode),
         activeYears,
       );
@@ -59,7 +59,7 @@ class SpecialDaysRepository {
     final remoteCached =
         _storageService.loadRemoteSyncedDays(countryCode: upperCode);
     final customRaw = customDaysOverride ?? _storageService.loadCustomDays();
-    final customExpanded = _expandAcrossYears(customRaw, activeYears);
+    final customExpanded = SpecialDay.acrossYears(customRaw, activeYears);
 
     final merged = <SpecialDay>[...baseDays];
 
@@ -75,7 +75,7 @@ class SpecialDaysRepository {
     }
 
     merged.addAll(customExpanded);
-    merged.sort(_compareDays);
+    merged.sort(SpecialDay.compare);
 
     return (
       days: merged,
@@ -174,7 +174,8 @@ class SpecialDaysRepository {
     }
 
     yearSet.addAll(remote.supportedYears);
-    final remoteIsNewerOrEqual = remote.version.compareTo(bundled.version) >= 0;
+    final remoteIsNewerOrEqual =
+        _compareVersions(remote.version, bundled.version) >= 0;
 
     final byId = <String, SpecialDay>{
       for (final d in bundled.days) d.id: d,
@@ -194,29 +195,15 @@ class SpecialDaysRepository {
     );
   }
 
-  List<SpecialDay> _expandAcrossYears(
-    List<SpecialDay> source,
-    List<int> targetYears,
-  ) {
-    final expanded = <SpecialDay>[];
-    for (final day in source) {
-      if (day.isRecurringYearly) {
-        for (final year in targetYears) {
-          expanded.add(day.projectToYear(year));
-        }
-      } else {
-        expanded.add(day);
-      }
+  /// Compares "2026.12.10" and "2026.9.2" number by number.
+  static int _compareVersions(String a, String b) {
+    final left = a.split('.').map(int.tryParse).toList();
+    final right = b.split('.').map(int.tryParse).toList();
+    for (var i = 0; i < left.length || i < right.length; i++) {
+      final difference = ((i < left.length ? left[i] : null) ?? 0) -
+          ((i < right.length ? right[i] : null) ?? 0);
+      if (difference != 0) return difference;
     }
-    return expanded;
-  }
-
-  int _compareDays(SpecialDay a, SpecialDay b) {
-    final dateOrder = a.normalizedDate.compareTo(b.normalizedDate);
-    if (dateOrder != 0) return dateOrder;
-    if (a.isOfficialHoliday != b.isOfficialHoliday) {
-      return a.isOfficialHoliday ? -1 : 1;
-    }
-    return a.title.compareTo(b.title);
+    return 0;
   }
 }

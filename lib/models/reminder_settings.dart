@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/theme/app_theme.dart';
 import 'special_day.dart';
 
 class AppSettings {
@@ -11,7 +10,6 @@ class AppSettings {
   final Set<DayCategory> visibleCategories;
   final Set<String> pinnedReminderIds;
   final ThemeMode themeMode;
-  final ThemeAccent themeAccent;
   final String selectedCityId;
   final String selectedCountryCode;
 
@@ -35,7 +33,6 @@ class AppSettings {
     },
     this.pinnedReminderIds = const {},
     this.themeMode = ThemeMode.system,
-    this.themeAccent = ThemeAccent.emerald,
     this.selectedCityId = 'istanbul',
     this.selectedCountryCode = 'TR',
   });
@@ -49,7 +46,6 @@ class AppSettings {
     Set<DayCategory>? visibleCategories,
     Set<String>? pinnedReminderIds,
     ThemeMode? themeMode,
-    ThemeAccent? themeAccent,
     String? selectedCityId,
     String? selectedCountryCode,
   }) {
@@ -62,7 +58,6 @@ class AppSettings {
       visibleCategories: visibleCategories ?? this.visibleCategories,
       pinnedReminderIds: pinnedReminderIds ?? this.pinnedReminderIds,
       themeMode: themeMode ?? this.themeMode,
-      themeAccent: themeAccent ?? this.themeAccent,
       selectedCityId: selectedCityId ?? this.selectedCityId,
       selectedCountryCode: selectedCountryCode ?? this.selectedCountryCode,
     );
@@ -112,7 +107,6 @@ class AppSettings {
       ),
       pinnedReminderIds: pinned,
       themeMode: themeMode,
-      themeAccent: ThemeAccent.fromKey(json['themeAccent'] as String?),
       selectedCityId: json['selectedCityId'] as String? ?? 'istanbul',
       selectedCountryCode: json['selectedCountryCode'] as String? ?? 'TR',
     );
@@ -132,7 +126,6 @@ class AppSettings {
         ThemeMode.dark => 'dark',
         ThemeMode.system => 'system',
       },
-      'themeAccent': themeAccent.key,
       'selectedCityId': selectedCityId,
       'selectedCountryCode': selectedCountryCode,
     };

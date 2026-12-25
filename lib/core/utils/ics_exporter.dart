@@ -5,7 +5,7 @@ import '../../models/special_day.dart';
 class IcsExporter {
   static String buildIcsContent(SpecialDay day) {
     final start = day.normalizedDate;
-    final end = start.add(const Duration(days: 1));
+    final end = DateTime(start.year, start.month, start.day + 1);
     final dtStamp = _formatUtcTimestamp(DateTime.now().toUtc());
 
     final uid = '${day.id}_${_formatDate(start)}@specialdays.app';

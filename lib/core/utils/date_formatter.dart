@@ -1,5 +1,3 @@
-import 'package:intl/intl.dart';
-
 class TurkishDateFormatter {
   static const List<String> monthNames = [
     'Ocak',
@@ -14,21 +12,6 @@ class TurkishDateFormatter {
     'Ekim',
     'Kasım',
     'Aralık',
-  ];
-
-  static const List<String> shortMonthNames = [
-    'Oca',
-    'Şub',
-    'Mar',
-    'Nis',
-    'May',
-    'Haz',
-    'Tem',
-    'Ağu',
-    'Eyl',
-    'Eki',
-    'Kas',
-    'Ara',
   ];
 
   static const List<String> weekdayNames = [
@@ -54,9 +37,6 @@ class TurkishDateFormatter {
   static DateTime dateOnly(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
   static String monthName(int month) => monthNames[(month - 1).clamp(0, 11)];
-
-  static String shortMonthName(int month) =>
-      shortMonthNames[(month - 1).clamp(0, 11)];
 
   static String weekdayName(DateTime date) =>
       weekdayNames[(date.weekday - 1).clamp(0, 6)];
@@ -89,33 +69,11 @@ class TurkishDateFormatter {
     if (diff == 1) return 'Yarın';
     if (diff == -1) return 'Dün';
     if (diff > 1) return '$diff gün kaldı';
-    return '${diff.abs()} gün geçti';
+    return '${-diff} gün önce';
   }
 
-  static String? bridgeHolidayTip(DateTime date,
-      {required bool isFullHoliday}) {
-    if (!isFullHoliday) return null;
-    return switch (date.weekday) {
-      DateTime.monday =>
-        'Pazartesi gününe denk geliyor; hafta sonuyla birleşen 3 günlük tatil fırsatı.',
-      DateTime.tuesday =>
-        'Salı gününe denk geliyor; Pazartesi 1 gün izinle 4 günlük köprü tatil yapılabilir.',
-      DateTime.thursday =>
-        'Perşembe gününe denk geliyor; Cuma 1 gün izinle 4 günlük köprü tatil yapılabilir.',
-      DateTime.friday =>
-        'Cuma gününe denk geliyor; hafta sonuyla birleşen 3 günlük tatil fırsatı.',
-      _ => null,
-    };
-  }
-
-  static String syncTimestamp(DateTime timestamp) {
-    try {
-      return DateFormat('dd.MM.yyyy HH:mm', 'tr_TR').format(timestamp);
-    } catch (_) {
-      final d = timestamp.day.toString().padLeft(2, '0');
-      final m = timestamp.month.toString().padLeft(2, '0');
-      final t = formatTime(timestamp.hour, timestamp.minute);
-      return '$d.$m.${timestamp.year} $t';
-    }
-  }
+  /// "9" or, for half days, "14,5".
+  static String formatDayCount(double days) => days == days.roundToDouble()
+      ? '${days.toInt()}'
+      : days.toStringAsFixed(1).replaceFirst('.', ',');
 }

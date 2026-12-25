@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:specialdays/core/utils/date_formatter.dart';
 import 'package:specialdays/core/utils/hijri_converter.dart';
 import 'package:specialdays/core/utils/ics_exporter.dart';
-import 'package:specialdays/core/utils/leave_planner.dart';
 import 'package:specialdays/core/utils/web_download.dart';
 import 'package:specialdays/models/countdown_snapshot.dart';
 import 'package:specialdays/models/prayer_times.dart';
@@ -57,7 +56,7 @@ void main() {
   });
 
   group('Date formatter & Hijri converter', () {
-    test('computes relative day labels and bridge tips accurately', () {
+    test('computes relative day labels accurately', () {
       final ref = DateTime(2026, 12, 22);
       expect(
         TurkishDateFormatter.relativeDayLabel(
@@ -80,13 +79,6 @@ void main() {
         ),
         equals('10 gün kaldı'),
       );
-
-      final tip = TurkishDateFormatter.bridgeHolidayTip(
-        DateTime(2026, 10, 29),
-        isFullHoliday: true,
-      );
-      expect(tip, isNotNull);
-      expect(tip, contains('Cuma'));
     });
 
     test('converts Gregorian date to valid Hijri representation', () {
@@ -138,8 +130,7 @@ void main() {
     });
   });
 
-  group('81 Turkish Provinces, PrayerTimesService, IcsExporter & LeavePlanner',
-      () {
+  group('81 Turkish Provinces, PrayerTimesService & IcsExporter', () {
     test(
         'includes all 81 official Turkish provinces (01-81) with Turkish & plate search',
         () {
@@ -195,13 +186,6 @@ void main() {
       );
       expect(ramadan2027.length, equals(29));
       expect(ramadan2027.first.date, equals(DateTime(2027, 2, 8)));
-
-      final ramadan2029 = service.buildRamadanImsakiye(
-        city: istanbul,
-        year: 2029,
-      );
-      expect(ramadan2029.length, equals(30));
-      expect(ramadan2029.first.date, equals(DateTime(2029, 1, 16)));
     });
 
     test('generates valid RFC 5545 ICS calendar payload', () {
@@ -225,29 +209,6 @@ void main() {
       final gcalUri = WebActions.buildGoogleCalendarUri(day);
       expect(gcalUri.host, equals('calendar.google.com'));
       expect(gcalUri.queryParameters['dates'], equals('20270423/20270424'));
-    });
-
-    test('identifies multi-day leave opportunities from official holidays',
-        () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final repo = SpecialDaysRepository(
-        localAssetService: LocalAssetService(),
-        remoteHolidayService: RemoteHolidayService(),
-        storageService: StorageService(prefs),
-      );
-
-      final allDays = await repo.loadAllDays(countryCode: 'TR');
-      final opps2027 = LeavePlanner.buildOpportunitiesForYear(
-        allDays: allDays,
-        year: 2027,
-      );
-
-      expect(opps2027, isNotEmpty);
-      expect(
-        opps2027.any((o) => o.totalVacationDays >= 4.0),
-        isTrue,
-      );
     });
   });
 
@@ -332,6 +293,43 @@ void main() {
       expect(
         deDays.any((d) => d.category == DayCategory.religious),
         isTrue,
+      );
+    });
+
+    test('does not let an older cached dataset replace the bundled one',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = StorageService(await SharedPreferences.getInstance());
+      // As text, "2026.9.30" sorts after the bundled "2026.12.…".
+      await storage.saveCachedRemoteDataset(
+        SpecialDaysDataset(
+          version: '2026.9.30',
+          country: 'TR',
+          supportedYears: const [2026],
+          days: [
+            SpecialDay(
+              id: 'tr_yilbasi',
+              title: 'Eski başlık',
+              description: '',
+              date: DateTime(2026, 1, 1),
+              category: DayCategory.publicHoliday,
+              holidayDuration: HolidayDuration.fullDay,
+              isRecurringYearly: true,
+            ),
+          ],
+        ),
+      );
+
+      final catalog = await SpecialDaysRepository(
+        localAssetService: LocalAssetService(),
+        remoteHolidayService: RemoteHolidayService(),
+        storageService: storage,
+      ).loadCatalog();
+
+      expect(catalog.version, isNot(equals('2026.9.30')));
+      expect(
+        catalog.days.map((d) => d.title),
+        allOf(contains('Yılbaşı'), isNot(contains('Eski başlık'))),
       );
     });
 

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,13 +6,31 @@ import '../core/theme/app_theme.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
 import '../widgets/add_personal_day_sheet.dart';
-import '../widgets/modern_ui.dart';
+import '../widgets/brand_mark.dart';
+import '../widgets/choice_tabs.dart';
+import '../widgets/day_leaf.dart';
+import '../widgets/pressable.dart';
 import '../widgets/quick_search_dialog.dart';
+import '../widgets/wall_page.dart';
 import 'calendar_screen.dart';
-import 'countdown_screen.dart';
 import 'day_detail_screen.dart';
-import 'imsakiye_screen.dart';
+import 'holidays_screen.dart';
+import 'prayer_times_screen.dart';
 
+enum _Page {
+  calendar('Takvim'),
+  holidays('Tatiller'),
+  prayerTimes('Namaz vakitleri');
+
+  final String label;
+  const _Page(this.label);
+
+  static final List<({_Page value, String label})> options = [
+    for (final page in values) (value: page, label: page.label),
+  ];
+}
+
+/// The site's frame: name, pages and tools above, the open page below.
 class MainShellScreen extends ConsumerStatefulWidget {
   const MainShellScreen({super.key});
 
@@ -20,462 +39,311 @@ class MainShellScreen extends ConsumerStatefulWidget {
 }
 
 class _MainShellScreenState extends ConsumerState<MainShellScreen> {
-  int _activeTab = 0;
+  _Page _page = _Page.calendar;
 
-  static const List<String> _tabTitles = [
-    'Takvim',
-    'Tatil & Sayaç',
-    'İmsakiye',
-  ];
+  /// Window width from which the pages are listed in the header instead of at
+  /// the bottom.
+  static const double _wideWidth = 900;
 
-  static const List<Widget> _pages = [
-    CalendarScreen(),
-    CountdownScreen(),
-    ImsakiyeScreen(),
-  ];
+  void _show(_Page page) => setState(() => _page = page);
 
-  void _openQuickSearch() {
-    QuickSearchDialog.show(
-      context,
-      onSelectDay: (SpecialDay day) {
-        ref.read(focusedMonthProvider.notifier).state =
-            DateTime(day.date.year, day.date.month);
-        ref.read(selectedCalendarDateProvider.notifier).state =
-            day.normalizedDate;
-        if (MediaQuery.sizeOf(context).width >= 1024) {
-          setState(() => _activeTab = 0);
-        } else {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => DayDetailScreen(day: day),
-            ),
-          );
-        }
-      },
-    );
+  void _search() => QuickSearchDialog.show(context, onSelectDay: _openFound);
+
+  void _openFound(SpecialDay day) {
+    ref.showDate(day.date);
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= CalendarScreen.sideBySideWidth) {
+      _show(_Page.calendar);
+    } else {
+      openDay(context, day.normalizedDate);
+    }
   }
 
-  void _jumpToToday() {
-    final today = ref.read(todayDateProvider);
-    ref.read(focusedMonthProvider.notifier).state =
-        DateTime(today.year, today.month);
-    ref.read(selectedCalendarDateProvider.notifier).state = today;
+  void _goToToday() {
+    ref.showDate(ref.read(todayDateProvider));
+    _show(_Page.calendar);
   }
+
+  void _addDay() => AddPersonalDaySheet.show(
+        context,
+        initialDate: ref.read(selectedCalendarDateProvider),
+      );
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final useFonts = ref.watch(useGoogleFontsProvider);
-    final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
-    final today = ref.watch(todayDateProvider);
+    final c = CalendarColors.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= _wideWidth;
 
     return CallbackShortcuts(
-      bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.keyK, control: true):
-            _openQuickSearch,
-        const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
-            _openQuickSearch,
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): _search,
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): _search,
       },
       child: Focus(
         autofocus: true,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isDesktop = constraints.maxWidth >= 900;
-            final isWideDesktop = constraints.maxWidth >= 1160;
+        child: Scaffold(
+          backgroundColor: c.wall,
+          body: Column(
+            children: [
+              _Header(
+                wide: wide,
+                page: _page,
+                onShow: _show,
+                onHome: _goToToday,
+                onSearch: _search,
+                onAdd: _addDay,
+              ),
+              Expanded(child: _content()),
+            ],
+          ),
+          bottomNavigationBar:
+              wide ? null : _BottomTabs(page: _page, onShow: _show),
+        ),
+      ),
+    );
+  }
 
-            return Scaffold(
-              backgroundColor: ed.paper,
-              body: Stack(
-                children: [
-                  Positioned(
-                    top: -180,
-                    left: -100,
-                    right: -100,
-                    height: 360,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: RadialGradient(
-                            center: const Alignment(0, -0.6),
-                            radius: 1.1,
-                            colors: [
-                              ed.vermilion.withValues(
-                                alpha: isDark ? 0.08 : 0.045,
-                              ),
-                              Colors.transparent,
-                            ],
-                          ),
+  Widget _content() {
+    final days = ref.watch(visibleSpecialDaysProvider);
+    if (!days.hasValue) {
+      return days.hasError ? const _LoadFailed() : const SizedBox.expand();
+    }
+    return switch (_page) {
+      _Page.calendar => const CalendarScreen(),
+      _Page.holidays => const HolidaysScreen(),
+      _Page.prayerTimes => const PrayerTimesScreen(),
+    };
+  }
+}
+
+class _Header extends ConsumerWidget {
+  final bool wide;
+  final _Page page;
+  final ValueChanged<_Page> onShow;
+  final VoidCallback onHome;
+  final VoidCallback onSearch;
+  final VoidCallback onAdd;
+
+  const _Header({
+    required this.wide,
+    required this.page,
+    required this.onShow,
+    required this.onHome,
+    required this.onSearch,
+    required this.onAdd,
+  });
+
+  static bool get _isApple =>
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.iOS;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = CalendarColors.of(context);
+    final today = ref.watch(todayDateProvider);
+    final events = ref.watch(
+      daysByDateMapProvider.select((days) => days[today] ?? const []),
+    );
+    final margin = WallPage.margin(MediaQuery.sizeOf(context).width);
+    final button = AppTheme.wallButton(c);
+
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: wide ? 1.3 : 1.1,
+      child: ColoredBox(
+        color: c.wallDeep,
+        child: SafeArea(
+          bottom: false,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints:
+                  BoxConstraints(maxWidth: WallPage.maxWidth + 2 * margin),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(margin, 6, margin - 6, 6),
+                child: Row(
+                  children: [
+                    Pressable(
+                      onTap: onHome,
+                      color: c.onWall,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            BrandMark(
+                              day: today.day,
+                              duration: dayOffOn(events),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              'Özel Günler',
+                              softWrap: false,
+                              style: AppType.heading(28, color: c.onWall),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                  ),
-                  Column(
-                    children: [
-                      _EditorialMasthead(
-                        ed: ed,
-                        isDark: isDark,
-                        isDesktop: isDesktop,
-                        isWideDesktop: isWideDesktop,
-                        todayDayNumber: today.day,
-                        activeTab: _activeTab,
-                        tabTitles: _tabTitles,
-                        onSelectTab: (idx) => setState(() => _activeTab = idx),
-                        onOpenSearch: _openQuickSearch,
-                        onJumpToday: _jumpToToday,
-                        onAddCustomDay: () => AddPersonalDaySheet.show(
-                          context,
-                          initialDate: ref.read(selectedCalendarDateProvider),
-                        ),
-                        onToggleTheme: () {
-                          ref.read(appSettingsProvider.notifier).setThemeMode(
-                                isDark ? ThemeMode.light : ThemeMode.dark,
-                              );
-                        },
-                      ),
-                      Expanded(
-                        child: IndexedStack(
-                          index: _activeTab,
-                          children: _pages,
-                        ),
+                    if (wide) ...[
+                      const SizedBox(width: 28),
+                      ChoiceTabs<_Page>(
+                        options: _Page.options,
+                        selected: page,
+                        onSelected: onShow,
+                        onWall: true,
                       ),
                     ],
-                  ),
-                ],
-              ),
-              bottomNavigationBar: isDesktop
-                  ? null
-                  : Container(
-                      decoration: BoxDecoration(
-                        color: ed.surface,
-                        border: Border(top: BorderSide(color: ed.line)),
-                      ),
-                      child: SafeArea(
-                        top: false,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: ed.track,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: ed.line),
-                            ),
-                            child: Row(
-                              children:
-                                  List.generate(_tabTitles.length, (index) {
-                                final selected = _activeTab == index;
-                                return Expanded(
-                                  child: GestureDetector(
-                                    onTap: () =>
-                                        setState(() => _activeTab = index),
-                                    child: AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 150),
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 10,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: selected
-                                            ? (isDark
-                                                ? const Color(0xFF1E293B)
-                                                : ed.surface)
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(9),
-                                      ),
-                                      child: Text(
-                                        _tabTitles[index],
-                                        textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 13.5,
-                                          fontWeight: selected
-                                              ? FontWeight.w700
-                                              : FontWeight.w600,
-                                          color: selected
-                                              ? ed.ink
-                                              : ed.inkSecondary,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _EditorialMasthead extends StatelessWidget {
-  final EditorialStyle ed;
-  final bool isDark;
-  final bool isDesktop;
-  final bool isWideDesktop;
-  final int todayDayNumber;
-  final int activeTab;
-  final List<String> tabTitles;
-  final ValueChanged<int> onSelectTab;
-  final VoidCallback onOpenSearch;
-  final VoidCallback onJumpToday;
-  final VoidCallback onAddCustomDay;
-  final VoidCallback onToggleTheme;
-
-  const _EditorialMasthead({
-    required this.ed,
-    required this.isDark,
-    required this.isDesktop,
-    required this.isWideDesktop,
-    required this.todayDayNumber,
-    required this.activeTab,
-    required this.tabTitles,
-    required this.onSelectTab,
-    required this.onOpenSearch,
-    required this.onJumpToday,
-    required this.onAddCustomDay,
-    required this.onToggleTheme,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ed.surface.withValues(alpha: isDark ? 0.92 : 0.96),
-        border: Border(bottom: BorderSide(color: ed.line)),
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 1440),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isDesktop ? 28 : 14,
-                vertical: 12,
-              ),
-              child: Row(
-                children: [
-                  Flexible(
-                    flex: isDesktop ? 0 : 1,
-                    child: GestureDetector(
-                      onTap: () {
-                        onSelectTab(0);
-                        onJumpToday();
-                      },
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _CalendarBrandEmblem(
-                              dayNumber: todayDayNumber,
-                              ed: ed,
-                            ),
-                            const SizedBox(width: 11),
-                            Flexible(
-                              child: Text(
-                                'Özel Günler',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: isDesktop ? 18 : 16,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.3,
-                                  color: ed.ink,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (isDesktop) ...[
                     const Spacer(),
-                    SegmentedPillBar<int>(
-                      selected: activeTab,
-                      onSelected: onSelectTab,
-                      items: List.generate(
-                        tabTitles.length,
-                        (i) => (value: i, label: tabTitles[i]),
-                      ),
-                    ),
-                    const Spacer(),
-                  ] else
-                    const Spacer(),
-                  Tooltip(
-                    message: 'Ara (Ctrl+K)',
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: onOpenSearch,
-                      child: Container(
-                        height: 40,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: isWideDesktop ? 13 : 11,
-                        ),
-                        decoration: BoxDecoration(
-                          color: ed.track,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: ed.line),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.search_rounded,
-                              size: 18,
-                              color: ed.inkSecondary,
-                            ),
-                            if (isWideDesktop) ...[
-                              const SizedBox(width: 8),
-                              Text(
-                                'Ara',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: ed.inkSecondary,
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: ed.surface,
-                                  borderRadius: BorderRadius.circular(5),
-                                  border: Border.all(color: ed.lineStrong),
-                                ),
-                                child: Text(
-                                  'Ctrl+K',
-                                  style: TextStyle(
-                                    fontFamily: ed.monoFamily,
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: ed.inkMuted,
-                                  ),
-                                ),
+                    if (wide) ...[
+                      TextButton.icon(
+                        onPressed: onSearch,
+                        style: button,
+                        icon: const Icon(Icons.search_rounded),
+                        label: Text.rich(
+                          TextSpan(
+                            text: 'Ara  ',
+                            children: [
+                              TextSpan(
+                                text: _isApple ? 'Cmd+K' : 'Ctrl+K',
+                                style: AppType.label(16, color: c.onWallSoft),
                               ),
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: onAddCustomDay,
-                    child: Container(
-                      height: 40,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isDesktop ? 15 : 11,
+                      TextButton.icon(
+                        onPressed: onAdd,
+                        style: button,
+                        icon: const Icon(Icons.add_rounded),
+                        label: const Text('Özel gün ekle'),
                       ),
-                      decoration: BoxDecoration(
-                        color: ed.ink,
-                        borderRadius: BorderRadius.circular(10),
+                    ] else ...[
+                      IconButton(
+                        tooltip: 'Ara',
+                        onPressed: onSearch,
+                        style: button,
+                        icon: const Icon(Icons.search_rounded),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.add_rounded, size: 18, color: ed.paper),
-                          if (isDesktop) ...[
-                            const SizedBox(width: 6),
-                            Text(
-                              'Özel Gün Ekle',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: ed.paper,
-                              ),
-                            ),
-                          ],
-                        ],
+                      IconButton(
+                        tooltip: 'Özel gün ekle',
+                        onPressed: onAdd,
+                        style: button,
+                        icon: const Icon(Icons.add_rounded),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  IconButton(
-                    tooltip: isDark ? 'Açık Görünüm' : 'Koyu Görünüm',
-                    onPressed: onToggleTheme,
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(40, 40),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    icon: Icon(
-                      isDark
-                          ? Icons.light_mode_rounded
-                          : Icons.dark_mode_outlined,
-                      size: 20,
-                      color: ed.inkSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CalendarBrandEmblem extends StatelessWidget {
-  final int dayNumber;
-  final EditorialStyle ed;
-
-  const _CalendarBrandEmblem({
-    required this.dayNumber,
-    required this.ed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: ed.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ed.lineStrong),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          Container(
-            height: 8,
-            width: double.infinity,
-            color: ed.vermilion,
-          ),
-          Expanded(
-            child: Center(
-              child: Text(
-                '$dayNumber',
-                style: TextStyle(
-                  fontFamily: ed.monoFamily,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  height: 1.0,
-                  color: ed.ink,
+                    ],
+                    _ThemeButton(style: button),
+                  ],
                 ),
               ),
             ),
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemeButton extends ConsumerWidget {
+  final ButtonStyle style;
+
+  const _ThemeButton({required this.style});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return IconButton(
+      tooltip: isDark ? 'Açık görünüm' : 'Koyu görünüm',
+      onPressed: () => ref
+          .read(appSettingsProvider.notifier)
+          .setThemeMode(isDark ? ThemeMode.light : ThemeMode.dark),
+      style: style,
+      icon: Icon(
+        isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+      ),
+    );
+  }
+}
+
+class _BottomTabs extends StatelessWidget {
+  final _Page page;
+  final ValueChanged<_Page> onShow;
+
+  const _BottomTabs({required this.page, required this.onShow});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CalendarColors.of(context);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.2,
+      child: ColoredBox(
+        color: c.wallDeep,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                for (final option in _Page.values)
+                  Expanded(
+                    child: Pressable(
+                      onTap: () => onShow(option),
+                      selected: option == page,
+                      color: c.onWall,
+                      child: Container(
+                        height: 52,
+                        alignment: Alignment.center,
+                        color: option == page ? c.paper : null,
+                        child: Text(
+                          option.label,
+                          softWrap: false,
+                          style: AppType.label(
+                            20,
+                            color: option == page ? c.ink : c.onWall,
+                            strong: true,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadFailed extends ConsumerWidget {
+  const _LoadFailed();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = CalendarColors.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Takvim açılamadı',
+              style: AppType.heading(34, color: c.onWall),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Günlerin listesi okunamadı. İnternet bağlantını denetleyip '
+              'yeniden dene.',
+              textAlign: TextAlign.center,
+              style: AppType.body(16, color: c.onWallSoft),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () => ref.invalidate(specialDaysCatalogProvider),
+              child: const Text('Yeniden dene'),
+            ),
+          ],
+        ),
       ),
     );
   }

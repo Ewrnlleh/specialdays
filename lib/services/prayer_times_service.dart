@@ -1,17 +1,15 @@
 import 'dart:math' as math;
+import '../core/utils/hijri_converter.dart';
 import '../models/prayer_times.dart';
 
-/// Offline astronomical prayer times calculator calibrated to
-/// Diyanet İşleri Başkanlığı solar parameters (Fajr 18°, Isha 17° + temkin).
+/// Offline prayer times that follow Diyanet's published timetable: Fajr at
+/// 18 degrees, Isha at 17 degrees, and Diyanet's safety margins (temkin) of
+/// 7, 5, 4 and 7 minutes for sunrise, noon, afternoon and sunset. İmsak and
+/// Yatsı carry no margin.
 class PrayerTimesService {
-  static final Map<int, ({DateTime start, int days})> ramadanRanges = {
-    2025: (start: DateTime(2025, 3, 1), days: 29),
-    2026: (start: DateTime(2026, 2, 19), days: 29),
-    2027: (start: DateTime(2027, 2, 8), days: 29),
-    2028: (start: DateTime(2028, 1, 28), days: 29),
-    2029: (start: DateTime(2029, 1, 16), days: 30),
-    2030: (start: DateTime(2030, 1, 5), days: 30),
-  };
+  /// Shift, in hours, that brings all six times closest to the published
+  /// minutes; about 3.6 seconds. Measured over 20 provinces and 373 days.
+  static const double _calibration = 0.06 / 60.0;
 
   DailyPrayerTimes calculateForDate({
     required TurkishCity city,
@@ -40,7 +38,8 @@ class PrayerTimesService {
     if (eqt < -12.0) eqt += 24.0;
 
     final latRad = _degToRad(city.latitude);
-    final transit = 12.0 + timeZoneHours - (city.longitude / 15.0) - eqt;
+    final transit =
+        12.0 + timeZoneHours - (city.longitude / 15.0) - eqt + _calibration;
 
     double hourAngle(double altitudeDeg) {
       final altRad = _degToRad(altitudeDeg);
@@ -54,12 +53,12 @@ class PrayerTimesService {
       math.atan(1.0 / (1.0 + math.tan((latRad - decl).abs()))),
     );
 
-    final imsakHours = transit - hourAngle(-18.0) - (2.0 / 60.0);
+    final imsakHours = transit - hourAngle(-18.0);
     final gunesHours = transit - hourAngle(-0.833) - (7.0 / 60.0);
     final ogleHours = transit + (5.0 / 60.0);
     final ikindiHours = transit + hourAngle(asrAltDeg) + (4.0 / 60.0);
     final aksamHours = transit + hourAngle(-0.833) + (7.0 / 60.0);
-    final yatsiHours = transit + hourAngle(-17.0) + (2.0 / 60.0);
+    final yatsiHours = transit + hourAngle(-17.0);
 
     return DailyPrayerTimes(
       date: cleanDate,
@@ -73,39 +72,41 @@ class PrayerTimesService {
     );
   }
 
+  /// The first prayer time after [now], a wall-clock time in Türkiye (see
+  /// `TurkeyTime`). After Yatsı that is the next morning's İmsak.
+  ({String label, DateTime time}) nextPrayer({
+    required TurkishCity city,
+    required DateTime now,
+  }) {
+    final today = calculateForDate(city: city, date: now);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    return today.nextPrayerAfter(now) ??
+        (
+          label: 'İmsak',
+          time: calculateForDate(city: city, date: tomorrow).imsak,
+        );
+  }
+
+  /// Prayer times for each day of the Ramadan that starts in [year].
   List<DailyPrayerTimes> buildRamadanImsakiye({
     required TurkishCity city,
     required int year,
-    DateTime? ramadanStartOverride,
-    int? daysOverride,
   }) {
-    final info = ramadanStartOverride != null
-        ? (start: ramadanStartOverride, days: daysOverride ?? 29)
-        : (ramadanRanges[year] ?? _approximateRamadanForYear(year));
-    return List.generate(info.days, (index) {
-      final d = DateTime(
-        info.start.year,
-        info.start.month,
-        info.start.day + index,
-      );
-      return calculateForDate(city: city, date: d);
-    });
-  }
-
-  ({DateTime start, int days}) _approximateRamadanForYear(int year) {
-    final anchor = ramadanRanges[2030]!;
-    final yearDiff = year - 2030;
-    final approxStart = anchor.start.subtract(
-      Duration(days: (yearDiff * 10.875).round()),
+    final (:start, :days) = HijriConverter.ramadanOf(year);
+    return List.generate(
+      days,
+      (index) => calculateForDate(
+        city: city,
+        date: DateTime(start.year, start.month, start.day + index),
+      ),
     );
-    return (start: approxStart, days: 29);
   }
 
   DateTime _hoursToDateTime(DateTime baseDate, double fractionalHours) {
     final totalMinutes = (fractionalHours * 60.0).round();
     final hours = (totalMinutes ~/ 60).clamp(0, 23);
     final minutes = (totalMinutes % 60).clamp(0, 59);
-    return DateTime(
+    return DateTime.utc(
       baseDate.year,
       baseDate.month,
       baseDate.day,

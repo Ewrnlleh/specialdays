@@ -4,30 +4,28 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/date_formatter.dart';
 import '../models/special_day.dart';
 import '../providers/special_days_providers.dart';
+import 'date_picker.dart';
+import 'paper_dialog.dart';
 
+/// Adds a personal day to the calendar, or changes one.
 class AddPersonalDaySheet extends ConsumerStatefulWidget {
   final DateTime? initialDate;
   final SpecialDay? existingDay;
 
-  const AddPersonalDaySheet({
-    super.key,
-    this.initialDate,
-    this.existingDay,
-  });
+  const AddPersonalDaySheet({super.key, this.initialDate, this.existingDay});
 
   static Future<void> show(
     BuildContext context, {
     DateTime? initialDate,
     SpecialDay? existingDay,
-  }) {
-    return showDialog<void>(
-      context: context,
-      builder: (_) => AddPersonalDaySheet(
-        initialDate: initialDate,
-        existingDay: existingDay,
-      ),
-    );
-  }
+  }) =>
+      showDialog<void>(
+        context: context,
+        builder: (_) => AddPersonalDaySheet(
+          initialDate: initialDate,
+          existingDay: existingDay,
+        ),
+      );
 
   @override
   ConsumerState<AddPersonalDaySheet> createState() =>
@@ -36,198 +34,93 @@ class AddPersonalDaySheet extends ConsumerStatefulWidget {
 
 class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _titleController;
-  late final TextEditingController _descController;
-  late DateTime _selectedDate;
-  late bool _isRecurringYearly;
-
-  bool get _isEditing => widget.existingDay != null;
-
-  @override
-  void initState() {
-    super.initState();
-    final existing = widget.existingDay;
-    _titleController = TextEditingController(text: existing?.title ?? '');
-    _descController = TextEditingController(
-      text: existing != null &&
-              existing.description != 'Kişisel özel gün hatırlatıcısı.'
-          ? existing.description
-          : '',
-    );
-    _selectedDate = TurkishDateFormatter.dateOnly(
-      existing?.date ?? widget.initialDate ?? DateTime.now(),
-    );
-    _isRecurringYearly = existing?.isRecurringYearly ?? true;
-  }
+  late final _title = TextEditingController(text: widget.existingDay?.title);
+  late final _note = TextEditingController(
+    text: widget.existingDay?.description == CustomDaysNotifier.emptyNote
+        ? ''
+        : widget.existingDay?.description,
+  );
+  late DateTime _date = TurkishDateFormatter.dateOnly(
+    widget.existingDay?.date ??
+        widget.initialDate ??
+        ref.read(todayDateProvider),
+  );
+  late bool _everyYear = widget.existingDay?.isRecurringYearly ?? true;
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _descController.dispose();
+    _title.dispose();
+    _note.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final useFonts = ref.watch(useGoogleFontsProvider);
-    final ed = EditorialStyle.of(context, useGoogleFonts: useFonts);
-
-    return Dialog(
-      backgroundColor: ed.surface,
-      surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: ed.lineStrong),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+    final c = CalendarColors.of(context);
+    return PaperDialog(
+      title: widget.existingDay == null ? 'Özel gün ekle' : 'Özel günü düzenle',
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              controller: _title,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _save(),
+              decoration: const InputDecoration(
+                labelText: 'Başlık',
+                hintText: 'Evlilik yıl dönümü',
+              ),
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'Bir başlık yaz.'
+                  : null,
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _note,
+              minLines: 1,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Not (isteğe bağlı)',
+              ),
+            ),
+            const SizedBox(height: 14),
+            OutlinedButton(
+              onPressed: _pickDate,
+              style: const ButtonStyle(
+                alignment: Alignment.centerLeft,
+                minimumSize: WidgetStatePropertyAll(Size(44, 52)),
+                // Under the text of the fields above.
+                padding: WidgetStatePropertyAll(
+                  EdgeInsets.only(left: 18, right: 10),
+                ),
+              ),
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          _isEditing
-                              ? 'Özel Günü Düzenle'
-                              : 'Kişisel Özel Gün Ekle',
-                          style: TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w800,
-                            color: ed.ink,
-                            letterSpacing: -0.3,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: Icon(Icons.close_rounded, color: ed.inkSecondary),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _titleController,
-                    autofocus: true,
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w600,
-                      color: ed.ink,
-                    ),
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _submit(),
-                    decoration: const InputDecoration(
-                      labelText: 'Başlık',
-                      hintText: 'Örn: Evlilik Yıl Dönümü',
-                    ),
-                    validator: (val) {
-                      if (val == null || val.trim().isEmpty) {
-                        return 'Lütfen bir başlık girin.';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _descController,
-                    maxLines: 2,
-                    decoration: const InputDecoration(
-                      labelText: 'Not (İsteğe bağlı)',
+                  Expanded(
+                    child: Text(
+                      TurkishDateFormatter.fullDateWithWeekday(_date),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: _pickDate,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 13,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: ed.line),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            size: 18,
-                            color: ed.inkSecondary,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              TurkishDateFormatter.fullDateWithWeekday(
-                                _selectedDate,
-                              ),
-                              style: TextStyle(
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w600,
-                                color: ed.ink,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'Değiştir',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: ed.vermilion,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(
-                      'Her yıl tekrarla',
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w600,
-                        color: ed.ink,
-                      ),
-                    ),
-                    value: _isRecurringYearly,
-                    onChanged: (val) =>
-                        setState(() => _isRecurringYearly = val),
-                  ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _submit,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: ed.ink,
-                        foregroundColor: ed.paper,
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: Text(
-                        _isEditing ? 'Güncelle' : 'Kaydet',
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
+                  const Icon(Icons.arrow_drop_down_rounded),
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: 6),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                'Her yıl tekrarla',
+                style: AppType.body(16, color: c.ink),
+              ),
+              value: _everyYear,
+              onChanged: (value) => setState(() => _everyYear = value),
+            ),
+            const SizedBox(height: 10),
+            FilledButton(onPressed: _save, child: const Text('Kaydet')),
+          ],
         ),
       ),
     );
@@ -235,45 +128,37 @@ class _AddPersonalDaySheetState extends ConsumerState<AddPersonalDaySheet> {
 
   Future<void> _pickDate() async {
     final years = ref.read(availableYearsProvider);
-    final minYear = years.first;
-    final maxYear = years.last;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(minYear, 1, 1),
-      lastDate: DateTime(maxYear, 12, 31),
+    final picked = await pickDate(
+      context,
+      initial: _date,
+      first: DateTime(years.first),
+      last: DateTime(years.last, 12, 31),
     );
-    if (picked != null) {
-      setState(() => _selectedDate = TurkishDateFormatter.dateOnly(picked));
-    }
+    if (picked != null) setState(() => _date = picked);
   }
 
-  Future<void> _submit() async {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_isEditing) {
-      await ref.read(customDaysProvider.notifier).updateCustomDay(
-            id: widget.existingDay!.id,
-            title: _titleController.text,
-            description: _descController.text,
-            date: _selectedDate,
-            isRecurringYearly: _isRecurringYearly,
-          );
+    final days = ref.read(customDaysProvider.notifier);
+    final existing = widget.existingDay;
+    ref.showDate(_date);
+    Navigator.of(context).pop();
+    if (existing == null) {
+      await days.addCustomDay(
+        title: _title.text,
+        description: _note.text,
+        date: _date,
+        isRecurringYearly: _everyYear,
+      );
     } else {
-      await ref.read(customDaysProvider.notifier).addCustomDay(
-            title: _titleController.text,
-            description: _descController.text,
-            date: _selectedDate,
-            isRecurringYearly: _isRecurringYearly,
-          );
-    }
-
-    ref.read(focusedMonthProvider.notifier).state =
-        DateTime(_selectedDate.year, _selectedDate.month);
-    ref.read(selectedCalendarDateProvider.notifier).state = _selectedDate;
-
-    if (mounted) {
-      Navigator.of(context).pop();
+      await days.updateCustomDay(
+        id: existing.id,
+        title: _title.text,
+        description: _note.text,
+        date: _date,
+        isRecurringYearly: _everyYear,
+      );
     }
   }
 }

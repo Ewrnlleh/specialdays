@@ -1,22 +1,32 @@
-# Özel Günler — Türkiye Takvimi (Web)
+# Özel Günler
 
-**Canlı Demo:** https://ewrnlleh.github.io/specialdays/
+Türkiye’nin resmî tatillerini, dinî günlerini ve anma günlerini gösteren takvim sitesi. Flutter Web ile yazıldı.
 
-Türkiye'deki **dinî günleri**, **ulusal bayramları**, **resmî tatilleri**, **yıllık izin birleştirme fırsatlarını** ve **namaz vakitleri / Ramazan imsakiyesini** yüksek okunabilirlikli İsviçre/Editoryal (Swiss-Editorial) bir web arayüzünde sunan Flutter Web uygulaması.
+**Site:** https://ewrnlleh.github.io/specialdays/
 
-## Öne Çıkan Özellikler
+## Sitede ne var?
 
-- **Hücre İçi Okunaklı Tam Ekran Web Takvimi:** Özel günleri küçük noktalar yerine doğrudan takvim hücrelerinin içinde okunaklı etiketlerle gösterir; sağ panelde sayfa değiştirmeden gün detayını sunar.
-- **Afiş Geri Sayım & Tatil Birleştirme Rehberi:** Seçilen hedefe saniye bazlı canlı geri sayım saati, gün-gün renk kodlu (`TATİL`, `İZİN`, `H.SONU`) yıllık izin birleştirme kartları ve kronolojik tarih çizelgesi.
-- **6 Sütunlu İmsakiye & Ramazan Tablosu:** Diyanet açılarına uyumlu çevrimdışı güneş/astronomi hesaplayıcısı ile 24 şehir için günlük 6 vakit ve 2025–2028 Ramazan İmsakiyesi.
-- **Gerçek Web Aksiyonları:** Tek tıkla yeni sekmede **Google Takvim'e Ekle**, doğrudan tarayıcıya **`.ics` takvim dosyası indirme**, 4 farklı afiş temasında **`.png` tebrik kartı indirme** ve `Ctrl+K` hızlı arama.
+- **Takvim:** Bugünün yaprağı ve içinde bulunulan ay. Resmî tatiller kırmızı, yarım gün tatiller yarı kırmızıdır; geniş ekranda günlerin adı hücrelerin içinde yazar. Seçilen günün yaprağında açıklama, hicrî tarih ve namaz vakitleri bulunur.
+- **Tatiller:** Seçilen güne canlı geri sayım, yıllık izni tatillerle birleştirme önerileri ve 2025–2028 arasındaki bütün özel günler.
+- **Namaz vakitleri:** 81 il için altı vakit ve Ramazan imsakiyesi. Vakitler cihazda hesaplanır. Diyanet’in yayımladığı vakitlerle 20 ilde 373 gün karşılaştırıldı; fark en çok 1 dakika.
+- **Kaydetme ve paylaşma:** Google Takvim’e ekleme, `.ics` dosyası, `.png` kart, kişisel günler, `Ctrl+K` ile arama ve koyu görünüm.
 
-## Geliştirme ve Derleme
+## Geliştirme
 
 ```bash
 flutter pub get
-dart analyze --fatal-infos
+dart analyze
 flutter test
 flutter run -d chrome
-flutter build web --release --base-href "/specialdays/"
 ```
+
+`main` dalına gönderilen her değişiklik denetimden ve testlerden geçtikten sonra GitHub Pages’te yayımlanır.
+
+### Günleri değiştirmek
+
+1. `assets/data/tr_special_days.json` dosyasını düzenle ve `version` değerini büyüt.
+2. `dart run tool/update_index.dart` komutunu çalıştır. Komut, arama motorlarının okuduğu günler listesini `web/index.html` içinde yeniler; unutulursa testler hata verir.
+
+### Yazı tipleri
+
+`assets/fonts` içindeki dosyalar, Sofia Sans ve Sofia Sans Extra Condensed yazı tiplerinin yalnızca Latin ve Türkçe harfleri içeren hâlidir. Lisans: `assets/fonts/OFL.txt`.

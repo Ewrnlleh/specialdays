@@ -2,9 +2,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../core/theme/app_theme.dart';
 import '../core/utils/date_formatter.dart';
+import '../core/utils/leave_planner.dart';
+import '../core/utils/turkey_time.dart';
 import '../models/countdown_snapshot.dart';
+import '../models/prayer_times.dart';
 import '../models/reminder_settings.dart';
 import '../models/special_day.dart';
 import '../repositories/special_days_repository.dart';
@@ -18,8 +20,6 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError(
       'sharedPreferencesProvider must be overridden in main.');
 });
-
-final useGoogleFontsProvider = Provider<bool>((ref) => true);
 
 final storageServiceProvider = Provider<StorageService>((ref) {
   return StorageService(ref.watch(sharedPreferencesProvider));
@@ -61,6 +61,12 @@ final currentDateTimeProvider = Provider<DateTime>((ref) {
   return ref.watch(liveNowProvider).valueOrNull ?? DateTime.now();
 });
 
+/// The time in Türkiye, to the minute. Prayer times are compared with it.
+final turkeyMinuteProvider = Provider<DateTime>((ref) {
+  final now = TurkeyTime.wallClock(ref.watch(currentDateTimeProvider));
+  return DateTime.utc(now.year, now.month, now.day, now.hour, now.minute);
+});
+
 final todayDateProvider = Provider<DateTime>((ref) {
   final now = ref.watch(currentDateTimeProvider);
   return TurkishDateFormatter.dateOnly(now);
@@ -89,11 +95,6 @@ class AppSettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setThemeMode(ThemeMode mode) async {
     state = state.copyWith(themeMode: mode);
-    await ref.read(storageServiceProvider).saveSettings(state);
-  }
-
-  Future<void> setThemeAccent(ThemeAccent accent) async {
-    state = state.copyWith(themeAccent: accent);
     await ref.read(storageServiceProvider).saveSettings(state);
   }
 
@@ -193,6 +194,9 @@ final favoritesProvider =
     NotifierProvider<FavoritesNotifier, Set<String>>(FavoritesNotifier.new);
 
 class CustomDaysNotifier extends Notifier<List<SpecialDay>> {
+  /// Stands in for a note the user left empty.
+  static const String emptyNote = 'Kişisel özel gün hatırlatıcısı.';
+
   @override
   List<SpecialDay> build() {
     return ref.watch(storageServiceProvider).loadCustomDays();
@@ -208,9 +212,7 @@ class CustomDaysNotifier extends Notifier<List<SpecialDay>> {
     final newDay = SpecialDay(
       id: id,
       title: title.trim(),
-      description: description.trim().isEmpty
-          ? 'Kişisel özel gün hatırlatıcısı.'
-          : description.trim(),
+      description: description.trim().isEmpty ? emptyNote : description.trim(),
       date: TurkishDateFormatter.dateOnly(date),
       category: DayCategory.personal,
       holidayDuration: HolidayDuration.none,
@@ -236,9 +238,8 @@ class CustomDaysNotifier extends Notifier<List<SpecialDay>> {
       if (day.id != id) return day;
       return day.copyWith(
         title: title.trim(),
-        description: description.trim().isEmpty
-            ? 'Kişisel özel gün hatırlatıcısı.'
-            : description.trim(),
+        description:
+            description.trim().isEmpty ? emptyNote : description.trim(),
         date: TurkishDateFormatter.dateOnly(date),
         isRecurringYearly: isRecurringYearly,
       );
@@ -326,16 +327,18 @@ final allSpecialDaysProvider = FutureProvider<List<SpecialDay>>((ref) async {
 
 final visibleSpecialDaysProvider =
     Provider<AsyncValue<List<SpecialDay>>>((ref) {
-  final asyncDays = ref.watch(allSpecialDaysProvider);
+  final all = ref.watch(allSpecialDaysProvider);
   final visibleCategories = ref.watch(
     appSettingsProvider.select((s) => s.visibleCategories),
   );
 
-  return asyncDays.whenData(
-    (days) => days
-        .where((d) => visibleCategories.contains(d.category))
-        .toList(growable: false),
-  );
+  // While the days are read anew, the ones already there stay on show.
+  final days = all.valueOrNull;
+  if (days == null) return all;
+  return AsyncData([
+    for (final day in days)
+      if (visibleCategories.contains(day.category)) day,
+  ]);
 });
 
 final daysByDateMapProvider = Provider<Map<DateTime, List<SpecialDay>>>((ref) {
@@ -352,20 +355,12 @@ final calendarViewModeProvider =
     StateProvider<CalendarViewMode>((ref) => CalendarViewMode.monthly);
 
 final focusedMonthProvider = StateProvider<DateTime>((ref) {
-  final now = DateTime.now();
-  return DateTime(now.year, now.month);
+  final today = ref.read(todayDateProvider);
+  return DateTime(today.year, today.month);
 });
 
 final selectedCalendarDateProvider = StateProvider<DateTime>((ref) {
-  return TurkishDateFormatter.dateOnly(DateTime.now());
-});
-
-final selectedDateEventsProvider = Provider<List<SpecialDay>>((ref) {
-  final selected = TurkishDateFormatter.dateOnly(
-    ref.watch(selectedCalendarDateProvider),
-  );
-  final map = ref.watch(daysByDateMapProvider);
-  return map[selected] ?? const [];
+  return ref.read(todayDateProvider);
 });
 
 final selectedListYearProvider = StateProvider<int?>((ref) => null);
@@ -378,15 +373,12 @@ final listSortOptionProvider =
 
 final onlyWeekdayHolidaysProvider = StateProvider<bool>((ref) => false);
 
-final searchQueryProvider = StateProvider<String>((ref) => '');
-
 final filteredListDaysProvider = Provider<List<SpecialDay>>((ref) {
   final days = ref.watch(visibleSpecialDaysProvider).valueOrNull ?? const [];
   final year = ref.watch(selectedListYearProvider);
   final filter = ref.watch(selectedDayFilterProvider);
   final sortOption = ref.watch(listSortOptionProvider);
   final onlyWeekdays = ref.watch(onlyWeekdayHolidaysProvider);
-  final query = ref.watch(searchQueryProvider).trim().toLowerCase();
   final favorites = ref.watch(favoritesProvider);
   final today = ref.watch(todayDateProvider);
 
@@ -401,7 +393,7 @@ final filteredListDaysProvider = Provider<List<SpecialDay>>((ref) {
       return false;
     }
 
-    final matchesFilter = switch (filter) {
+    return switch (filter) {
       DayFilter.all => true,
       DayFilter.officialHolidays => day.isOfficialHoliday,
       DayFilter.religious => day.category == DayCategory.religious,
@@ -410,22 +402,6 @@ final filteredListDaysProvider = Provider<List<SpecialDay>>((ref) {
       DayFilter.personal => day.category == DayCategory.personal,
       DayFilter.favorites => favorites.contains(day.id),
     };
-    if (!matchesFilter) return false;
-
-    if (query.isNotEmpty) {
-      final matchesTitle = day.title.toLowerCase().contains(query);
-      final matchesDesc = day.description.toLowerCase().contains(query);
-      final matchesMonth = TurkishDateFormatter.monthName(day.date.month)
-          .toLowerCase()
-          .contains(query);
-      final matchesHijri =
-          day.effectiveHijriLabel.toLowerCase().contains(query);
-      if (!matchesTitle && !matchesDesc && !matchesMonth && !matchesHijri) {
-        return false;
-      }
-    }
-
-    return true;
   }).toList();
 
   switch (sortOption) {
@@ -439,6 +415,79 @@ final filteredListDaysProvider = Provider<List<SpecialDay>>((ref) {
 
   return filtered;
 });
+
+/// The first special day after a date.
+final nextDayAfterProvider = Provider.family<SpecialDay?, DateTime>((
+  ref,
+  date,
+) {
+  final days = ref.watch(visibleSpecialDaysProvider).valueOrNull ?? const [];
+  for (final day in days) {
+    if (day.normalizedDate.isAfter(date)) return day;
+  }
+  return null;
+});
+
+/// The long break that a date is part of, if there is one.
+final leavePlanAroundProvider = Provider.family<LeaveOpportunity?, DateTime>((
+  ref,
+  date,
+) {
+  return LeavePlanner.opportunityAround(
+    allDays: ref.watch(visibleSpecialDaysProvider).valueOrNull ?? const [],
+    date: date,
+  );
+});
+
+typedef LeaveYear = ({
+  int year,
+  double officialDays,
+  List<LeaveOpportunity> plans,
+});
+
+/// The breaks of the year chosen on the holidays page. Without a year, the
+/// ones still ahead: this year's, or next year's once none is left.
+final leaveYearProvider = Provider<LeaveYear>((ref) {
+  final days = ref.watch(visibleSpecialDaysProvider).valueOrNull ?? const [];
+  final today = ref.watch(todayDateProvider);
+  final chosen = ref.watch(selectedListYearProvider);
+
+  LeaveYear inYear(int year, {required bool ahead}) => (
+        year: year,
+        officialDays: LeavePlanner.officialDaysOff(days, year),
+        plans: LeavePlanner.buildOpportunitiesForYear(allDays: days, year: year)
+            .where((plan) => !ahead || !plan.endDate.isBefore(today))
+            .toList(growable: false),
+      );
+
+  if (chosen != null) return inYear(chosen, ahead: false);
+  final thisYear = inYear(today.year, ahead: true);
+  if (thisYear.plans.isNotEmpty) return thisYear;
+  final nextYear = inYear(today.year + 1, ahead: true);
+  return nextYear.plans.isEmpty ? thisYear : nextYear;
+});
+
+final selectedCityProvider = Provider<TurkishCity>((ref) {
+  return TurkishCity.byId(
+    ref.watch(appSettingsProvider.select((s) => s.selectedCityId)),
+  );
+});
+
+extension CalendarNavigation on WidgetRef {
+  /// Selects [date] in the calendar and turns to its month.
+  void showDate(DateTime date) {
+    read(focusedMonthProvider.notifier).state = DateTime(date.year, date.month);
+    read(selectedCalendarDateProvider.notifier).state =
+        TurkishDateFormatter.dateOnly(date);
+  }
+
+  /// Turns to [month] and selects today if it falls in it, else the 1st.
+  void showMonth(DateTime month) {
+    final today = read(todayDateProvider);
+    final hasToday = month.year == today.year && month.month == today.month;
+    showDate(hasToday ? today : DateTime(month.year, month.month));
+  }
+}
 
 final upcomingDaysProvider = Provider<List<SpecialDay>>((ref) {
   final days = ref.watch(visibleSpecialDaysProvider).valueOrNull ?? const [];

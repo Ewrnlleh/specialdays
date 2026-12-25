@@ -9,7 +9,7 @@ import 'web_download_stub.dart'
 class WebActions {
   static Uri buildGoogleCalendarUri(SpecialDay day) {
     final start = day.normalizedDate;
-    final end = start.add(const Duration(days: 1));
+    final end = DateTime(start.year, start.month, start.day + 1);
     String fmt(DateTime d) => '${d.year.toString().padLeft(4, '0')}'
         '${d.month.toString().padLeft(2, '0')}'
         '${d.day.toString().padLeft(2, '0')}';

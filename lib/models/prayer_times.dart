@@ -1,3 +1,5 @@
+import '../core/utils/turkish_text.dart';
+
 class TurkishCity {
   final int plateCode;
   final String id;
@@ -597,7 +599,7 @@ class TurkishCity {
   }
 
   static List<TurkishCity> search(String rawQuery) {
-    final q = _foldTurkish(rawQuery.trim());
+    final q = foldTurkish(rawQuery.trim());
     if (q.isEmpty) {
       final pinned = _pinnedIds.map(byId).toList();
       final rest = allProvinces
@@ -608,30 +610,16 @@ class TurkishCity {
     }
 
     return allProvinces.where((city) {
-      return _foldTurkish(city.name).contains(q) ||
+      return foldTurkish(city.name).contains(q) ||
           city.id.contains(q) ||
           city.plateLabel.contains(q) ||
           '${city.plateCode}' == q;
     }).toList(growable: false);
   }
-
-  static String _foldTurkish(String input) {
-    return input
-        .replaceAll('İ', 'i')
-        .replaceAll('I', 'i')
-        .replaceAll('ı', 'i')
-        .toLowerCase()
-        .replaceAll('ğ', 'g')
-        .replaceAll('ü', 'u')
-        .replaceAll('ş', 's')
-        .replaceAll('ö', 'o')
-        .replaceAll('ç', 'c')
-        .replaceAll('â', 'a')
-        .replaceAll('î', 'i')
-        .replaceAll('û', 'u');
-  }
 }
 
+/// The six times of one day. [date] is a plain calendar date; the times are
+/// wall-clock times in Türkiye with the UTC flag (see `TurkeyTime`).
 class DailyPrayerTimes {
   final DateTime date;
   final TurkishCity city;

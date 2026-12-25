@@ -2,10 +2,10 @@ import '../core/utils/date_formatter.dart';
 import '../core/utils/hijri_converter.dart';
 
 enum DayCategory {
-  national('national', 'Ulusal Bayram'),
-  religious('religious', 'Dinî Gün'),
-  publicHoliday('public_holiday', 'Resmî Tatil'),
-  cultural('cultural', 'Özel & Anma'),
+  national('national', 'Ulusal bayram'),
+  religious('religious', 'Dinî gün'),
+  publicHoliday('public_holiday', 'Resmî tatil'),
+  cultural('cultural', 'Özel ve anma'),
   personal('personal', 'Kişisel');
 
   final String key;
@@ -21,9 +21,9 @@ enum DayCategory {
 }
 
 enum HolidayDuration {
-  none('none', 'Tatil Değil'),
-  halfDay('half_day', 'Yarım Gün Resmî Tatil'),
-  fullDay('full_day', 'Resmî Tatil');
+  none('none', 'Tatil değil'),
+  halfDay('half_day', 'Yarım gün resmî tatil'),
+  fullDay('full_day', 'Resmî tatil');
 
   final String key;
   final String label;
@@ -47,10 +47,10 @@ enum HolidayDuration {
 
 enum DayFilter {
   all('Tümü'),
-  officialHolidays('Resmî Tatiller'),
-  religious('Dinî Günler'),
-  national('Ulusal Günler'),
-  cultural('Özel & Anma'),
+  officialHolidays('Resmî tatiller'),
+  religious('Dinî günler'),
+  national('Ulusal günler'),
+  cultural('Özel ve anma'),
   personal('Kişisel'),
   favorites('Favoriler');
 
@@ -121,6 +121,29 @@ class SpecialDay {
     return copyWith(
       date: DateTime(targetYear, date.month, safeDay),
     );
+  }
+
+  /// [days] with those that return every year repeated for each of [years].
+  static List<SpecialDay> acrossYears(
+    Iterable<SpecialDay> days,
+    List<int> years,
+  ) =>
+      [
+        for (final day in days)
+          if (day.isRecurringYearly)
+            for (final year in years) day.projectToYear(year)
+          else
+            day,
+      ];
+
+  /// By date, and on the same date days off first.
+  static int compare(SpecialDay a, SpecialDay b) {
+    final dateOrder = a.normalizedDate.compareTo(b.normalizedDate);
+    if (dateOrder != 0) return dateOrder;
+    if (a.isOfficialHoliday != b.isOfficialHoliday) {
+      return a.isOfficialHoliday ? -1 : 1;
+    }
+    return a.title.compareTo(b.title);
   }
 
   SpecialDay copyWith({

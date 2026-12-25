@@ -5,6 +5,10 @@ import 'core/theme/app_theme.dart';
 import 'providers/special_days_providers.dart';
 import 'screens/main_shell_screen.dart';
 
+/// The title in `web/index.html`, which the app takes over once it runs.
+const String siteTitle =
+    'Özel Günler — Türkiye Resmî Tatiller, Dinî Günler ve 81 İl İmsakiye';
+
 class SpecialDaysApp extends ConsumerWidget {
   const SpecialDaysApp({super.key});
 
@@ -13,24 +17,18 @@ class SpecialDaysApp extends ConsumerWidget {
     final themeMode = ref.watch(
       appSettingsProvider.select((s) => s.themeMode),
     );
-    final themeAccent = ref.watch(
-      appSettingsProvider.select((s) => s.themeAccent),
-    );
-    final useGoogleFonts = ref.watch(useGoogleFontsProvider);
 
     return MaterialApp(
-      title: 'Özel Günler — Türkiye Takvimi',
+      title: siteTitle,
       debugShowCheckedModeBanner: false,
       themeAnimationDuration: Duration.zero,
-      theme: AppTheme.light(
-        accent: themeAccent,
-        useGoogleFonts: useGoogleFonts,
-      ),
-      darkTheme: AppTheme.dark(
-        accent: themeAccent,
-        useGoogleFonts: useGoogleFonts,
-      ),
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
       themeMode: themeMode,
+      builder: (context, page) => AnnotatedRegion(
+        value: AppTheme.systemBars(CalendarColors.of(context)),
+        child: page!,
+      ),
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [
         Locale('tr', 'TR'),
